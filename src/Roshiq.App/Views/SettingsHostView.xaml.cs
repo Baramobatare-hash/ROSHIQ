@@ -24,7 +24,7 @@ public partial class SettingsHostView : UserControl, IRefreshable
 
     public void SelectTab(string key)
     {
-        (key switch { "overlay" => TabOverlay, "data" => TabData, _ => TabGeneral }).IsChecked = true;
+        (key switch { "overlay" => TabOverlay, "data" => TabData, "keys" => TabKeys, _ => TabGeneral }).IsChecked = true;
     }
 
     public void Refresh()
@@ -41,6 +41,7 @@ public partial class SettingsHostView : UserControl, IRefreshable
             {
                 "overlay" => new OverlaySettingsView(),
                 "data" => new UpdatesView(),
+                "keys" => new KeybindsView(),
                 _ => new SettingsView()
             };
             _tabs[key] = view;

@@ -217,6 +217,7 @@ public partial class DashboardView : UserControl, IRefreshable
             NextItem.Text = "—";
             NextItemWhy.Text = "";
             Ui.SetItemImage(NextItemIcon, null);
+            SkipItemButton.Visibility = Visibility.Collapsed;
         }
         else
         {
@@ -226,6 +227,9 @@ public partial class DashboardView : UserControl, IRefreshable
             NextItem.Text = next?.Item.DisplayName(L.Language) ?? L.Get("ov_build_done");
             Ui.SetItemImage(NextItemIcon, next?.Item.Key);
             NextItemWhy.Text = next?.Explain(L.Language) ?? "";
+            SkipItemButton.Visibility = next != null ? Visibility.Visible : Visibility.Collapsed;
+            var o = App.Host.Settings.Current.Overlay;
+            SkipItemButton.ToolTip = L.Format("dash_skip_item_tip", o.SkipItemHotkey, o.UndoSkipHotkey);
         }
         TestModeButton.Content = L.Get(h.Overlay.TestMode ? "dash_test_overlay_off" : "dash_test_overlay");
 
@@ -392,6 +396,12 @@ public partial class DashboardView : UserControl, IRefreshable
         App.Host.RecomputeBuild();
         Refresh();
     }
+    private void SkipItem_Click(object sender, RoutedEventArgs e)
+    {
+        App.Host.SkipNextItem();
+        Refresh();
+    }
+
     private void ChooseHero_Click(object sender, RoutedEventArgs e)
     {
         new HeroPicker(Loc.T("quick_hero"), new HashSet<int>(), false, hero =>

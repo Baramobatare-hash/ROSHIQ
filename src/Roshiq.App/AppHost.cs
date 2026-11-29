@@ -123,6 +123,8 @@ public sealed class AppHost : IDisposable
         Overlay.DraftRoleRequested += (_, _) => SelectPosition((Position)((int)CurrentPosition % 5 + 1));
         Overlay.RoshanKillMarked += (_, _) => _dispatcher.InvokeAsync(ToggleRoshanMark);
         Overlay.EnemyGlyphMarked += (_, _) => _dispatcher.InvokeAsync(ToggleGlyphMark);
+        Overlay.SkipItemRequested += (_, _) => _dispatcher.InvokeAsync(() => SkipNextItem());
+        Overlay.UndoSkipRequested += (_, _) => _dispatcher.InvokeAsync(() => UndoSkipItem());
 
         _tick = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
         _tick.Tick += (_, _) => OnTick();
@@ -325,8 +327,12 @@ public sealed class AppHost : IDisposable
     /// <summary>Что куплено за текущий матч (включая проданное, потраченное и собранное в другие предметы).</summary>
     public ItemLedger Bought { get; } = new(Path.Combine(AppPaths.Cache, "bought.json"));
 
-    /// <summary>Предметы, которые советовать уже не нужно; null — нет данных игры.</summary>
-    public IReadOnlyCollection<string>? CoveredItems => LastGsi == null ? null
+    /// <summary>
+    /// Предметы, которые советовать уже не нужно. Без данных игры — только то, что игрок пропустил сам:
+    /// купленное в прошлом матче на сборку вне игры не влияет.
+    /// </summary>
+    public IReadOnlyCollection<string>? CoveredItems => LastGsi == null
+        ? (Bought.Skipped.Count > 0 ? Bought.Skipped.ToList() : null)
         : ItemCoverage.WithSubstitutes(Bought.Covered(key => ItemCoverage.Components(key, Costs.Components)), Database.Items);
     /// <summary>Ваша статистика по героям из OpenDota (привязанный Steam).</summary>
     public PlayerHeroStatsCache PlayerHeroes { get; }
@@ -1906,6 +1912,46 @@ public sealed class AppHost : IDisposable
     }
 
     /// <summary>Горячая клавиша «Враги нажали глиф»: таймер заряда; повторное нажатие до истечения 7 секунд отменяет отметку.</summary>
+    /// <summary>Пропустить предмет, который сейчас советует сборка (клавиша или кнопка). Возвращает пропущенный предмет.</summary>
+    public Item? SkipNextItem()
+    {
+        var L = Loc.Instance;
+        var header = L.Get("skip_header").ToUpperInvariant();
+        var next = CurrentBuild?.NextItem(CoveredItems ?? Array.Empty<string>(), LastGsi?.ClockTime);
+        if (next == null)
+        {
+            ShowEventToast(header, L.Get(CurrentBuild == null ? "skip_no_build" : "ov_build_done"), priority: TipPriority.Urgent, kind: "skip_item", ttlSec: 6);
+            return null;
+        }
+        Bought.Skip(next.Item.Key);
+        var after = CurrentBuild!.NextItem(CoveredItems ?? Array.Empty<string>(), LastGsi?.ClockTime);
+        var name = next.Item.DisplayName(L.Language);
+        ShowEventToast(header, after != null ? L.Format("skip_done", name, after.Item.DisplayName(L.Language)) : L.Format("skip_done_last", name),
+            priority: TipPriority.Urgent, kind: "skip_item", ttlSec: 6);
+        Log.Info("Сборка: пропущен " + next.Item.Key);
+        RefreshOverlay();
+        RaiseChanged();
+        return next.Item;
+    }
+
+    /// <summary>Вернуть последний пропущенный предмет.</summary>
+    public Item? UndoSkipItem()
+    {
+        var L = Loc.Instance;
+        var header = L.Get("skip_header").ToUpperInvariant();
+        var key = Bought.UndoSkip();
+        var item = key == null ? null : Database.FindItem(key);
+        ShowEventToast(header, key == null ? L.Get("skip_undo_none") : L.Format("skip_undo_done", item?.DisplayName(L.Language) ?? key),
+            priority: TipPriority.Urgent, kind: "skip_item", ttlSec: 6);
+        if (key != null)
+        {
+            Log.Info("Сборка: возвращён " + key);
+            RefreshOverlay();
+            RaiseChanged();
+        }
+        return item;
+    }
+
     public void ToggleGlyphMark()
     {
         var L = Loc.Instance;

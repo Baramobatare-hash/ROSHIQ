@@ -175,6 +175,8 @@
                             <ComboBox x:Name="QuickPosition" SelectionChanged="QuickPosition_Changed" Margin="0,0,0,10" />
                             <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T dash_next_item, Upper=True}" Margin="0,0,0,6" />
                             <DockPanel>
+                                <Button x:Name="SkipItemButton" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{app:T dash_skip_item}"
+                                        Click="SkipItem_Click" VerticalAlignment="Center" Visibility="Collapsed" Margin="8,0,-10,0" />
                                 <Border x:Name="NextItemIcon" DockPanel.Dock="Left" Width="44" Height="32" CornerRadius="3" Margin="0,0,10,0" Visibility="Collapsed" VerticalAlignment="Center" />
                                 <TextBlock x:Name="NextItem" Style="{StaticResource Value}" FontWeight="Bold" VerticalAlignment="Center" />
                             </DockPanel>

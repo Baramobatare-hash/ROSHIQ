@@ -13,6 +13,9 @@
             <RadioButton x:Name="TabData" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="data">
                 <TextBlock><Run Text="03  " /><Run Text="{app:T set_tab_data}" /></TextBlock>
             </RadioButton>
+            <RadioButton x:Name="TabKeys" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="keys">
+                <TextBlock><Run Text="04  " /><Run Text="{app:T set_tab_keys}" /></TextBlock>
+            </RadioButton>
         </StackPanel>
         <ContentControl x:Name="TabHost" Focusable="False" />
     </DockPanel>

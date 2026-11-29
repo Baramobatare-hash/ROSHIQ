@@ -61,6 +61,10 @@ public sealed class OverlayController : IDisposable
     public event EventHandler? RoshanKillMarked;
     /// <summary>Нажата клавиша «Враги нажали глиф».</summary>
     public event EventHandler? EnemyGlyphMarked;
+    /// <summary>Нажата клавиша «Пропустить предмет сборки».</summary>
+    public event EventHandler? SkipItemRequested;
+    /// <summary>Нажата клавиша «Вернуть пропущенный предмет».</summary>
+    public event EventHandler? UndoSkipRequested;
 
     public event EventHandler? StateChanged;
     public event EventHandler? DraftRoleRequested;
@@ -91,6 +95,8 @@ public sealed class OverlayController : IDisposable
             if (!RoshanHotkeyOk) failed.Add(o.RoshanHotkey);
             GlyphHotkeyOk = _hotkeys.Register(o.GlyphHotkey, () => EnemyGlyphMarked?.Invoke(this, EventArgs.Empty));
             if (!GlyphHotkeyOk) failed.Add(o.GlyphHotkey);
+            if (!_hotkeys.Register(o.SkipItemHotkey, () => SkipItemRequested?.Invoke(this, EventArgs.Empty))) failed.Add(o.SkipItemHotkey);
+            if (!_hotkeys.Register(o.UndoSkipHotkey, () => UndoSkipRequested?.Invoke(this, EventArgs.Empty))) failed.Add(o.UndoSkipHotkey);
             FailedHotkeys = failed;
         }
         catch (Exception ex)

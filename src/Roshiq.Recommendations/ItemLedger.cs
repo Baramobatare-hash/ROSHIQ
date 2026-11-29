@@ -9,6 +9,8 @@ public sealed class ItemLedger
 {
     private readonly object _sync = new();
     private readonly HashSet<string> _seen = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Предметы, которые игрок сам пропустил клавишей или кнопкой (по порядку — для отмены).</summary>
+    private readonly List<string> _skipped = new();
     private string? _matchId;
     private readonly string? _path;
 
@@ -25,6 +27,7 @@ public sealed class ItemLedger
             {
                 _matchId = id;
                 foreach (var k in saved.Items) _seen.Add(k);
+                if (saved.Skipped != null) _skipped.AddRange(saved.Skipped);
             }
         }
         catch { /* повреждённый файл — начинаем с пустого учёта */ }
@@ -34,6 +37,7 @@ public sealed class ItemLedger
     {
         public string? MatchId { get; set; }
         public List<string>? Items { get; set; }
+        public List<string>? Skipped { get; set; }
     }
 
     private void Save()
@@ -42,7 +46,7 @@ public sealed class ItemLedger
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            var data = new Saved { MatchId = _matchId, Items = _seen.OrderBy(k => k, StringComparer.Ordinal).ToList() };
+            var data = new Saved { MatchId = _matchId, Items = _seen.OrderBy(k => k, StringComparer.Ordinal).ToList(), Skipped = _skipped.ToList() };
             File.WriteAllText(_path, System.Text.Json.JsonSerializer.Serialize(data));
         }
         catch { /* учёт в памяти продолжает работать */ }
@@ -58,6 +62,7 @@ public sealed class ItemLedger
             {
                 _matchId = matchId;
                 _seen.Clear();
+                _skipped.Clear();
                 changed = true;
             }
             if (items != null)
@@ -71,8 +76,35 @@ public sealed class ItemLedger
 
     public void Reset()
     {
-        lock (_sync) { _seen.Clear(); _matchId = null; Save(); }
+        lock (_sync) { _seen.Clear(); _skipped.Clear(); _matchId = null; Save(); }
     }
+
+    /// <summary>Игрок пропустил предмет сборки — до конца матча он не советуется.</summary>
+    public void Skip(string itemKey)
+    {
+        if (string.IsNullOrEmpty(itemKey)) return;
+        lock (_sync)
+        {
+            if (_skipped.Contains(itemKey, StringComparer.OrdinalIgnoreCase)) return;
+            _skipped.Add(itemKey);
+            Save();
+        }
+    }
+
+    /// <summary>Вернуть последний пропущенный предмет; null — пропусков нет.</summary>
+    public string? UndoSkip()
+    {
+        lock (_sync)
+        {
+            if (_skipped.Count == 0) return null;
+            var key = _skipped[^1];
+            _skipped.RemoveAt(_skipped.Count - 1);
+            Save();
+            return key;
+        }
+    }
+
+    public IReadOnlyList<string> Skipped { get { lock (_sync) return _skipped.ToList(); } }
 
     /// <summary>Сколько разных предметов замечено за матч (для журнала и тестов).</summary>
     public int Count { get { lock (_sync) return _seen.Count; } }
@@ -84,8 +116,17 @@ public sealed class ItemLedger
     public IReadOnlyCollection<string> Covered(Func<string, IReadOnlyList<string>?>? components = null)
     {
         HashSet<string> result;
-        lock (_sync) result = new HashSet<string>(_seen, StringComparer.OrdinalIgnoreCase);
-        if (components == null) return result;
+        List<string> skipped;
+        lock (_sync) { result = new HashSet<string>(_seen, StringComparer.OrdinalIgnoreCase); skipped = _skipped.ToList(); }
+        Expand(result, components);
+        // пропущенное игроком закрывает только сам предмет: его компоненты всё ещё могут быть нужны
+        foreach (var k in skipped) result.Add(k);
+        return result;
+    }
+
+    private static void Expand(HashSet<string> result, Func<string, IReadOnlyList<string>?>? components)
+    {
+        if (components == null) return;
         var queue = new Queue<string>(result);
         int guard = 0;
         while (queue.Count > 0 && guard++ < 2000)
@@ -106,6 +147,5 @@ public sealed class ItemLedger
                 for (int i = 2; i < level; i++) result.Add(baseKey + "_" + i);
             }
         }
-        return result;
     }
 }

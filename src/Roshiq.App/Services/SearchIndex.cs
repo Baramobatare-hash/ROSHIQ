@@ -40,7 +40,7 @@ public static class SearchIndex
         Setting("srch_language", inGeneral, () => MainWindow.Navigate("settings/general"), "язык", "language", "english", "русский", "тема", "theme", "цвет");
         Setting("srch_autostart", inGeneral, () => MainWindow.Navigate("settings/general"), "автозапуск", "windows", "трей", "tray", "autostart");
         Setting("srch_automation", inGeneral, () => MainWindow.Navigate("settings/general"), "автоматика", "роль", "импорт", "разбор", "automation", "итог матча", "post match");
-        Setting("ov_hotkeys", inOverlay, () => MainWindow.Navigate("settings/overlay"), "горячие клавиши", "клавиша", "f8", "hotkey", "shortcut", "keys");
+        Setting("ov_hotkeys", inOverlay, () => MainWindow.Navigate("settings/keys"), "горячие клавиши", "клавиша", "бинд", "f8", "f9", "пропустить предмет", "hotkey", "shortcut", "keys", "bind", "skip");
         Setting("ov_edit_start", inOverlay, () => host.Overlay.SetEditMode(true), "расставить", "переместить", "положение", "двигать", "move", "position", "drag", "layout");
         Setting("srch_overlay", inOverlay, () => MainWindow.Navigate("settings/overlay"), "оверлей", "прозрачность", "масштаб", "профиль", "стрим", "overlay", "opacity", "scale", "stream");
         Setting("fresh_title", inData, () => MainWindow.Navigate("settings/data"), "данные", "патч", "обновление", "версия", "data", "patch", "update", "opendota");

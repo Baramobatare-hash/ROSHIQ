@@ -34,11 +34,6 @@ public partial class OverlaySettingsView : UserControl, IRefreshable
         HSlider.Value = o.Panel.H;
         ScaleSlider.Value = o.Scale;
         OpacitySlider.Value = o.Opacity;
-        ToggleHotkey.Text = o.ToggleHotkey;
-        DetailsHotkey.Text = o.DetailsHotkey;
-        EditHotkey.Text = o.EditHotkey;
-        RoshanHotkey.Text = o.RoshanHotkey;
-        GlyphHotkey.Text = o.GlyphHotkey;
         BuildProfiles();
         HideUnfocused.IsChecked = o.HideWhenGameNotFocused;
         SnapBox.IsChecked = o.SnapToEdges;
@@ -213,56 +208,7 @@ public partial class OverlaySettingsView : UserControl, IRefreshable
         UpdateButtons();
     }
 
-    private void SaveHotkeys_Click(object sender, RoutedEventArgs e) => SaveHotkeys(
-        HotkeyRules.Normalize(ToggleHotkey.Text), HotkeyRules.Normalize(DetailsHotkey.Text),
-        HotkeyRules.Normalize(EditHotkey.Text), HotkeyRules.Normalize(RoshanHotkey.Text), HotkeyRules.Normalize(GlyphHotkey.Text));
-
-    private void ResetHotkeys_Click(object sender, RoutedEventArgs e)
-    {
-        var d = new Roshiq.Core.Settings.OverlaySettings();
-        ToggleHotkey.Text = d.ToggleHotkey;
-        DetailsHotkey.Text = d.DetailsHotkey;
-        EditHotkey.Text = d.EditHotkey;
-        RoshanHotkey.Text = d.RoshanHotkey;
-        GlyphHotkey.Text = d.GlyphHotkey;
-        SaveHotkeys(d.ToggleHotkey, d.DetailsHotkey, d.EditHotkey, d.RoshanHotkey, d.GlyphHotkey);
-    }
-
-    /// <summary>Проверка (формат, повторы), сохранение и отчёт: что занято другой программой и что пересекается с Dota.</summary>
-    private void SaveHotkeys(string toggle, string details, string edit, string roshan, string glyph)
-    {
-        var L = Loc.Instance;
-        var all = new Dictionary<string, string> { ["toggle"] = toggle, ["details"] = details, ["edit"] = edit, ["roshan"] = roshan, ["glyph"] = glyph };
-        if (all.Values.Any(g => !HotkeyManager.TryParse(g, out _, out _)))
-        {
-            HotkeyStatus.Text = L.Get("ov_hotkey_invalid");
-            return;
-        }
-        var dup = HotkeyRules.Duplicates(all);
-        if (dup.Count > 0)
-        {
-            HotkeyStatus.Text = L.Format("hk_duplicate", string.Join(", ", dup));
-            return;
-        }
-        App.Host.Settings.Update(s =>
-        {
-            s.Overlay.ToggleHotkey = toggle;
-            s.Overlay.DetailsHotkey = details;
-            s.Overlay.EditHotkey = edit;
-            s.Overlay.RoshanHotkey = roshan;
-            s.Overlay.GlyphHotkey = glyph;
-        });
-        // перерегистрация идёт через диспетчер — результат смотрим чуть позже
-        Dispatcher.InvokeAsync(() =>
-        {
-            var notes = new List<string>();
-            var busy = App.Host.Overlay.FailedHotkeys;
-            if (busy.Count > 0) notes.Add(L.Format("hk_busy", string.Join(", ", busy)));
-            var clash = all.Values.Where(HotkeyRules.ClashesWithDota).ToList();
-            if (clash.Count > 0) notes.Add(L.Format("hk_dota_clash", string.Join(", ", clash)));
-            HotkeyStatus.Text = notes.Count == 0 ? L.Get("hk_saved_ok") : string.Join(" ", notes);
-        }, System.Windows.Threading.DispatcherPriority.ContextIdle);
-    }
+    private void OpenKeys_Click(object sender, RoutedEventArgs e) => SettingsHostView.Instance?.SelectTab("keys");
 
     /// <summary>Кнопки профилей: выбор применяет режим, положение, масштаб и прозрачность.</summary>
     private void BuildProfiles()

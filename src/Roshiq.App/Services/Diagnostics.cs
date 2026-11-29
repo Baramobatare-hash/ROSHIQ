@@ -139,7 +139,7 @@ public static class DiagnosticsRunner
             list.Add(new(CheckStatus.Info, L.Get("diag_hotkeys"), L.Get("diag_hotkeys_off")));
         else if (failed.Count > 0)
             list.Add(new(CheckStatus.Warning, L.Get("diag_hotkeys"), L.Format("diag_hotkeys_busy", string.Join(", ", failed)), L.Get("diag_fix_hotkeys"),
-                () => { MainWindow.Navigate("settings/overlay"); return Task.FromResult<string?>(null); }));
+                () => { MainWindow.Navigate("settings/keys"); return Task.FromResult<string?>(null); }));
         else
             list.Add(new(CheckStatus.Ok, L.Get("diag_hotkeys"), L.Get("diag_hotkeys_ok")));
 

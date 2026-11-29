@@ -127,6 +127,10 @@ public sealed class OverlaySettings
     public string RoshanHotkey { get; set; } = "Ctrl+Shift+K";
     /// <summary>0.21.5: отметить, что враги нажали глиф (таймер восстановления заряда).</summary>
     public string GlyphHotkey { get; set; } = "Ctrl+Shift+G";
+    /// <summary>Пропустить предмет, который сейчас советует сборка (до конца матча).</summary>
+    public string SkipItemHotkey { get; set; } = "Ctrl+F9";
+    /// <summary>Вернуть последний пропущенный предмет.</summary>
+    public string UndoSkipHotkey { get; set; } = "Ctrl+Shift+F9";
     public string TargetProcess { get; set; } = "dota2";
     public bool HideWhenGameNotFocused { get; set; } = false;
     /// <summary>Положение панели для каждого разрешения окна игры ("2560x1440" → прямоугольник).</summary>
@@ -149,6 +153,8 @@ public sealed class OverlaySettings
         if (string.IsNullOrWhiteSpace(DetailsHotkey)) DetailsHotkey = "Ctrl+F8";
         if (string.IsNullOrWhiteSpace(RoshanHotkey)) RoshanHotkey = "Ctrl+Shift+K";
         if (string.IsNullOrWhiteSpace(GlyphHotkey)) GlyphHotkey = "Ctrl+Shift+G";
+        if (string.IsNullOrWhiteSpace(SkipItemHotkey)) SkipItemHotkey = "Ctrl+F9";
+        if (string.IsNullOrWhiteSpace(UndoSkipHotkey)) UndoSkipHotkey = "Ctrl+Shift+F9";
         Scale = Math.Clamp(double.IsFinite(Scale) ? Scale : 1.0, 0.8, 2.0);
         if (string.IsNullOrWhiteSpace(TargetProcess)) TargetProcess = "dota2";
         if (!Enum.IsDefined(Mode)) Mode = OverlayMode.Minimal;

@@ -152,4 +152,37 @@ public class ItemLedgerTests
         var state = new InventoryState(600, true, 500, 500, slots, Roshiq.Core.Models.Position.Carry);
         Assert.DoesNotContain(MatchAlerts.NoTeleport, MatchAlerts.Conditions(state, new Roshiq.Core.Settings.AlertSettings()));
     }
+
+    [Fact]
+    public void Skip_HidesOnlyThatItem_UndoReturnsIt_NewMatchClears()
+    {
+        var ledger = new ItemLedger();
+        ledger.Observe("1", new[] { "item_tango" });
+        ledger.Skip("item_yasha_and_kaya");
+        var covered = ledger.Covered(Parts);
+        Assert.Contains("item_yasha_and_kaya", covered);
+        Assert.DoesNotContain("item_kaya", covered);          // компоненты пропущенного ещё могут понадобиться
+        Assert.Equal("item_yasha_and_kaya", ledger.UndoSkip());
+        Assert.DoesNotContain("item_yasha_and_kaya", ledger.Covered(Parts));
+        Assert.Null(ledger.UndoSkip());
+        ledger.Skip("item_blink");
+        ledger.Observe("2", null);
+        Assert.Empty(ledger.Skipped);
+    }
+
+    [Fact]
+    public void Skip_SurvivesRestart()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "roshiq-skip-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var first = new ItemLedger(path);
+            first.Observe("9", new[] { "item_tango" });
+            first.Skip("item_bracer");
+            var restarted = new ItemLedger(path);
+            restarted.Observe("9", null);
+            Assert.Contains("item_bracer", restarted.Covered(Parts));
+        }
+        finally { File.Delete(path); }
+    }
 }
