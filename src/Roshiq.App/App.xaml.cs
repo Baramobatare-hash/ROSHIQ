@@ -35,6 +35,7 @@ public partial class App : Application
         _singleInstance = new Mutex(true, @"Local\Roshiq.SingleInstance", out bool created);
         if (!created)
         {
+            _secondInstance = true;   // не трогаем журнал и метку работы первой копии
             MessageBox.Show("ROSHIQ уже запущен.", "ROSHIQ", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown();
             return;
@@ -51,6 +52,17 @@ public partial class App : Application
 
         // перенос данных версии DOTA PULSE — до загрузки настроек
         AppPaths.MigrateLegacyDataRoot();
+
+        // прошлый запуск не дошёл до обычного выхода (вылет, снятие задачи, выключение ПК) — отметить в журнале
+        try
+        {
+            if (File.Exists(AppPaths.RunningMarker))
+                Log.Warn("Прошлый запуск ROSHIQ завершился без обычного выхода (с " + File.ReadAllText(AppPaths.RunningMarker).Trim()
+                    + "): вылет, снятие задачи или выключение ПК");
+            Directory.CreateDirectory(Path.GetDirectoryName(AppPaths.RunningMarker)!);
+            File.WriteAllText(AppPaths.RunningMarker, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+        }
+        catch { }
 
         // два неудачных запуска подряд (или --safe-mode) — безопасный режим
         _startup = CrashGuard.Begin(AppPaths.StartupGuard, e.Args.Any(a => a.Equals("--safe-mode", StringComparison.OrdinalIgnoreCase)));
@@ -88,7 +100,9 @@ public partial class App : Application
         }
         _startupFailed = _startup.FailedStarts;
         Host.Start();
-        Log.Info(Host.SafeMode ? $"ROSHIQ запущен в безопасном режиме (неудачных запусков подряд: {_startup.FailedStarts})" : "ROSHIQ запущен");
+        var version = Roshiq.App.Services.AppUpdater.CurrentVersion;
+        Log.Info(Host.SafeMode ? $"ROSHIQ {version} запущен в безопасном режиме (неудачных запусков подряд: {_startup.FailedStarts})" : $"ROSHIQ {version} запущен");
+        _watchdog = new Roshiq.App.Services.UiWatchdog(Dispatcher);
 
         // мастер первого запуска и «Что нового» — когда окно видно (при запуске в трей — при первом открытии)
         if (window.IsVisible) window.Dispatcher.InvokeAsync(() => ShowStartupDialogs(window), DispatcherPriority.ApplicationIdle);
@@ -106,6 +120,8 @@ public partial class App : Application
     }
 
     private static int _startupFailed;
+    private Roshiq.App.Services.UiWatchdog? _watchdog;
+    private bool _secondInstance;
 
     private static void ShowStartupDialogs(Window owner)
     {
@@ -175,7 +191,13 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _exiting = true;
+        _watchdog?.Dispose();
         try { Host?.Dispose(); } catch { }
+        if (!_secondInstance)
+        {
+            Log.Info($"ROSHIQ закрыт (код выхода {e.ApplicationExitCode})");
+            try { File.Delete(AppPaths.RunningMarker); } catch { }
+        }
         if (e.ApplicationExitCode == 0 && Host != null) CrashGuard.MarkStable(AppPaths.StartupGuard);
         try { _singleInstance?.ReleaseMutex(); } catch { }
         _singleInstance?.Dispose();

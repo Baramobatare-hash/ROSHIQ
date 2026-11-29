@@ -321,6 +321,13 @@ public sealed class AppHost : IDisposable
     public ProcessMonitor Monitor { get; }
     public GsiServer? Gsi { get; private set; }
     public ItemCostCache Costs { get; }
+
+    /// <summary>Что куплено за текущий матч (включая проданное, потраченное и собранное в другие предметы).</summary>
+    public ItemLedger Bought { get; } = new(Path.Combine(AppPaths.Cache, "bought.json"));
+
+    /// <summary>Предметы, которые советовать уже не нужно; null — нет данных игры.</summary>
+    public IReadOnlyCollection<string>? CoveredItems => LastGsi == null ? null
+        : ItemCoverage.WithSubstitutes(Bought.Covered(key => ItemCoverage.Components(key, Costs.Components)), Database.Items);
     /// <summary>Ваша статистика по героям из OpenDota (привязанный Steam).</summary>
     public PlayerHeroStatsCache PlayerHeroes { get; }
     /// <summary>Разборы матчей через OpenDota.</summary>
@@ -476,10 +483,14 @@ public sealed class AppHost : IDisposable
     }
 
     private string? _lastGameState;
+    private string? _hiddenDropLoggedMatch;
 
     private void OnGsi(GameStateSnapshot snap)
     {
         LastGsi = snap;
+        // новый матч сбрасывает учёт сразу (ещё на выборе героев); покупки записываем с начала игры
+        bool playing = snap.IsInProgress || snap.IsPostGame;
+        Bought.Observe(snap.MatchId, playing ? snap.OwnedItems : null, playing && snap.HasShard == true, playing && snap.HasScepter == true);
         if ((snap.IsHeroSelection || snap.IsInProgress) && Roles.Enter(snap.MatchId))
         {
             Roshiq.App.Views.RolePromptWindow.CloseIfOpen();
@@ -516,6 +527,7 @@ public sealed class AppHost : IDisposable
         if (snap.MatchId != null && snap.MatchId != _lastMatchId)
         {
             _lastMatchId = snap.MatchId;
+            Overlay.ResetUserHiddenForNewMatch();
             Reminders.Reset();
             Alerts.Reset();
             Tips.Clear(t => t.InGameOnly);          // советы прошлого матча не переносим
@@ -855,7 +867,7 @@ public sealed class AppHost : IDisposable
         {
             bool showBuild = s.Automation.ShowBuild;
             vm.Header = (role + " / " + L.Get(showBuild ? "sec_build" : "sec_assistant")).ToUpperInvariant();
-            var owned = LastGsi?.InventoryItems;
+            var owned = CoveredItems;
             var next = CurrentBuild.NextItem(owned, LastGsi?.ClockTime);
             vm.MainTitle = next != null
                 ? $"{CurrentHero.DisplayName(L.Language)} → {next.Item.DisplayName(L.Language)}"
@@ -1546,7 +1558,7 @@ public sealed class AppHost : IDisposable
     private void FillDeadMode(OverlayViewModel vm, string role, GameStateSnapshot g)
     {
         var L = Loc.Instance;
-        var owned = g.InventoryItems;
+        var owned = CoveredItems;
         var next = CurrentBuild!.NextItem(owned, g.ClockTime);
         vm.Header = (role + " / " + L.Get("dead_header") + (g.RespawnSeconds is int r && r > 0 ? " · " + GameTimers.Clock(r) : "")).ToUpperInvariant();
         vm.MainTitle = next != null ? L.Format("dead_buy", next.Item.DisplayName(L.Language)) : L.Get("ov_build_done");
@@ -1687,7 +1699,7 @@ public sealed class AppHost : IDisposable
     /// <summary>Цена следующего ещё не купленного предмета сборки (середина и поздняя игра) — чтобы не ругать за «лишнее золото», когда игрок копит.</summary>
     private int? NextBuildItemCost(GameStateSnapshot g)
     {
-        if (!Settings.Current.Automation.ShowBuild || CurrentBuild == null || g.InventoryItems is not { } owned) return null;
+        if (!Settings.Current.Automation.ShowBuild || CurrentBuild == null || CoveredItems is not { } owned) return null;
         var next = CurrentBuild[BuildPhase.Mid].Concat(CurrentBuild[BuildPhase.Late]).Select(p => p.Item.Key)
             .FirstOrDefault(k => !owned.Contains(k));
         return next == null ? null : Costs.Cost(next);
@@ -1826,6 +1838,11 @@ public sealed class AppHost : IDisposable
         if (Overlay.ToastWaitsForGame) return;
         if (Tips.Next(ctx, now) is not { } tip) return;
         bool shown = Overlay.ShowToast(tip.Header, tip.Text, tip.Warning);
+        if (!shown && Overlay.HiddenByUser && _hiddenDropLoggedMatch != _lastMatchId)
+        {
+            _hiddenDropLoggedMatch = _lastMatchId;
+            Log.Info("Подсказки не показываются: оверлей скрыт по F8 (до конца матча или до повторного F8)");
+        }
         Tips.Report(tip, shown, now);
         if (shown) Sound.Play(tip.Warning ? SoundKind.Warning : SoundKind.Event);
     }
@@ -2403,12 +2420,12 @@ public sealed class AppHost : IDisposable
         {
             using var client = new OpenDotaClient(d.OpenDotaApiKey);
             var now = DateTime.UtcNow;
-            if (force || Costs.UpdatedUtc == null || now - Costs.UpdatedUtc.Value > TimeSpan.FromDays(3))
+            if (force || Costs.UpdatedUtc == null || now - Costs.UpdatedUtc.Value > TimeSpan.FromDays(3) || !Costs.HasComponents)
             {
                 try
                 {
-                    var costs = await client.GetItemCostsAsync(CancellationToken.None);
-                    if (costs.Count > 0) Costs.Replace(costs, now);
+                    var catalog = await client.GetItemCatalogAsync(CancellationToken.None);
+                    if (catalog.Costs.Count > 0) Costs.Replace(catalog.Costs, now, catalog.Components);
                 }
                 catch (Exception ex) { error = ex.Message; Log.Warn("Цены предметов: " + ex.Message); }
             }

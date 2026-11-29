@@ -32,10 +32,16 @@ public sealed class BuildRecommendation
         var order = new[] { BuildPhase.Start, BuildPhase.Early, BuildPhase.Mid, BuildPhase.Late };
         IEnumerable<BuildPhase> phases = order;
         if (gameClockSec is > 0) phases = order.Skip(1); // стартовые предметы после 0:00 уже не актуальны
-        foreach (var phase in phases)
-            foreach (var pick in this[phase])
-                if (owned == null || !owned.Contains(pick.Item.Key, StringComparer.OrdinalIgnoreCase))
-                    return pick;
+        var list = phases.ToList();
+        bool Has(ItemPick p) => owned != null && owned.Contains(p.Item.Key, StringComparer.OrdinalIgnoreCase);
+        // игрок уже собирает предметы более поздней стадии — пропущенное раньше (не взял Bracer, сразу пошёл в Blink)
+        // больше не предлагаем: иначе «следующим» до конца игры висел бы ранний предмет
+        int from = 0;
+        for (int i = 1; i < list.Count; i++)
+            if (this[list[i]].Any(Has)) from = i;
+        for (int i = from; i < list.Count; i++)
+            foreach (var pick in this[list[i]])
+                if (!Has(pick)) return pick;
         return null;
     }
 }

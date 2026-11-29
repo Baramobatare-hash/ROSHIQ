@@ -25,6 +25,17 @@ public sealed class MacroAdvisor
     private int _lastNightTip = -100_000;
     private bool? _wasDay;
 
+    private static string Kills(int n) => n + " " + Ru(n, "убийство", "убийства", "убийств");
+    private static string Deaths(int n) => n + " " + Ru(n, "смерть", "смерти", "смертей");
+
+    /// <summary>Склонение по числу: 1 убийство, 3 убийства, 5 убийств.</summary>
+    private static string Ru(int n, string one, string few, string many)
+    {
+        int m100 = Math.Abs(n) % 100, m10 = m100 % 10;
+        if (m100 is >= 11 and <= 14) return many;
+        return m10 switch { 1 => one, >= 2 and <= 4 => few, _ => many };
+    }
+
     public void Reset()
     {
         _scores.Clear();
@@ -49,17 +60,25 @@ public sealed class MacroAdvisor
             {
                 if (gained >= FightKills && lost <= 1)
                     tip = clock >= 15 * 60
-                        ? new MacroTip("won_fight", $"Выиграли драку ({gained} на {lost}) — давите вышку, а если враги долго мертвы, идите на Рошана.",
-                            $"Fight won ({gained} for {lost}) — push a tower, and if they're dead for long, go for Roshan.")
-                        : new MacroTip("won_fight", $"Выиграли драку ({gained} на {lost}) — давите ближайшую вышку, пока враги мертвы.",
-                            $"Fight won ({gained} for {lost}) — push the nearest tower while they're dead.");
+                        ? new MacroTip("won_fight", $"За 25 с: {Kills(gained)} у вашей команды, {lost} у врагов — у них меньше героев на карте. "
+                                + "Пока они возрождаются, можно взять вышку, а если союзники рядом и живы — и Рошана.",
+                            $"Last 25 s: your team got {gained} kill{(gained == 1 ? "" : "s")}, the enemy {lost} — they have fewer heroes up. "
+                                + "While they respawn you can take a tower, and Roshan if your allies are near and alive.")
+                        : new MacroTip("won_fight", $"За 25 с: {Kills(gained)} у вашей команды, {lost} у врагов. "
+                                + "Пока они возрождаются, можно забрать ближайшую вышку — если вы рядом и здоровы.",
+                            $"Last 25 s: your team got {gained} kill{(gained == 1 ? "" : "s")}, the enemy {lost}. "
+                                + "While they respawn you can take the nearest tower — if you're close and healthy.");
                 else if (lost >= FightKills && gained <= 1)
                     tip = new MacroTip("lost_fight", heroAlive
-                            ? $"Проиграли драку ({gained} на {lost}) — отходите под свои вышки и не ходите в одиночку, пока союзники не возродятся."
-                            : $"Проиграли драку ({gained} на {lost}) — после возрождения не ходите в одиночку, ждите союзников.",
+                            ? $"За 25 с: {Deaths(lost)} у вашей команды, {gained} у врагов — сейчас их больше на карте. "
+                                + "Безопаснее держаться у своих вышек, пока союзники не возродятся."
+                            : $"За 25 с: {Deaths(lost)} у вашей команды, {gained} у врагов. "
+                                + "Лучше после возрождения не ходить в одиночку — дождитесь союзников.",
                         heroAlive
-                            ? $"Fight lost ({gained} for {lost}) — fall back to your towers and don't go alone until allies respawn."
-                            : $"Fight lost ({gained} for {lost}) — after respawning, don't go alone, wait for your allies.");
+                            ? $"Last 25 s: your team lost {lost} hero{(lost == 1 ? "" : "es")}, the enemy {gained} — they outnumber you now. "
+                                + "It's safer to stay near your towers until allies respawn."
+                            : $"Last 25 s: your team lost {lost} hero{(lost == 1 ? "" : "es")}, the enemy {gained}. "
+                                + "After respawning it's better not to go alone — wait for your allies.");
                 if (tip != null) { _lastTipClock = clock; _scores.Clear(); _scores.Enqueue((clock, o, t)); }
             }
         }
@@ -69,8 +88,8 @@ public sealed class MacroAdvisor
         {
             if (_wasDay == true && !day && clock >= 5 * 60 && clock - _lastNightTip >= 600 && clock - _lastTipClock >= CooldownSec)
             {
-                tip = new MacroTip("night", "Наступила ночь: обзор у всех меньше — удобно ганкать, а в чужом лесу будьте осторожнее.",
-                    "Night has fallen: everyone sees less — good for ganks, but be careful in the enemy jungle.");
+                tip = new MacroTip("night", "Ночь: обзор у всех меньше. Подойти незаметно проще — но и врагов видно хуже, в чужом лесу осторожнее.",
+                    "Night: everyone sees less. Sneaking up is easier — but so is being caught, careful in the enemy jungle.");
                 _lastNightTip = clock;
                 _lastTipClock = clock;
             }

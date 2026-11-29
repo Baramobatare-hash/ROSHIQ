@@ -16,6 +16,7 @@ public sealed class ItemCostCache
     private readonly string _path;
     private readonly object _sync = new();
     private Dictionary<string, int> _costs = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string[]> _components = new(StringComparer.OrdinalIgnoreCase);
 
     public ItemCostCache(string path)
     {
@@ -26,6 +27,16 @@ public sealed class ItemCostCache
     public DateTime? UpdatedUtc { get; private set; }
     public int Count { get { lock (_sync) return _costs.Count; } }
 
+    /// <summary>Известны ли рецепты (кэш старых версий хранил только цены — такой кэш надо обновить).</summary>
+    public bool HasComponents { get { lock (_sync) return _components.Count > 0; } }
+
+    /// <summary>Из чего собирается предмет (ключи item_xxx, без рецепта) или null, если это не сборный предмет.</summary>
+    public IReadOnlyList<string>? Components(string? itemKey)
+    {
+        if (string.IsNullOrEmpty(itemKey)) return null;
+        lock (_sync) return _components.TryGetValue(itemKey, out var c) ? c : null;
+    }
+
     /// <summary>Цена предмета (ключ вида item_blink) или null, если неизвестна.</summary>
     public int? Cost(string? itemKey)
     {
@@ -33,9 +44,14 @@ public sealed class ItemCostCache
         lock (_sync) return _costs.TryGetValue(itemKey, out var c) && c > 0 ? c : null;
     }
 
-    public void Replace(IReadOnlyDictionary<string, int> costs, DateTime fetchedUtc)
+    public void Replace(IReadOnlyDictionary<string, int> costs, DateTime fetchedUtc,
+        IReadOnlyDictionary<string, string[]>? components = null)
     {
-        lock (_sync) _costs = new Dictionary<string, int>(costs, StringComparer.OrdinalIgnoreCase);
+        lock (_sync)
+        {
+            _costs = new Dictionary<string, int>(costs, StringComparer.OrdinalIgnoreCase);
+            if (components != null) _components = new Dictionary<string, string[]>(components, StringComparer.OrdinalIgnoreCase);
+        }
         UpdatedUtc = fetchedUtc;
         Save();
     }
@@ -47,7 +63,11 @@ public sealed class ItemCostCache
             if (!File.Exists(_path)) return;
             var file = JsonSerializer.Deserialize<CostFile>(File.ReadAllText(_path));
             if (file?.Costs == null) return;
-            lock (_sync) _costs = new Dictionary<string, int>(file.Costs, StringComparer.OrdinalIgnoreCase);
+            lock (_sync)
+            {
+                _costs = new Dictionary<string, int>(file.Costs, StringComparer.OrdinalIgnoreCase);
+                if (file.Components != null) _components = new Dictionary<string, string[]>(file.Components, StringComparer.OrdinalIgnoreCase);
+            }
             UpdatedUtc = file.UpdatedUtc;
         }
         catch (Exception ex) { Log.Warn("Кэш цен предметов повреждён и будет проигнорирован: " + ex.Message); }
@@ -59,7 +79,8 @@ public sealed class ItemCostCache
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             CostFile file;
-            lock (_sync) file = new CostFile { UpdatedUtc = UpdatedUtc, Costs = new Dictionary<string, int>(_costs) };
+            lock (_sync) file = new CostFile { UpdatedUtc = UpdatedUtc, Costs = new Dictionary<string, int>(_costs),
+                Components = new Dictionary<string, string[]>(_components) };
             File.WriteAllText(_path, JsonSerializer.Serialize(file));
         }
         catch (Exception ex) { Log.Warn("Не удалось сохранить цены предметов: " + ex.Message); }
@@ -69,6 +90,7 @@ public sealed class ItemCostCache
     {
         public DateTime? UpdatedUtc { get; set; }
         public Dictionary<string, int>? Costs { get; set; }
+        public Dictionary<string, string[]>? Components { get; set; }
     }
 }
 

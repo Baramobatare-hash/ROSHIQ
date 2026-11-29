@@ -221,6 +221,8 @@ public static class AppPaths
     public static string CrashReports => Path.Combine(DataRoot, "logs", "crashes");
     /// <summary>Счётчик неудачных запусков подряд (для безопасного режима).</summary>
     public static string StartupGuard => Path.Combine(DataRoot, "startup-guard.txt");
+    /// <summary>Существует, пока программа работает; удаляется при обычном выходе.</summary>
+    public static string RunningMarker => Path.Combine(DataRoot, "running.txt");
     /// <summary>Резервные копии настроек.</summary>
     public static string Backups => Path.Combine(DataRoot, "backups");
     public static string DataOverrides => Path.Combine(DataRoot, "data");

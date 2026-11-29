@@ -123,7 +123,8 @@ public sealed class MatchAlerts
             s.Slots.Any(kv => kv.Key.StartsWith(slotPrefix, StringComparison.Ordinal) && kv.Value != "empty" && pred(kv.Value));
 
         if (settings.NoTeleport && s.Clock >= 120 && s.Slots.Count > 0 && (s.Gold ?? 0) >= teleportCost
-            && !Has("teleport", v => v == "item_tpscroll") && !Has("slot", v => v is "item_tpscroll" or "item_travel_boots" or "item_travel_boots_2"))
+            && !Has("teleport", v => v == "item_tpscroll") && !Has("slot", v => v is "item_tpscroll" or "item_travel_boots" or "item_travel_boots_2")
+            && !Has("stash", v => v is "item_tpscroll" or "item_travel_boots" or "item_travel_boots_2"))   // куплен, курьер везёт
             list.Add(NoTeleport);
 
         if (settings.Stash)

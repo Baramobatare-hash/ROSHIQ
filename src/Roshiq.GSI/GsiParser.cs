@@ -62,6 +62,14 @@ public sealed record GameStateSnapshot
     // items: ключи слотов (slot0..slot8, stash0..5, teleport0, neutral0) → item_xxx
     public IReadOnlyDictionary<string, string> ItemSlots { get; init; } = new Dictionary<string, string>();
 
+    /// <summary>Всё, что есть у героя сейчас, включая склад и рюкзак: купленное, но ещё не доставленное курьером, тоже куплено.</summary>
+    public IReadOnlyList<string> OwnedItems =>
+        ItemSlots.Values.Where(v => v != "empty").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>Шард и Аганим (в том числе от Рошана) после покупки исчезают из слотов — GSI сообщает о них отдельно.</summary>
+    public bool? HasShard { get; init; }
+    public bool? HasScepter { get; init; }
+
     public IReadOnlyList<string> InventoryItems =>
         ItemSlots.Where(kv => !kv.Key.StartsWith("stash", StringComparison.Ordinal))
             .Select(kv => kv.Value).Where(v => v != "empty").Distinct().ToList();
@@ -147,6 +155,8 @@ public static class GsiParser
             RespawnSeconds = Int(hero, "respawn_seconds"),
             HeroX = Int(hero, "xpos"),
             HeroY = Int(hero, "ypos"),
+            HasShard = Bool(hero, "aghanims_shard"),
+            HasScepter = Bool(hero, "aghanims_scepter"),
             ItemSlots = slots
         };
     }

@@ -38,22 +38,22 @@ public static class DeathCard
             {
                 var n = MapZones.Name(z);
                 return new Insight("death_zone", 3,
-                    $"Уже {same}-я смерть здесь ({n.Ru}). Заходи туда с командой или после варда.",
+                    $"Уже {same}-я смерть здесь ({n.Ru}). Сюда лучше заходить с командой или когда место просмотрено вардом.",
                     $"Death #{same} in this area ({n.En}). Go there with your team or after a ward.");
             }
         }
         if (!d.HadTeleport && d.Clock >= 240)
             return new Insight("death_no_tp", 2,
-                "Без ТП не уйти и не прийти на помощь — купи ТП сразу после возрождения.",
-                "Without a TP you can't escape or join fights — buy one right after you respawn.");
+                "Свиток можно купить уже сейчас — после возрождения он будет у вас, и на драку или защиту вышки вы успеете.",
+                "You can buy a TP now — it will be with you after respawn, in time for fights and tower defense.");
         if (d.GoldAtRisk >= GoldWarn)
             return new Insight("death_gold", 2,
-                $"При себе было {d.GoldAtRisk} золота — часть потеряна. Покупай до драки, а не после.",
+                $"При себе было {d.GoldAtRisk} золота — часть потеряна при смерти. Если хватает на предмет, лучше купить его до драки.",
                 $"You carried {d.GoldAtRisk} gold — part of it is lost. Spend before fights, not after.");
         if (d.Clock >= BuybackFromSec && d.BuybackReady == false)
             return new Insight("death_buyback", 1,
-                "Выкупа не было. После 30:00 держи запас золота на выкуп.",
-                "No buyback. After 30:00 keep gold in reserve for it.");
+                "Выкуп был недоступен (перезарядка или не хватало золота). После 30:00 смерть стоит дорого — по возможности держите запас на выкуп.",
+                "Buyback was unavailable (cooldown or not enough gold). After 30:00 deaths are costly — keep a reserve when you can.");
         return null;
     }
 

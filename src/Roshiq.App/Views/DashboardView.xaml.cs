@@ -45,7 +45,7 @@ public partial class DashboardView : UserControl, IRefreshable
             mode = "match";
             var timers = h.TimersLineText;
             if (timers.Length > 0) Line(L.Get("focus_timers"), timers);
-            var next = h.CurrentBuild?.NextItem(gsi.InventoryItems, gsi.ClockTime);
+            var next = h.CurrentBuild?.NextItem(h.CoveredItems, gsi.ClockTime);
             if (next != null)
                 Line(L.Get("focus_next"), next.Item.DisplayName(L.Language) + (h.GoldLine(next.Item.Key) is string g ? " · " + g : ""));
             if (h.Goals.Active is { } goal) Line(L.Get("focus_goal"), h.GoalText(goal));
@@ -222,7 +222,7 @@ public partial class DashboardView : UserControl, IRefreshable
         {
             HeroName.Text = h.CurrentHero.DisplayName(L.Language);
             HeroMeta.Text = L.PositionName(App.Host.CurrentPosition) + (gsi?.HeroLevel is int lvl ? " · " + L.Format("dash_level", lvl) : "");
-            var next = h.CurrentBuild?.NextItem(gsi?.InventoryItems, gsi?.ClockTime);
+            var next = h.CurrentBuild?.NextItem(h.CoveredItems, gsi?.ClockTime);
             NextItem.Text = next?.Item.DisplayName(L.Language) ?? L.Get("ov_build_done");
             Ui.SetItemImage(NextItemIcon, next?.Item.Key);
             NextItemWhy.Text = next?.Explain(L.Language) ?? "";

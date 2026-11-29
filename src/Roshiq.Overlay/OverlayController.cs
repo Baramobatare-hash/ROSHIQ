@@ -116,8 +116,22 @@ public sealed class OverlayController : IDisposable
         {
             _userHidden = !_userHidden;
         }
+        Log.Info(_userHidden ? "Оверлей: скрыт игроком (F8)" : "Оверлей: показан игроком (F8)");
         if (_userHidden) _toast?.HideToast();
         Update();
+    }
+
+    /// <summary>
+    /// Новый матч: скрытие по F8 было «на время» и в следующую игру не переносится — иначе подсказки
+    /// всю игру молча отбрасываются, а игрок думает, что оверлей пропал. Постоянно скрыть — режим «Скрыт» в настройках.
+    /// </summary>
+    public bool ResetUserHiddenForNewMatch()
+    {
+        if (!_userHidden) return false;
+        _userHidden = false;
+        Log.Info("Оверлей: новый матч — показан снова (был скрыт по F8)");
+        Update();
+        return true;
     }
 
     /// <summary>Ctrl+F8: свернуть/развернуть подсказки (Minimal ↔ Expanded) без мыши.</summary>

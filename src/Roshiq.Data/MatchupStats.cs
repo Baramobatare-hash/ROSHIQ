@@ -218,18 +218,40 @@ public sealed class OpenDotaClient : IDisposable
     }
 
     /// <summary>Цены всех предметов текущего патча: item_xxx → стоимость.</summary>
-    public async Task<IReadOnlyDictionary<string, int>> GetItemCostsAsync(CancellationToken ct)
+    public async Task<IReadOnlyDictionary<string, int>> GetItemCostsAsync(CancellationToken ct) =>
+        (await GetItemCatalogAsync(ct).ConfigureAwait(false)).Costs;
+
+    /// <summary>Цены и рецепты предметов текущего патча (OpenDota constants/items).</summary>
+    public async Task<(IReadOnlyDictionary<string, int> Costs, IReadOnlyDictionary<string, string[]> Components)> GetItemCatalogAsync(CancellationToken ct)
     {
         using var doc = await GetDocumentAsync("/constants/items", ct).ConfigureAwait(false);
-        var result = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        if (doc.RootElement.ValueKind != JsonValueKind.Object) return result;
-        foreach (var p in doc.RootElement.EnumerateObject())
+        return ParseItemCatalog(doc.RootElement);
+    }
+
+    /// <summary>Разбор constants/items: цена и состав сборных предметов. Рецепты (recipe_*) в состав не входят — их нельзя «иметь».</summary>
+    public static (IReadOnlyDictionary<string, int> Costs, IReadOnlyDictionary<string, string[]> Components) ParseItemCatalog(JsonElement root)
+    {
+        var costs = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var components = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        if (root.ValueKind != JsonValueKind.Object) return (costs, components);
+        foreach (var p in root.EnumerateObject())
         {
-            if (p.Value.ValueKind != JsonValueKind.Object || !p.Value.TryGetProperty("cost", out var cost)) continue;
-            if (cost.ValueKind == JsonValueKind.Number && cost.TryGetInt32(out var c) && c >= 0)
-                result["item_" + p.Name] = c;
+            if (p.Value.ValueKind != JsonValueKind.Object) continue;
+            var key = "item_" + p.Name;
+            if (p.Value.TryGetProperty("cost", out var cost) && cost.ValueKind == JsonValueKind.Number && cost.TryGetInt32(out var c) && c >= 0)
+                costs[key] = c;
+            if (p.Value.TryGetProperty("components", out var comp) && comp.ValueKind == JsonValueKind.Array)
+            {
+                var parts = comp.EnumerateArray()
+                    .Where(e => e.ValueKind == JsonValueKind.String)
+                    .Select(e => e.GetString()!)
+                    .Where(s => s.Length > 0 && !s.StartsWith("recipe_", StringComparison.Ordinal))
+                    .Select(s => s.StartsWith("item_", StringComparison.Ordinal) ? s : "item_" + s)
+                    .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                if (parts.Length > 0) components[key] = parts;
+            }
         }
-        return result;
+        return (costs, components);
     }
 
     /// <summary>Самый новый патч из списка OpenDota (имя вида «7.41» и дата выхода).</summary>
