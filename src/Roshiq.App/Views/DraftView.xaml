@@ -17,6 +17,10 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <StackPanel Margin="0,0,16,0">
                         <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T draft_my_position, Upper=True}" Margin="0,0,0,4" />
                         <ComboBox x:Name="PositionBox" Width="160" SelectionChanged="Position_Changed" />
@@ -29,7 +33,14 @@
                         <TextBlock Style="{StaticResource Eyebrow}" Margin="0,0,0,4"><Run Text="{app:T pool_label, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_pool}" /></InlineUIContainer></TextBlock>
                         <ComboBox x:Name="PoolBox" Width="180" SelectionChanged="Pool_Changed" ToolTip="{app:T pool_hint}" />
                     </StackPanel>
-                    <WrapPanel Grid.Column="3" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                    <!-- действия — отдельной строкой под параметрами: главное действие первым; колонка 3 остаётся пустой -->
+                    <WrapPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" HorizontalAlignment="Left" Margin="0,14,0,0">
+                        <Button Style="{StaticResource PrimaryButton}" Click="Analyze_Click" Margin="0,4,8,4">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{app:T draft_analyze}" VerticalAlignment="Center" />
+                                <ov:Icon Glyph="{StaticResource I.ArrowRight}" Size="15" Margin="8,0,0,0" />
+                            </StackPanel>
+                        </Button>
                         <Button x:Name="ScanButton" Click="Scan_Click">
                             <StackPanel Orientation="Horizontal">
                                 <ov:Icon Glyph="{StaticResource I.Target}" Size="15" Margin="0,0,8,0" />
@@ -37,12 +48,6 @@
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource GhostButton}" Click="Clear_Click" Content="{app:T draft_clear}" />
-                        <Button Style="{StaticResource PrimaryButton}" Click="Analyze_Click" Margin="0,4,0,4">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{app:T draft_analyze}" VerticalAlignment="Center" />
-                                <ov:Icon Glyph="{StaticResource I.ArrowRight}" Size="15" Margin="8,0,0,0" />
-                            </StackPanel>
-                        </Button>
                     </WrapPanel>
                 </Grid>
             </Border>
@@ -54,13 +59,13 @@
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Card}" Margin="0,0,8,16">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T draft_allies, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T draft_allies, Upper=True}" /></TextBlock>
                         <UniformGrid x:Name="AllySlots" Columns="5" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T draft_enemies, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T draft_enemies, Upper=True}" /></TextBlock>
                         <UniformGrid x:Name="EnemySlots" Columns="5" />
                     </StackPanel>
                 </Border>
@@ -78,7 +83,7 @@
             <!-- Рекомендации -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T draft_results, Upper=True}" /></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T draft_results, Upper=True}" /></TextBlock>
                     <StackPanel x:Name="NotesPanel" />
                     <StackPanel x:Name="ResultsPanel" />
                     <Expander x:Name="AltExpander" Header="{app:T draft_alternatives}" FontFamily="{StaticResource DisplayFont}" Margin="0,12,0,0">
@@ -96,14 +101,14 @@
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Card}" Margin="0,0,8,16">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T draft_my_hero, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T draft_my_hero, Upper=True}" /></TextBlock>
                         <TextBlock x:Name="MyHeroName" Style="{StaticResource BigValue}" FontSize="24" />
                         <TextBlock x:Name="MyHeroMeta" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T draft_team, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T draft_team, Upper=True}" /></TextBlock>
                         <WrapPanel x:Name="TeamPanel" />
                         <TextBlock x:Name="TeamNote" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
                         <StackPanel x:Name="CompositionPanel" Margin="0,8,0,0" />
@@ -131,7 +136,7 @@
             <!-- Сводка драфта -->
             <Border x:Name="BriefCard" Style="{StaticResource Card}" Margin="0,0,0,16" Visibility="Collapsed">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T brief_title, Upper=True}" /></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T brief_title, Upper=True}" /></TextBlock>
                     <TextBlock Text="{app:T brief_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,10" />
                     <StackPanel x:Name="BriefPanel" />
                 </StackPanel>

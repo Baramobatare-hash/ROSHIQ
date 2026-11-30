@@ -64,7 +64,6 @@ public partial class AssistantView : UserControl, IRefreshable
     {
         var L = Loc.Instance;
         var pos = App.Host.CurrentPosition;
-        RoleTitle.Text = L.PositionName(pos);
         RoleTips.Children.Clear();
         var hero = App.Host.CurrentHero;
         if (hero != null)
@@ -83,12 +82,12 @@ public partial class AssistantView : UserControl, IRefreshable
         var build = App.Host.CurrentBuild;
         if (hero == null || build == null)
         {
-            SituationTitle.Text = "—";
+            SituationHeader.Text = L.Get("asst_situations");
             SituationNote.Text = "";
             Situations.Children.Add(Ui.State(UiState.Empty, L.Get("state_no_hero_title"), L.Get("state_no_hero_text")));
             return;
         }
-        SituationTitle.Text = hero.DisplayName(L.Language);
+        SituationHeader.Text = L.Get("asst_situations") + " — " + hero.DisplayName(L.Language);
         bool enemyAware = ComplianceGate.IsAllowed(Feature.EnemyAwareItemAdvice, App.Host.Settings.Current.UsageContext) && build.EnemyAware;
         SituationNote.Text = L.Get(enemyAware ? "asst_situations_live" : "asst_situations_ref");
         foreach (var p in build[BuildPhase.Situational])

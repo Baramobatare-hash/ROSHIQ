@@ -153,12 +153,12 @@ public class AdviceIntegrityTests
         Assert.Equal("spike_now", r.Key);
         Assert.True(r.Until > 2160);
         Assert.DoesNotContain("уже сильнее", r.Ru);
-        Assert.Contains("если", r.Ru);
+        Assert.Contains("если", r.Ru, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("already stronger", r.En);
         foreach (var clock in new[] { 610, 730, 1690, 2110 })
             foreach (var phase in new[] { TeamPhase.EarlyStronger, TeamPhase.LateStronger })
                 if (PowerSpikes.ClockReminder(t with { Ours = phase }, clock) is { } x)
-                    Assert.Contains("если", x.Ru);
+                    Assert.Contains("если", x.Ru, StringComparison.OrdinalIgnoreCase);   // условие может начинать предложение
     }
 
     [Fact]
@@ -170,5 +170,17 @@ public class AdviceIntegrityTests
         var fight = Roshiq.Core.Localization.Loc.T("spike_item");
         Assert.DoesNotContain("Ищите драку", fight);
         Assert.DoesNotContain("Look for a fight", fight);
+    }
+
+    [Fact]
+    public void Insights_TeamItemsAreAnnouncedAsTeamItems()
+    {
+        foreach (var key in new[] { "item_force_staff", "item_glimmer_cape", "item_pipe", "item_crimson_guard", "item_solar_crest", "item_lotus_orb" })
+            Assert.Equal("spike_item_team", PowerSpikes.ItemMessageKey(key));
+        Assert.DoesNotContain("item_vanguard", PowerSpikes.SpikeItems);
+        Assert.DoesNotContain("item_aether_lens", PowerSpikes.SpikeItems);
+        var team = Roshiq.Core.Localization.Loc.T("spike_item_team");
+        Assert.Contains("{0}", team);
+        Assert.DoesNotContain("заметно сильнее", team);
     }
 }

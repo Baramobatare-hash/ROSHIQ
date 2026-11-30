@@ -5,9 +5,18 @@ using Roshiq.Core.Models;
 
 namespace Roshiq.Data;
 
-public sealed record TraitInfo(string Key, string Ru, string En)
+/// <param name="EnemyRu">Подпись «для врагов» (traits.txt, 4-я колонка): продолжение фразы «Берите, если у врагов есть …». Null — нет.</param>
+/// <param name="HeroRu">Подпись «про героя» (6-я колонка): продолжение фразы «подходит герою, …». Null — нет.</param>
+public sealed record TraitInfo(string Key, string Ru, string En, string? EnemyRu = null, string? EnemyEn = null,
+    string? HeroRu = null, string? HeroEn = null)
 {
     public string Text(Language lang) => lang == Language.Russian ? Ru : En;
+
+    /// <summary>Подпись для врагов; если колонок нет (старый формат файла) — краткая подпись.</summary>
+    public string EnemyText(Language lang) => (lang == Language.Russian ? EnemyRu : EnemyEn) ?? Text(lang);
+
+    /// <summary>Подпись про своего героя или null, если её нет.</summary>
+    public string? HeroText(Language lang) => lang == Language.Russian ? HeroRu : HeroEn;
 }
 
 /// <summary>Правило: признак у героя-источника + признак у кандидата = бонус с объяснением.</summary>
@@ -40,8 +49,12 @@ public sealed record TimerRule(string Key, string Ru, string En, int FirstSec, i
     public bool AppliesTo(Position position) => Positions == null || Positions.Count == 0 || Positions.Contains(position);
 }
 
-public sealed record RoleTip(Position Position, string Category, string Ru, string En)
+/// <param name="Stage">Стадия игры, когда совет уместен: lane (до 10:00), mid (10:00–30:00), late (после 30:00) или any.</param>
+public sealed record RoleTip(Position Position, string Category, string Ru, string En, string Stage = "any")
 {
+    public const string AnyStage = "any";
+    public static readonly IReadOnlySet<string> Stages = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "lane", "mid", "late", "any" };
+
     public string Text(Language lang) => lang == Language.Russian ? Ru : En;
 }
 
@@ -133,6 +146,12 @@ public sealed class GameDatabase
 
     public string TraitText(string key, Language lang) => Trait(key)?.Text(lang) ?? key;
 
+    /// <summary>Подпись признака у врагов («герои, бьющие с руки»); без колонки в traits.txt — краткая подпись.</summary>
+    public string TraitEnemyText(string key, Language lang) => Trait(key)?.EnemyText(lang) ?? key;
+
+    /// <summary>Подпись признака своего героя («который бьёт с руки») или null, если в traits.txt её нет.</summary>
+    public string? TraitHeroText(string key, Language lang) => Trait(key)?.HeroText(lang);
+
     public IEnumerable<TraitInfo> AllTraits => _traits.Values;
 
     /// <summary>Поиск по англ./рус. имени и признакам, фильтр по позиции и атрибуту.</summary>
@@ -182,8 +201,10 @@ public sealed class GameDatabase
     {
         var warnings = new List<string>();
 
+        // необязательные колонки: 4–5 — подпись для врагов, 6–7 — про своего героя; в старом формате их нет
+        static string? Col(string[] f, int i) => f.Length > i && f[i].Length > 0 ? f[i] : null;
         foreach (var f in src.Rows("traits.txt", 3))
-            _traits[f[0]] = new TraitInfo(f[0], f[1], f[2]);
+            _traits[f[0]] = new TraitInfo(f[0], f[1], f[2], Col(f, 3), Col(f, 4), Col(f, 5), Col(f, 6));
 
         var heroes = new List<Hero>();
         foreach (var f in src.Rows("heroes.txt", 7))
@@ -249,9 +270,16 @@ public sealed class GameDatabase
             m[f[1]] = ParseDouble(f[2]);
         }
 
+        // новый формат: позиция|категория|стадия|RU|EN; старый (без стадии): позиция|категория|RU|EN — стадия any
         RoleTips = src.Rows("role_tips.txt", 4)
             .Where(f => TryParsePosition(f[0], out _))
-            .Select(f => { TryParsePosition(f[0], out var p); return new RoleTip(p, f[1], f[2], f[3]); })
+            .Select(f =>
+            {
+                TryParsePosition(f[0], out var p);
+                return f.Length >= 5 && RoleTip.Stages.Contains(f[2])
+                    ? new RoleTip(p, f[1], f[3], f[4], f[2].ToLowerInvariant())
+                    : new RoleTip(p, f[1], f[2], f[3]);
+            })
             .ToArray();
 
         foreach (var f in src.Rows("hero_builds.txt", 4))

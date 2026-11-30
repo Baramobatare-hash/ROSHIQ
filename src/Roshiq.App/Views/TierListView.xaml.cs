@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Roshiq.Core.Localization;
 using Roshiq.Core.Models;
@@ -46,8 +47,8 @@ public partial class TierListView : UserControl, IRefreshable
         {
             var rb = new RadioButton
             {
-                Style = (Style)FindResource("Segment"), GroupName = "TierPos", Content = L.PositionName(p),
-                IsChecked = p == _position, Margin = new Thickness(0, 0, 8, 8), Tag = p
+                Style = (Style)FindResource("TabSegment"), GroupName = "TierPos", Content = L.PositionName(p),
+                IsChecked = p == _position, Margin = new Thickness(0, 0, 4, 0), Tag = p
             };
             rb.Checked += (_, _) => { _position = (Position)rb.Tag; _selected = null; Render(); };
             PositionTabs.Children.Add(rb);
@@ -109,7 +110,6 @@ public partial class TierListView : UserControl, IRefreshable
             : L.Format("tier_status", entries.Count, stats!.FetchedUtc.ToLocalTime().ToString("dd.MM HH:mm", CultureInfo.InvariantCulture));
         if (entries.Count == 0) { TiersPanel.Children.Add(Ui.Text(L.Get("tier_empty"), "MutedText")); CounterCard.Visibility = Visibility.Collapsed; return; }
 
-        _selected ??= entries[0].Hero;
         int index = 0;
         foreach (var tier in TierList.Tiers)
         {
@@ -130,7 +130,11 @@ public partial class TierListView : UserControl, IRefreshable
             var card = new Border { Style = (Style)FindResource("Card"), Margin = new Thickness(0, 0, 0, 10), Child = row };
             TiersPanel.Children.Add(card);
         }
-        ShowCounters(entries.FirstOrDefault(e => e.Hero.Id == _selected.Id) ?? entries[0], L);
+        // контрпики — только после явного выбора героя; при смене позиции _selected сбрасывается и карточка прячется
+        var selId = _selected?.Id;
+        var sel = selId == null ? null : entries.FirstOrDefault(e => e.Hero.Id == selId);
+        if (sel != null) ShowCounters(sel, L);
+        else CounterCard.Visibility = Visibility.Collapsed;
     }
 
     private static Brush TierBrush(string tier) => tier switch
@@ -144,18 +148,27 @@ public partial class TierListView : UserControl, IRefreshable
 
     private FrameworkElement Tile(TierEntry e, int index, Loc L)
     {
-        var stack = new StackPanel { Orientation = Orientation.Horizontal };
-        stack.Children.Add(Ui.Portrait(e.Hero, 64));
+        // плитки одной ширины: портрет слева, текст занимает остаток, длинное имя обрезается многоточием
+        // ContentPresenter в шаблоне кнопки центрирован (HorizontalContentAlignment не учитывается),
+        // поэтому ширину содержимого задаём явно: 280 − Padding 6 − 10 = 264
+        var stack = new DockPanel { Width = 264 };
+        var portrait = Ui.Portrait(e.Hero, 64);
+        DockPanel.SetDock(portrait, Dock.Left);
+        stack.Children.Add(portrait);
         var text = new StackPanel { Margin = new Thickness(8, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center };
-        var name = new StackPanel { Orientation = Orientation.Horizontal };
-        name.Children.Add(new TextBlock { Text = e.Hero.Name, Foreground = Ui.Res("Text"), FontWeight = FontWeights.SemiBold, FontSize = 13, VerticalAlignment = VerticalAlignment.Center });
+        var name = new DockPanel();
         if (e.Popular)
-            name.Children.Add(new Border
+        {
+            var meta = new Border
             {
                 Background = Ui.Res("AccentSoft"), BorderBrush = Ui.Res("Accent"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(6, 0, 6, 1), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
                 Child = new TextBlock { Text = L.Get("tier_meta"), Foreground = Ui.Res("Accent"), FontSize = 10.5, FontWeight = FontWeights.SemiBold }
-            });
+            };
+            DockPanel.SetDock(meta, Dock.Right);
+            name.Children.Add(meta);
+        }
+        name.Children.Add(new TextBlock { Text = e.Hero.Name, Foreground = Ui.Res("Text"), FontWeight = FontWeights.SemiBold, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
         text.Children.Add(name);
         text.Children.Add(new TextBlock
         {
@@ -165,6 +178,7 @@ public partial class TierListView : UserControl, IRefreshable
         var button = new Button
         {
             Style = (Style)FindResource("GhostButton"), Content = stack, Padding = new Thickness(6, 5, 10, 5), Margin = new Thickness(0, 0, 8, 8),
+            Width = 280, HorizontalContentAlignment = HorizontalAlignment.Left,
             ToolTip = L.Format("tier_tip", e.Games.ToString("N0", CultureInfo.CurrentCulture)),
             BorderBrush = _selected?.Id == e.Hero.Id ? Ui.Res("Accent") : null
         };
@@ -189,13 +203,13 @@ public partial class TierListView : UserControl, IRefreshable
 
         var analysis = App.Host.Analyzer.Analyze(new DraftState(Array.Empty<Hero>(), new[] { e.Hero }, _position), top: 3, alternatives: 0, countersOnly: true);
         if (analysis.Top.Count == 0) { CounterPanel.Children.Add(Ui.Text(L.Get("tier_no_counters"), "MutedText")); return; }
-        var wrap = new WrapPanel();
+        var wrap = new UniformGrid { Columns = 3 };
         foreach (var rec in analysis.Top)
         {
             var box = new Border
             {
                 Background = Ui.Res("Panel2"), BorderBrush = Ui.Res("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10),
-                Padding = new Thickness(10), Margin = new Thickness(0, 0, 10, 10), Width = 300
+                Padding = new Thickness(10), Margin = new Thickness(0, 0, 10, 10)
             };
             var row = new DockPanel();
             var p = Ui.Portrait(rec.Hero, 56);

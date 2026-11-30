@@ -1,3 +1,5 @@
+using Roshiq.Core.Models;
+
 namespace Roshiq.Recommendations;
 
 /// <summary>
@@ -8,10 +10,13 @@ namespace Roshiq.Recommendations;
 public static class DeathCard
 {
     public const int GoldWarn = 1000;
+    /// <summary>С такого золота при себе совет про золото важнее совета про ТП.</summary>
+    public const int GoldFirst = 1500;
     public const int BuybackFromSec = 1800;
 
     /// <summary>Строка фактов и, если есть, один совет. earlier — смерти этого матча до этой.</summary>
-    public static (Insight Facts, Insight? Tip) Build(DeathEvent d, IReadOnlyList<DeathEvent> earlier, string? team)
+    /// <param name="position">Роль игрока: саппортам совет про выкуп не даём. Null — роль неизвестна (как у кора).</param>
+    public static (Insight Facts, Insight? Tip) Build(DeathEvent d, IReadOnlyList<DeathEvent> earlier, string? team, Position? position = null)
     {
         var ru = new List<string> { GameTimers.Clock(d.Clock) };
         var en = new List<string> { GameTimers.Clock(d.Clock) };
@@ -26,10 +31,10 @@ public static class DeathCard
             en.Add(bb ? "buyback ready" : "can't afford buyback");
         }
         var facts = new Insight("death_card", 0, string.Join(" · ", ru), string.Join(" · ", en));
-        return (facts, Tip(d, earlier, team, zone));
+        return (facts, Tip(d, earlier, team, zone, position));
     }
 
-    private static Insight? Tip(DeathEvent d, IReadOnlyList<DeathEvent> earlier, string? team, MapZone? zone)
+    private static Insight? Tip(DeathEvent d, IReadOnlyList<DeathEvent> earlier, string? team, MapZone? zone, Position? position)
     {
         if (zone is MapZone z && z is not MapZone.OwnBase)
         {
@@ -38,19 +43,22 @@ public static class DeathCard
             {
                 var n = MapZones.Name(z);
                 return new Insight("death_zone", 3,
-                    $"Уже {same}-я смерть здесь ({n.Ru}). Сюда лучше заходить с командой или когда место просмотрено вардом.",
-                    $"Death #{same} in this area ({n.En}). Go there with your team or after a ward.");
+                    $"Уже {same}-я смерть здесь ({n.Ru}). Сюда лучше заходить с союзниками или после варда — сначала посмотрите на мини-карту, сколько врагов не видно.",
+                    $"Death #{same} in this area ({n.En}). Come here with allies or after a ward — first check the minimap for how many enemies are missing.");
             }
         }
+        var gold = new Insight("death_gold", 2,
+            $"При себе было {d.GoldAtRisk} золота — часть потеряна. Купите предмет или компонент прямо сейчас, пока ждёте; в следующий раз тратьте золото до драки.",
+            $"You carried {d.GoldAtRisk} gold — part of it was lost. Buy an item or component now while you wait; next time spend before the fight.");
+        // много золота при себе — совет про золото важнее совета про ТП
+        if (d.GoldAtRisk >= GoldFirst) return gold;
         if (!d.HadTeleport && d.Clock >= 240)
             return new Insight("death_no_tp", 2,
-                "Свиток можно купить уже сейчас — после возрождения он будет у вас, и на драку или защиту вышки вы успеете.",
-                "You can buy a TP now — it will be with you after respawn, in time for fights and tower defense.");
-        if (d.GoldAtRisk >= GoldWarn)
-            return new Insight("death_gold", 2,
-                $"При себе было {d.GoldAtRisk} золота — часть потеряна при смерти. Если хватает на предмет, лучше купить его до драки.",
-                $"You carried {d.GoldAtRisk} gold — part of it is lost. Spend before fights, not after.");
-        if (d.Clock >= BuybackFromSec && d.BuybackReady == false)
+                "Купите ТП, пока ждёте: после возрождения проверьте, что он в инвентаре, а не в тайнике, — и сразу телепортируйтесь на драку или к вышке.",
+                "Buy a TP while you wait: after respawn make sure it's in your inventory, not the stash, and teleport straight to the fight or tower.");
+        if (d.GoldAtRisk >= GoldWarn) return gold;
+        // выкуп — забота коров; саппортам его не навязываем
+        if (d.Clock >= BuybackFromSec && d.BuybackReady == false && position is not (Position.SoftSupport or Position.HardSupport))
             return new Insight("death_buyback", 1,
                 "Выкуп был недоступен (перезарядка или не хватало золота). После 30:00 смерть стоит дорого — по возможности держите запас на выкуп.",
                 "Buyback was unavailable (cooldown or not enough gold). After 30:00 deaths are costly — keep a reserve when you can.");

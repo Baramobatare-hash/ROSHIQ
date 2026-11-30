@@ -9,7 +9,7 @@
                 <ColumnDefinition Width="1.25*" />
             </Grid.ColumnDefinitions>
             <StackPanel Margin="0,0,24,0">
-                <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T wr_title, Upper=True}" /></TextBlock>
+                <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T wr_title, Upper=True}" /></TextBlock>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock x:Name="GamesValue" Style="{StaticResource BigValue}" Text="0" />
                     <TextBlock x:Name="GamesUnit" Style="{StaticResource MutedText}" VerticalAlignment="Bottom" Margin="6,0,18,8" />
@@ -23,7 +23,7 @@
                 <TextBlock x:Name="MistakeSub" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="1">
-                <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T wr_days, Upper=True}" /></TextBlock>
+                <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T wr_days, Upper=True}" /></TextBlock>
                 <!-- Легенда: те же кисти, что у столбиков графика (победа — Accent, поражение — Red с прозрачностью 0.55) -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <Rectangle Width="10" Height="4" RadiusX="1" RadiusY="1" Fill="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,6,0" />

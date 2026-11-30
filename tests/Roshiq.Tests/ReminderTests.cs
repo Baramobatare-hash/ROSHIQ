@@ -81,4 +81,33 @@ public class ReminderTests
         var s = new SupportReminderScheduler(Settings());
         for (int t = 0; t < 200; t++) Assert.Null(s.Tick(TimeSpan.FromSeconds(t), Position.HardSupport, false));
     }
+
+    [Fact]
+    public void WardAlreadyInInventory_IsNotReminded()
+    {
+        var st = Settings(); st.SmokeEnabled = false; st.ConsumablesEnabled = false; st.SentryEnabled = false;
+        var s = new SupportReminderScheduler(st);
+        var withObserver = new Dictionary<string, string> { ["slot0"] = "item_ward_observer", ["slot1"] = "empty" };
+        for (int t = 0; t <= 300; t++)
+            Assert.Null(s.Tick(TimeSpan.FromSeconds(t), Position.HardSupport, true, withObserver));
+        // обсервер в тайнике — это не «в инвентаре»
+        var inStash = new Dictionary<string, string> { ["slot0"] = "empty", ["stash0"] = "item_ward_observer" };
+        var shown = new List<Reminder>();
+        var fresh = new SupportReminderScheduler(st);
+        for (int t = 0; t <= 120; t++)
+            if (fresh.Tick(TimeSpan.FromSeconds(t), Position.HardSupport, true, inStash) is Reminder r) shown.Add(r);
+        Assert.Contains(shown, r => r.Kind == ReminderKind.ObserverWard);
+    }
+
+    [Fact]
+    public void Reminder_Texts_UsePoliteForm()
+    {
+        foreach (var kind in Enum.GetValues<ReminderKind>())
+        {
+            var text = Roshiq.Core.Localization.Loc.T(new Reminder(kind, TimeSpan.Zero, TimeSpan.Zero).TextKey);
+            Assert.DoesNotContain("Проверь ", text);
+            Assert.DoesNotContain("Оцени ", text);
+            Assert.DoesNotContain("Посмотри ", text);
+        }
+    }
 }

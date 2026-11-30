@@ -480,7 +480,7 @@ public partial class DraftView : UserControl, IRefreshable
             });
             var sp = new StackPanel();
             var headRow = Ui.Row(rec.Hero.DisplayName(L.Language), "", L.Format("conf_label", L.ConfidenceName(rec.Confidence)),
-                rec.Confidence == Confidence.High ? "Accent" : rec.Confidence == Confidence.Medium ? "Purple" : "Muted");
+                rec.Confidence == Confidence.High ? "Accent" : rec.Confidence == Confidence.Medium ? "Purple" : "Muted", strong: true);
             headRow.Margin = new Thickness(0, 4, 0, 8);
             var pic = Ui.Portrait(rec.Hero, 72);
             pic.Margin = new Thickness(0, 0, 14, 0);

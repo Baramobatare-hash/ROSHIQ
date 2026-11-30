@@ -425,16 +425,16 @@ public static class BriefingBuilder
 {
     private static readonly (string Trait, int MinHeroes, string Ru, string En)[] Rules =
     {
-        ("invisibility", 1, "Невидимость — держите пыль и сентри, позже гем.", "Invisibility — carry dust and sentries, gem later."),
-        ("illusions", 1, "Иллюзии — пригодится урон по площади.", "Illusions — area damage pays off."),
-        ("summons", 1, "Призванные существа — урон по площади и сплэш.", "Summons — area damage and cleave."),
-        ("evasion", 1, "Уклонение — понадобится точное попадание (MKB).", "Evasion — you will need true strike (MKB)."),
+        ("invisibility", 1, "Невидимые герои — саппортам держать пыль и сентри, позже кому-то в команде взять гем.", "Invisible heroes — supports carry dust and sentries, later someone gets a gem."),
+        ("illusions", 1, "Иллюзии — пригодится урон по площади (Maelstrom, Battle Fury, Crimson Guard); бейте настоящего героя.", "Illusions — area damage pays off (Maelstrom, Battle Fury, Crimson Guard); hit the real hero."),
+        ("summons", 1, "Призванные существа — урон по площади и сплэш (урон по соседним целям).", "Summons — area damage and cleave."),
+        ("evasion", 1, "Уклонение — корам с атаками пригодится MKB или Bloodthorn; заклинания по нему не промахиваются.", "Evasion — attack cores want MKB or Bloodthorn; spells never miss him."),
         ("heal", 2, "Много лечения — снижайте его (Spirit Vessel, Shiva's).", "Lots of healing — reduce it (Spirit Vessel, Shiva's)."),
         ("lifesteal", 1, "Вампиризм — снижение лечения и контроль.", "Lifesteal — heal reduction and control."),
         ("magic_burst", 2, "Сильный магический прокаст — держите дистанцию, BKB / Pipe / Glimmer.", "Heavy magic burst — keep distance, BKB / Pipe / Glimmer."),
         ("physical_burst", 2, "Сильный физический урон — броня, Ghost Scepter, Blade Mail.", "Heavy physical damage — armor, Ghost Scepter, Blade Mail."),
         ("silence", 2, "Много безмолвия — развеивание (Manta, Lotus, Eul's).", "Lots of silences — dispels (Manta, Lotus, Eul's)."),
-        ("stun", 3, "Много контроля — BKB, Linken's или Lotus.", "Lots of control — BKB, Linken's or Lotus."),
+        ("stun", 3, "Много контроля — корам нужен BKB, саппортам — держаться дальше и брать Glimmer Cape или Force Staff.", "Lots of disables — cores want BKB, supports stay back and get Glimmer Cape or Force Staff."),
         ("mobility", 2, "Мобильные герои — нужен надёжный контроль.", "Mobile heroes — you need reliable control."),
         ("passive_reliant", 1, "Зависят от пассивок — Break (Silver Edge).", "Rely on passives — Break (Silver Edge)."),
         ("push", 2, "Сильный пуш — не оставляйте линии и вышки без защиты.", "Strong push — don't leave lanes and towers undefended."),
@@ -463,10 +463,15 @@ public static class BriefingBuilder
             if (heroes.Count >= min) lines.Add(new BriefLine(ru, en, heroes));
         }
         var early = enemies.Where(h => h.Has("early_game")).ToList();
-        if (early.Count > 0)
-            lines.Add(new BriefLine("Сильны в начале — до 15 минут играйте аккуратно.", "Strong early — play carefully until 15 minutes.", early));
         var late = enemies.Where(h => h.Has("late_game")).ToList();
-        if (late.Count > 0)
+        if (early.Count > 0 && late.Count > 0)
+            // две строки рядом («до 15 минут аккуратно» и «закончите раньше») спорили бы — одна общая
+            lines.Add(new BriefLine("У врагов есть и сильные в начале, и сильные в конце — переживите первые 15 минут без лишних смертей и старайтесь закончить до их больших предметов.",
+                "The enemy has both early and late heroes — survive the first 15 minutes without needless deaths and try to end before their big items.",
+                early.Concat(late).DistinctBy(h => h.Id).ToList()));
+        else if (early.Count > 0)
+            lines.Add(new BriefLine("Сильны в начале — до 15 минут играйте аккуратно.", "Strong early — play carefully until 15 minutes.", early));
+        else if (late.Count > 0)
             lines.Add(new BriefLine("Сильны в поздней игре — старайтесь закончить раньше.", "Strong late — try to end earlier.", late));
 
         return new Briefing(lane.Take(targets.Count).ToList(), lines.OrderByDescending(l => l.Heroes.Count).Take(maxLines).ToList());

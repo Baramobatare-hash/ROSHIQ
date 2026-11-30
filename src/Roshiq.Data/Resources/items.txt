@@ -11,7 +11,7 @@ item_quelling_blade|Quelling Blade|Кволлинг Блейд|start|-|1,3|farm,
 item_slippers|Slippers of Agility|Слипперсы|start|-|1,2|stats,armor|-|right_click|Ловкость: броня и скорость атаки|Agility: armor and attack speed
 item_circlet|Circlet|Циклет|start|-|1,2,3|stats|-|-|Все характеристики; основа Wraith Band, Bracer и Null Talisman|All stats; builds into Wraith Band, Bracer or Null Talisman
 item_gauntlets|Gauntlets of Strength|Гаунтлеты|start|-|3|stats,hp|-|-|Запас здоровья для разменов на сложной линии|Extra HP for trades in a hard lane
-item_tpscroll|Town Portal Scroll|Свиток телепорта (TP)|start|-|*|mobility|-|-|Всегда держите ТП: защита строений и помощь союзникам|Always carry a TP to defend and help allies
+item_tpscroll|Town Portal Scroll|Свиток телепорта (TP)|start|-|*|mobility|-|-|Всегда носите ТП: с ним вы успеваете на защиту вышки и на помощь союзникам|Always carry a TP: it gets you to tower defense and to your allies in time
 item_ward_observer|Observer Ward|Обсервер|start|-|4,5|vision|-|-|Обзор карты для всей команды|Map vision for the whole team
 item_blood_grenade|Blood Grenade|Кровавая граната|start|-|4,5|consumable,slow|-|-|Урон и замедление для агрессии на линии|Damage and slow for lane aggression
 item_ward_sentry|Sentry Ward|Сентри|early|-|4,5|detection,vision|invisibility|-|Обнаруживает невидимых юнитов и вражеские варды|Reveals invisible units and enemy wards
@@ -30,12 +30,12 @@ item_tranquil_boots|Tranquil Boots|Транквил Бутсы|early|boots|3,4,5
 item_boots|Boots of Speed|Сапоги|early|boots|4,5|mobility|-|-|Базовая скорость передвижения|Basic movement speed
 item_soul_ring|Soul Ring|Соул Ринг|early|-|2,3|mana|-|mana_dependent|Быстрая мана ценой здоровья|Quick mana at the cost of HP
 item_infused_raindrop|Infused Raindrop|Инфьюзд Рейндроп|early|-|2,3|magic_resist,survival|magic_burst|-|Блокирует часть магического урона на линии|Blocks some magic damage in lane
-item_vanguard|Vanguard|Вангард|early|-|1,3|hp,survival|right_click|melee|Блокирует часть физического урона|Blocks some physical damage
+item_vanguard|Vanguard|Вангард|early|-|1,3|hp,survival|right_click|melee|Больше здоровья и регенерации и блок части урона от каждого удара. Хорош, если вы в ближнем бою первым стоите под атаками героев и крипов; от магии почти не защищает|Extra HP and regen plus blocking part of every hit. Good if you're a melee hero taking hits first from heroes and creeps; does little against magic
 item_hand_of_midas|Hand of Midas|Хенд оф Мидас|early|-|1,2|farm|-|late_game|Ускоряет получение золота и опыта — для героев, которым нужно время|Speeds up gold and XP for heroes that scale
 item_bfury|Battle Fury|Баттл Фьюри|mid|farm|1|farm,aoe_damage,hp_regen,mana_regen|illusions,summons|melee,right_click|Сплэш-урон для быстрого фарма|Cleave for fast farming
 item_maelstrom|Maelstrom|Мельстрём|mid|farm|1,2|farm,aoe_damage,attack_speed|illusions,summons|right_click|Цепные молнии ускоряют фарм и бьют по иллюзиям|Chain lightning speeds up farm and hits illusions
-item_radiance|Radiance|Радиенс|mid|farm|1,3|farm,aoe_damage|illusions,summons,evasion|tanky|Постоянный урон вокруг и промахи у ближайших врагов|Constant area damage and misses for nearby enemies
-item_black_king_bar|Black King Bar|Black King Bar (БКБ)|mid|-|1,2,3|spell_immunity,survival|stun,silence,hex,magic_burst,caster|-|Один из вариантов защиты от многих видов контроля и магии. Учитывайте актуальные взаимодействия: часть способностей проходит сквозь иммунитет|One option against many disables and magic. Check current interactions: some spells pierce immunity
+item_radiance|Radiance|Радиенс|mid|farm|1,3|farm,aoe_damage|illusions,summons,evasion|tanky|Постоянный урон вокруг и промахи у ближайших врагов; магический урон вокруг не промахивается, поэтому полезен и против уклонения|Constant area damage and misses for nearby enemies; its magic damage around you never misses, so it also helps against evasion
+item_black_king_bar|Black King Bar|Black King Bar (БКБ)|mid|-|1,2,3|spell_immunity,survival|stun,silence,hex,magic_burst|-|Один из вариантов защиты от многих видов контроля и магии. Учитывайте актуальные взаимодействия: часть способностей проходит сквозь иммунитет|One option against many disables and magic. Check current interactions: some spells pierce immunity
 item_blink|Blink Dagger|Блинк Даггер|mid|blink|2,3,4|initiation,mobility|-|-|Мгновенное перемещение для инициации или побега|Instant reposition for initiation or escape
 item_manta|Manta Style|Манта Стайл|mid|-|1,2|stats,dispel,illusion,attack_speed|silence,root|right_click|Иллюзии для урона и развеивание негативных эффектов|Illusions for damage and a self-dispel
 item_sange_and_yasha|Sange and Yasha|Санге и Яша|mid|-|1,2,3|stats,attack_speed,mobility,survival|slow|right_click,melee|Характеристики, скорость и сопротивление эффектам|Stats, speed and status resistance
@@ -48,7 +48,7 @@ item_crimson_guard|Crimson Guard|Кримсон Гард|mid|-|3|survival,aura|r
 item_pipe|Pipe of Insight|Пайп оф Инсайт|mid|-|3,4|magic_resist,aura,survival|magic_burst|-|Защищает команду от магического урона|Protects the team from magic damage
 item_force_staff|Force Staff|Форс Стафф|mid|-|4,5|mobility,save|-|-|Толкает себя или союзника: спасение и позиционирование|Pushes you or an ally: save and reposition
 item_glimmer_cape|Glimmer Cape|Глиммер Кейп|mid|-|4,5|save,magic_resist|magic_burst|-|Невидимость и сопротивление магии для спасения союзника|Invisibility and magic resistance to save an ally
-item_ghost|Ghost Scepter|Гост Скипетр|mid|-|4,5|save,survival|right_click,physical_burst|-|Защита от физических атак ценой уязвимости к магии|Immunity to attacks at the cost of magic vulnerability
+item_ghost|Ghost Scepter|Гост Скипетр|mid|-|4,5|save,survival|right_click,physical_burst|-|На несколько секунд вас нельзя атаковать, но и вы не атакуете, а магия бьёт сильнее. Нужен против героев, убивающих ударами|For a few seconds you can't be attacked or attack, and magic hurts more. Use it against heroes that kill with hits
 item_cyclone|Eul's Scepter of Divinity|Эул|mid|-|2,4,5|mobility,dispel,mana_regen,save|channeling|caster|Развеивание себя, прерывание заклинаний и позиционирование|Self-dispel, interrupts and positioning
 item_lotus_orb|Lotus Orb|Лотус Орб|mid|-|3,4|dispel,save,armor|silence,root,hex|-|Развеивает союзника и отражает направленные заклинания|Dispels an ally and reflects targeted spells
 item_solar_crest|Solar Crest|Солар Крест|mid|-|4,5|armor,armor_reduction,save|-|-|Броня союзнику или снижение брони цели|Armor for an ally or armor reduction on a target
@@ -78,7 +78,7 @@ item_greater_crit|Daedalus|Дедал|late|-|1,2|crit,attack_damage|-|right_clic
 item_satanic|Satanic|Сатаник|late|-|1|lifesteal,survival,dispel|-|melee,right_click|Мощный вампиризм и развеивание при активации|Strong lifesteal and a dispel on use
 item_skadi|Eye of Skadi|Око Скади|late|-|1,2|stats,slow,heal_reduction|heal,lifesteal|right_click|Характеристики, замедление и снижение лечения цели|Stats, slow and reduced healing on target
 item_abyssal_blade|Abyssal Blade|Абиссал Блейд|late|-|1,3|lockdown,survival|mobility|melee,right_click|Надёжный контроль цели сквозь многие защиты|Reliable lockdown on a target
-item_assault|Assault Cuirass|Ассолт Кирасс|late|-|1,3|armor,armor_reduction,aura,attack_speed|right_click|-|Броня союзникам и снижение брони врагов|Armor for allies and armor reduction for enemies
+item_assault|Assault Cuirass|Ассолт Кирасс|late|-|1,3|armor,armor_reduction,aura,attack_speed|right_click|-|Аура: броня и скорость атаки вам и союзникам рядом, минус броня у врагов рядом. Сильна, когда в команде много урона с руки или вы ломаете вышки; от магии не защищает|Aura: armor and attack speed for you and nearby allies, minus armor for nearby enemies. Strong when your team deals lots of right-click damage or you're taking towers; no help against magic
 item_heart|Heart of Tarrasque|Сердце Тарраска|late|-|1,3|hp,hp_regen,survival|-|-|Огромный запас здоровья и регенерация|Huge HP pool and regeneration
 item_shivas_guard|Shiva's Guard|Шива|late|-|3,2|armor,slow,aoe_damage,heal_reduction|right_click,heal|-|Броня, замедление атаки врагов и снижение лечения|Armor, enemy attack slow and heal reduction
 item_sheepstick|Scythe of Vyse|Гекс (Scythe of Vyse)|late|-|2,4,5|hex,lockdown,mana_regen|mobility,initiator|caster|Надёжный контроль одной цели|Reliable single-target disable
@@ -86,8 +86,8 @@ item_bloodthorn|Bloodthorn|Бладторн|late|-|1,2|silence,crit|caster,evasi
 item_nullifier|Nullifier|Нуллифаер|late|-|1,2|anti_save|save|right_click|Снимает и блокирует защитные эффекты цели|Removes and blocks protective effects on the target
 item_refresher|Refresher Orb|Рефрешер|late|-|2,3|cooldown|-|caster|Повторное использование ключевых способностей|Recast your key abilities
 item_octarine_core|Octarine Core|Октарин Кор|late|-|2,3|cooldown,mana,hp|-|caster|Снижение перезарядки способностей|Reduced ability cooldowns
-item_sphere|Linken's Sphere|Линкенс Сфир|late|-|1,2|survival,mana_regen,stats|hex,silence|-|Блокирует направленные заклинания|Blocks targeted spells
-item_aeon_disk|Aeon Disk|Аеон Диск|late|-|1,2,3|survival|physical_burst,magic_burst|-|Спасает от внезапного прокаста|Protects from sudden burst
+item_sphere|Linken's Sphere|Линкенс Сфир|late|-|1,2|survival,mana_regen,stats|hex|-|Раз в несколько секунд блокирует одно заклинание, направленное прямо в вас: Hex, Doom, Duel, Orchid и т. п. Против заклинаний по области не помогает — тогда нужен BKB|Every few seconds blocks one spell cast directly on you: Hex, Doom, Duel, Orchid and the like. Useless against area spells — get BKB for those
+item_aeon_disk|Aeon Disk|Аеон Диск|late|-|1,2,3|survival|physical_burst,magic_burst|-|Срабатывает сам при резком падении здоровья: на короткое время делает вас неуязвимым и снимает эффекты. Нужен, если вас убивают за 1–2 секунды из засады; от долгого контроля без урона не спасает — тогда лучше BKB|Triggers by itself when your HP drops sharply: briefly makes you invulnerable and removes effects. Get it if you die in 1–2 seconds from ambushes; it won't save you from long disables without damage — BKB is better then
 item_wind_waker|Wind Waker|Винд Вейкер|late|-|4,5|save,mobility|-|caster|Спасение и перемещение себя или союзника|Save and reposition yourself or an ally
 item_travel_boots|Boots of Travel|Тревел Бутсы|late|travel|1,2,3|mobility,push|-|-|Телепорт к союзным юнитам для фарма и защиты|Teleport to allied units to farm and defend
 item_hurricane_pike|Hurricane Pike|Харрикейн Пайк|late|-|1,2|mobility,survival,attack_range|melee|ranged,right_click|Отталкивает вражеского героя и даёт серию дальних атак|Pushes an enemy away and grants long-range attacks

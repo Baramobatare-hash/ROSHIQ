@@ -9,10 +9,10 @@
             <!-- Профиль: ник, медаль, примерный рейтинг с графиком, помощник на калибровку -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top" Margin="16,0,0,0">
-                        <Button x:Name="ProfileRefreshButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Click="ProfileRefresh_Click" />
-                        <Button x:Name="ProfileSteamButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" Click="ProfileSteam_Click" />
-                        <TextBlock x:Name="ProfileStatus" Style="{StaticResource MutedText}" HorizontalAlignment="Right" TextWrapping="Wrap" MaxWidth="220" TextAlignment="Right" />
+                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top" Margin="16,0,0,0" Width="180">
+                        <Button x:Name="ProfileRefreshButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" Margin="0,0,0,8" Click="ProfileRefresh_Click" />
+                        <Button x:Name="ProfileSteamButton" Style="{StaticResource GhostButton}" HorizontalAlignment="Stretch" Margin="0,0,0,8" Click="ProfileSteam_Click" />
+                        <TextBlock x:Name="ProfileStatus" Style="{StaticResource MutedText}" HorizontalAlignment="Stretch" TextWrapping="Wrap" TextAlignment="Left" />
                     </StackPanel>
                     <v:ProfileSummary x:Name="ProfileHeader" />
                 </DockPanel>
@@ -20,11 +20,13 @@
             <!-- Итоги недели: игры, винрейт, ошибка недели и неделя по дням -->
             <v:WeekReport x:Name="WeekReportCard" />
             <!-- Вкладки раздела: матчи и разбор / прогресс / импорт -->
-            <WrapPanel Margin="0,0,0,14">
-                <RadioButton x:Name="TabMatches" Style="{StaticResource Segment}" GroupName="HistTabs" IsChecked="True" Content="{app:T hist_tab_matches}" Checked="Tab_Checked" Margin="0,0,8,0" />
-                <RadioButton x:Name="TabProgress" Style="{StaticResource Segment}" GroupName="HistTabs" Content="{app:T hist_tab_progress}" Checked="Tab_Checked" Margin="0,0,8,0" />
-                <RadioButton x:Name="TabImport" Style="{StaticResource Segment}" GroupName="HistTabs" Content="{app:T hist_tab_import}" Checked="Tab_Checked" />
-            </WrapPanel>
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Margin="0,0,0,14">
+                <WrapPanel>
+                    <RadioButton x:Name="TabMatches" Style="{StaticResource TabSegment}" GroupName="HistTabs" IsChecked="True" Content="{app:T hist_tab_matches}" Checked="Tab_Checked" Margin="0,0,4,0" />
+                    <RadioButton x:Name="TabProgress" Style="{StaticResource TabSegment}" GroupName="HistTabs" Content="{app:T hist_tab_progress}" Checked="Tab_Checked" Margin="0,0,4,0" />
+                    <RadioButton x:Name="TabImport" Style="{StaticResource TabSegment}" GroupName="HistTabs" Content="{app:T hist_tab_import}" Checked="Tab_Checked" />
+                </WrapPanel>
+            </Border>
             <StackPanel x:Name="MatchesSection">
                 <!-- Широкое окно: список слева, разбор справа. Узкое (см. ApplyMatchesLayout): список над разбором. -->
                 <Grid x:Name="MatchesGrid" SizeChanged="MatchesGrid_SizeChanged">
@@ -41,7 +43,7 @@
                     <Border x:Name="ListCard" Style="{StaticResource Card}" Margin="0,0,8,16" VerticalAlignment="Top">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Top">
-                                <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T hist_matches, Upper=True}" /></TextBlock>
+                                <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T hist_matches, Upper=True}" /></TextBlock>
                                 <TextBlock x:Name="CountText" Style="{StaticResource MutedText}" Margin="0,0,0,8" />
                             </StackPanel>
                             <Button x:Name="DeleteButton" DockPanel.Dock="Bottom" Style="{StaticResource GhostButton}" HorizontalAlignment="Left"
@@ -53,7 +55,7 @@
                     <!-- Разбор выбранного матча -->
                     <Border x:Name="ReviewCard" Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T hist_review, Upper=True}" /></TextBlock>
+                            <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T hist_review, Upper=True}" /></TextBlock>
                             <ContentControl x:Name="EmptyState" Focusable="False" />
                             <StackPanel x:Name="ReviewPanel">
                                 <DockPanel>
@@ -104,7 +106,7 @@
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource Card}" Margin="0,0,8,16" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T rec_title, Upper=True}" /></TextBlock>
+                            <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T rec_title, Upper=True}" /></TextBlock>
                             <TextBlock Text="{app:T rec_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,12" TextWrapping="Wrap" />
                             <StackPanel x:Name="RecurringPanel" />
                         </StackPanel>
@@ -114,7 +116,7 @@
                             <DockPanel>
                                 <ComboBox x:Name="CompareHero" DockPanel.Dock="Right" Width="170" Margin="8,0,0,0" ToolTip="{app:T cmp_hero}"
                                           SelectionChanged="CompareHero_Changed" />
-                                <TextBlock Style="{StaticResource Eyebrow}" VerticalAlignment="Center"><Run Text="{app:T cmp_title, Upper=True}" /></TextBlock>
+                                <TextBlock Style="{StaticResource CardTitle}" VerticalAlignment="Center"><Run Text="{app:T cmp_title, Upper=True}" /></TextBlock>
                             </DockPanel>
                             <TextBlock Text="{app:T cmp_hint}" Style="{StaticResource MutedText}" Margin="0,8,0,12" TextWrapping="Wrap" />
                             <StackPanel x:Name="ComparePanel" />
@@ -130,19 +132,19 @@
                     </Grid.ColumnDefinitions>
                     <Border Style="{StaticResource Card}" Margin="0,0,8,16" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T hist_by_hero, Upper=True}" /></TextBlock>
+                            <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T hist_by_hero, Upper=True}" /></TextBlock>
                             <StackPanel x:Name="HeroStatsPanel" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,8,16">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T hist_by_role, Upper=True}" /></TextBlock>
+                            <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T hist_by_role, Upper=True}" /></TextBlock>
                             <StackPanel x:Name="RoleStatsPanel" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="2" Style="{StaticResource Card}" Margin="8,0,0,16">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T hist_mistakes, Upper=True}" /></TextBlock>
+                            <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T hist_mistakes, Upper=True}" /></TextBlock>
                             <TextBlock Text="{app:T hist_mistakes_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
                             <StackPanel x:Name="MistakesPanel" />
                         </StackPanel>
@@ -157,7 +159,7 @@
                     <!-- Цели -->
                     <Border Style="{StaticResource Card}" Margin="0,0,8,16" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T goal_title, Upper=True}" /></TextBlock>
+                            <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T goal_title, Upper=True}" /></TextBlock>
                             <TextBlock x:Name="GoalText" Style="{StaticResource BigValue}" FontSize="20" TextWrapping="Wrap" />
                             <TextBlock x:Name="GoalProgress" Style="{StaticResource MutedText}" Margin="0,4,0,8" />
                             <WrapPanel x:Name="GoalHistory" Margin="0,0,0,8" />
@@ -168,7 +170,7 @@
                     <!-- Тренды -->
                     <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T trend_title, Upper=True}" /></TextBlock>
+                            <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T trend_title, Upper=True}" /></TextBlock>
                             <TextBlock Text="{app:T trend_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,8" />
                             <UniformGrid x:Name="TrendGrid" Columns="2" />
                         </StackPanel>
@@ -183,14 +185,14 @@
                     <!-- Закономерности -->
                     <Border Style="{StaticResource Card}" Margin="0,0,8,16" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T pattern_title, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_patterns}" /></InlineUIContainer></TextBlock>
+                            <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T pattern_title, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_patterns}" /></InlineUIContainer></TextBlock>
                             <StackPanel x:Name="PatternsPanel" />
                         </StackPanel>
                     </Border>
                     <!-- Против кого проигрываете -->
                     <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T matchups_title, Upper=True}" /></TextBlock>
+                            <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T matchups_title, Upper=True}" /></TextBlock>
                             <TextBlock Text="{app:T matchups_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,6" TextWrapping="Wrap" />
                             <StackPanel x:Name="MatchupsPanel" />
                         </StackPanel>
@@ -200,7 +202,7 @@
                 <!-- Карта смертей: схема карты, тепловой слой, фильтры по времени и герою, разбивка по зонам -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T deathmap_title, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T deathmap_title, Upper=True}" /></TextBlock>
                         <TextBlock Text="{app:T deathmap_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,12" TextWrapping="Wrap" />
                         <WrapPanel x:Name="DeathMapFilters" Margin="0,0,0,12" />
                         <StackPanel x:Name="DeathMapPanel" />
@@ -212,7 +214,7 @@
                 <!-- 0.22.1: разбор любого своего матча по ID или ссылке -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource H2}" Text="{app:T byid_title}" />
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{app:T byid_title}" />
                         <TextBlock Text="{app:T byid_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,10" TextWrapping="Wrap" />
                         <DockPanel>
                             <Button x:Name="ByIdButton" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Click="ById_Click" Margin="10,0,0,0" Content="{app:T byid_button}" />
@@ -225,7 +227,7 @@
                 <!-- Импорт из OpenDota -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T hist_import, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T hist_import, Upper=True}" /></TextBlock>
                         <TextBlock Text="{app:T hist_import_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,10" />
                         <DockPanel>
                             <Button x:Name="ImportButton" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Click="Import_Click" Margin="10,0,0,0">

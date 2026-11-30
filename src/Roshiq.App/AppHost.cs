@@ -456,7 +456,8 @@ public sealed class AppHost : IDisposable
                 clock = DateTime.UtcNow - _manualTimerStartUtc.Value;
                 inProgress = true;
             }
-            if (clock != null) Reminders.Tick(clock.Value, CurrentPosition, inProgress);
+            // слоты инвентаря — чтобы не напоминать про вард, который уже лежит в инвентаре (только при свежем GSI)
+            if (clock != null) Reminders.Tick(clock.Value, CurrentPosition, inProgress, gsiFresh ? LastGsi!.ItemSlots : null);
             if (clock != null && inProgress) TickMatchEvents((int)Math.Floor(clock.Value.TotalSeconds));
             if (gsiFresh && LastGsi!.IsInProgress && LastGsi.Paused != true && LastGsi.HasHero && LastGsi.ClockTime is int gsiClock)
             {
@@ -884,7 +885,9 @@ public sealed class AppHost : IDisposable
 
             var phase = PhaseForClock(LastGsi?.ClockTime);
             vm.Section1Title = L.PhaseName(phase) + (CurrentBuild.EnemyAware ? "" : " · " + L.Get("ov_reference_build"));
-            vm.ReplaceRows(vm.Section1, CurrentBuild[phase].Concat(CurrentBuild[BuildPhase.Situational].Take(2)).Take(5).Select(p =>
+            // справочные «ситуационные» предметы без данных о врагах в предметы стадии не подмешиваем
+            var situational = CurrentBuild.EnemyAware ? CurrentBuild[BuildPhase.Situational].Take(2) : Enumerable.Empty<ItemPick>();
+            vm.ReplaceRows(vm.Section1, CurrentBuild[phase].Concat(situational).Take(5).Select(p =>
                 new OverlayRow(p.Item.DisplayName(L.Language), p.Explain(L.Language),
                     owned != null && owned.Contains(p.Item.Key) ? "✓" : Costs.Cost(p.Item.Key)?.ToString() ?? "") { Icon = HeroArt.ItemIcon(p.Item.Key) }));
             if (!showBuild)
@@ -897,7 +900,9 @@ public sealed class AppHost : IDisposable
                 vm.Section1.Clear();
             }
             var tips = Advisor.HeroTips(CurrentHero, CurrentPosition).Take(2)
-                .Concat(Advisor.TipsFor(CurrentPosition).Take(1).Select(t => new Reason(ReasonKind.Info, 0, t.Ru, t.En)))
+                // совет роли — по стадии игры, со сменой раз в 3 минуты
+                .Concat((Advisor.TipFor(CurrentPosition, LastGsi?.ClockTime) is RoleTip roleTip ? new[] { roleTip } : Array.Empty<RoleTip>())
+                    .Select(t => new Reason(ReasonKind.Info, 0, t.Ru, t.En)))
                 .ToList();
             vm.Section2Title = L.Get("ov_tips");
             var rows = tips.Select(t => new OverlayRow("•", t.Text(L.Language))).ToList();
@@ -1581,7 +1586,8 @@ public sealed class AppHost : IDisposable
             rows.Add(new OverlayRow(L.Get("dead_bb"), text));
             int lateFrom = Settings.Current.Alerts.BuybackFromMinute * 60;
             if (next != null && Costs.Cost(next.Item.Key) is int cost && gold >= cost && gold - cost < bb
-                && g.BuybackCooldown is 0 && g.ClockTime >= lateFrom)
+                && g.BuybackCooldown is 0 && g.ClockTime >= lateFrom
+                && CurrentPosition is Position.Carry or Position.Mid or Position.Offlane)   // выкуп саппортам не навязываем
                 rows.Add(new OverlayRow(L.Get("dead_keep_bb"), L.Format("dead_keep_bb_hint", bb)));
         }
         if (g.ItemSlots.Any(kv => kv.Key.StartsWith("stash", StringComparison.Ordinal) && kv.Value != "empty"))
@@ -1618,7 +1624,9 @@ public sealed class AppHost : IDisposable
         {
             if (d.WithLotsOfGold > 0) rows.Add(new OverlayRow("×" + d.WithLotsOfGold, L.Format("deaths_gold", d.WithLotsOfGold, DeathAnalysis.LotsOfGold)));
             if (d.WithoutTeleport > 0) rows.Add(new OverlayRow("×" + d.WithoutTeleport, L.Get("deaths_no_tp")));
-            if (d.LateWithoutBuyback > 0) rows.Add(new OverlayRow("×" + d.LateWithoutBuyback, L.Get("deaths_no_bb")));
+            // выкуп — забота коров: саппортам смерти без выкупа не ставим в упрёк
+            if (d.LateWithoutBuyback > 0 && m.Position is not (Position.SoftSupport or Position.HardSupport))
+                rows.Add(new OverlayRow("×" + d.LateWithoutBuyback, L.Get("deaths_no_bb")));
             if (rows.Count == 0) rows.Add(new OverlayRow("✓", L.Format("deaths_clean", d.AvgGoldAtRisk)));
         }
         vm.Section1Title = L.Get("post_deaths");
@@ -2291,7 +2299,7 @@ public sealed class AppHost : IDisposable
         var earlier = match.DeathEvents.Take(count - 1).ToList();
         _deathCardsSeen = count;
         if (!Settings.Current.Alerts.Enabled || !Settings.Current.Alerts.DeathCard) return;
-        var (facts, tip) = DeathCard.Build(d, earlier, match.Team);
+        var (facts, tip) = DeathCard.Build(d, earlier, match.Team, match.Position ?? CurrentPosition);
         var L = Loc.Instance;
         var text = facts.Text(L.Language) + (tip != null ? "\n" + tip.Text(L.Language) : "");
         Log.Info($"Карточка смерти: {facts.Ru}" + (tip != null ? $" — {tip.Kind}" : ""));
@@ -2320,7 +2328,9 @@ public sealed class AppHost : IDisposable
         // роль уточнилась после старта (автоопределение) — «обычный темп» берём для настоящей роли, а не прошлой игры
         if (cur.Position is Position role && role != _pace.Position) _pace = _pace.ForPosition(role);
         var L = Loc.Instance;
-        if (_pace.CheckpointDue(clock, LastGsi?.LastHits) is PaceCheck check)
+        // добивания саппортов (поз. 4–5) не сравниваем: им и не нужно забирать фарм у коров; сравнение покупок ниже остаётся
+        bool supportRole = _pace.Position is Position.SoftSupport or Position.HardSupport;
+        if (!supportRole && _pace.CheckpointDue(clock, LastGsi?.LastHits) is PaceCheck check)
         {
             var key = check.Delta >= 0 ? "pace_lh_ahead" : "pace_lh_behind";
             // основание вывода — словами: «по 5 вашим играм на этом герое»

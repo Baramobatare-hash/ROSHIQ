@@ -6,11 +6,13 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,6,20">
             <!-- Вкладки: роль и сборка / напоминания саппорту / таймеры и подсказки -->
-            <WrapPanel Margin="0,0,0,14">
-                <RadioButton x:Name="TabRole" Style="{StaticResource Segment}" GroupName="AsstTabs" IsChecked="True" Content="{app:T asst_tab_role}" Checked="Tab_Checked" Margin="0,0,8,0" />
-                <RadioButton x:Name="TabReminders" Style="{StaticResource Segment}" GroupName="AsstTabs" Content="{app:T asst_tab_reminders}" Checked="Tab_Checked" Margin="0,0,8,0" />
-                <RadioButton x:Name="TabMatch" Style="{StaticResource Segment}" GroupName="AsstTabs" Content="{app:T asst_tab_match}" Checked="Tab_Checked" />
-            </WrapPanel>
+            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Margin="0,0,0,14">
+                <WrapPanel>
+                    <RadioButton x:Name="TabRole" Style="{StaticResource TabSegment}" GroupName="AsstTabs" IsChecked="True" Content="{app:T asst_tab_role}" Checked="Tab_Checked" Margin="0,0,4,0" />
+                    <RadioButton x:Name="TabReminders" Style="{StaticResource TabSegment}" GroupName="AsstTabs" Content="{app:T asst_tab_reminders}" Checked="Tab_Checked" Margin="0,0,4,0" />
+                    <RadioButton x:Name="TabMatch" Style="{StaticResource TabSegment}" GroupName="AsstTabs" Content="{app:T asst_tab_match}" Checked="Tab_Checked" />
+                </WrapPanel>
+            </Border>
             <Grid x:Name="RoleSection">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -20,11 +22,10 @@
                 <!-- 01 Подсказки для роли -->
                 <Border Style="{StaticResource Card}" Margin="0,0,8,16">
                     <StackPanel>
-                        <DockPanel>
-                            <ComboBox x:Name="PositionBox" DockPanel.Dock="Right" Width="200" Margin="12,-6,0,0" SelectionChanged="Position_Changed" />
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T asst_role_tips, Upper=True}" /></TextBlock>
+                        <DockPanel Margin="0,0,0,12">
+                            <ComboBox x:Name="PositionBox" DockPanel.Dock="Right" Width="200" Margin="12,0,0,0" VerticalAlignment="Center" SelectionChanged="Position_Changed" />
+                            <TextBlock Style="{StaticResource CardTitle}" Margin="0" VerticalAlignment="Center"><Run Text="{app:T asst_role_tips, Upper=True}" /></TextBlock>
                         </DockPanel>
-                        <TextBlock x:Name="RoleTitle" Style="{StaticResource H1}" Margin="0,4,0,10" />
                         <StackPanel x:Name="RoleTips" />
                     </StackPanel>
                 </Border>
@@ -32,8 +33,7 @@
                 <!-- 02 Игровые ситуации -->
                 <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T asst_situations, Upper=True}" /></TextBlock>
-                        <TextBlock x:Name="SituationTitle" Style="{StaticResource H1}" Margin="0,4,0,4" />
+                        <TextBlock x:Name="SituationHeader" Style="{StaticResource CardTitle}" />
                         <TextBlock x:Name="SituationNote" Style="{StaticResource MutedText}" Margin="0,0,0,8" />
                         <StackPanel x:Name="Situations" />
                     </StackPanel>

@@ -215,7 +215,7 @@ public class CoachingTests
         var others = TestData.Db.Heroes.Where(h => !h.Has("invisibility")).Take(4);
         var enemies = invis.Concat(others).ToList();
         var b = BriefingBuilder.Build(enemies, Position.Carry, maxLines: 50);
-        Assert.Contains(b.Lines, l => l.Heroes.Any(h => h.Has("invisibility")) && l.En.Contains("Invisibility"));
+        Assert.Contains(b.Lines, l => l.Heroes.Any(h => h.Has("invisibility")) && l.En.Contains("Invisible heroes"));
         Assert.Equal(new[] { Position.Offlane, Position.SoftSupport }, BriefingBuilder.LaneOpponentPositions(Position.Carry));
         Assert.Equal(new[] { Position.Mid }, BriefingBuilder.LaneOpponentPositions(Position.Mid));
         Assert.True(BriefingBuilder.Build(enemies, Position.Carry).Lines.Count <= 6);
@@ -230,6 +230,33 @@ public class CoachingTests
         Assert.DoesNotContain(MatchAlerts.NoBuyback, MatchAlerts.Conditions(new InventoryState(2000, true, 2000, 100, slots, Position.Carry, 1500, 0), s));
         Assert.DoesNotContain(MatchAlerts.NoBuyback, MatchAlerts.Conditions(new InventoryState(2000, true, 500, 100, slots, Position.Carry, 1500, 40), s));
         Assert.DoesNotContain(MatchAlerts.NoBuyback, MatchAlerts.Conditions(new InventoryState(900, true, 500, 100, slots, Position.Carry, 1500, 0), s));
+        // выкуп — для коров: саппортам не навязываем
+        Assert.Contains(MatchAlerts.NoBuyback, MatchAlerts.Conditions(new InventoryState(2000, true, 500, 100, slots, Position.Mid, 1500, 0), s));
+        Assert.DoesNotContain(MatchAlerts.NoBuyback, MatchAlerts.Conditions(new InventoryState(2000, true, 500, 100, slots, Position.SoftSupport, 1500, 0), s));
+        Assert.DoesNotContain(MatchAlerts.NoBuyback, MatchAlerts.Conditions(new InventoryState(2000, true, 500, 100, slots, Position.HardSupport, 1500, 0), s));
+    }
+
+    [Fact]
+    public void Stash_NoHintWhenAllNineSlotsAreFull()
+    {
+        var s = new AlertSettings();
+        var slots = Enumerable.Range(0, 9).ToDictionary(i => "slot" + i, i => "item_branches");
+        slots["teleport0"] = "item_tpscroll";
+        slots["stash0"] = "item_blink";
+        Assert.DoesNotContain(MatchAlerts.ItemsInStash, MatchAlerts.Conditions(new InventoryState(600, true, 100, 100, slots, Position.Carry), s));
+        slots["slot8"] = "empty";
+        Assert.Contains(MatchAlerts.ItemsInStash, MatchAlerts.Conditions(new InventoryState(600, true, 100, 100, slots, Position.Carry), s));
+    }
+
+    [Fact]
+    public void Briefing_EarlyAndLateEnemies_OneLineNotTwo()
+    {
+        var early = TestData.Db.Heroes.First(h => h.Has("early_game") && !h.Has("late_game"));
+        var late = TestData.Db.Heroes.First(h => h.Has("late_game") && !h.Has("early_game"));
+        var lines = BriefingBuilder.Build(new[] { early, late }, Position.Carry, maxLines: 50).Lines;
+        var line = Assert.Single(lines, l => l.Heroes.Any(h => h.Id == early.Id) && l.Heroes.Any(h => h.Id == late.Id));
+        Assert.Contains("и сильные в начале, и сильные в конце", line.Ru);
+        Assert.DoesNotContain(lines, l => l.Ru.StartsWith("Сильны в начале") || l.Ru.StartsWith("Сильны в поздней"));
     }
 
     [Fact]

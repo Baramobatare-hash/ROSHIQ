@@ -130,8 +130,7 @@ public partial class HeroesView : UserControl, IRefreshable
         // (раньше «POS 1» в шапке стояло рядом с «Pos 3 — Оффлейн» в выборе и читалось как противоречие)
         var usual = string.Join(" / ", hero.Positions.Select(p => ((int)p).ToString()));
         var role = SelectedPosition;
-        HeroMeta.Text = $"{hero.Name} · {L.Get("attr_" + hero.Attribute.ToString().ToLowerInvariant())} · " + L.Format("build_usual_pos", usual) +
-                        (hero.Positions.Count > 0 && !hero.Positions.Contains(role) ? " · " + L.Format("build_atypical_pos", (int)role) : "");
+        HeroMeta.Text = $"{hero.Name} · {L.Get("attr_" + hero.Attribute.ToString().ToLowerInvariant())} · " + L.Format("build_usual_pos", usual);
         TraitPanel.Children.Clear();
         // все признаки целиком: если не помещаются в строку — переносятся, ничего не обрезается
         foreach (var t in hero.Traits.OrderBy(t => t)) TraitPanel.Children.Add(Ui.Chip(db.TraitText(t, L.Language)));
@@ -147,8 +146,12 @@ public partial class HeroesView : UserControl, IRefreshable
         FillPersonalBuilds(hero, position);
         var personal = PreviewBuild;
         var build = PersonalBuildResolver.Resolve(personal, hero, position, db) ?? App.Host.Builds.Build(hero, position);
-        BuildNote.Text = personal != null ? L.Get("my_custom_note") : (hero.PlaysPosition(position) ? "" : L.Get("heroes_unusual_position") + " ") +
-                         L.Get(build.HasCuratedBase ? "heroes_build_curated" : "heroes_build_generated");
+        // пояснение про источник сборки (STRATZ / по признакам) — в подсказке «?», нетипичная позиция — отдельной строкой
+        BuildHelp.Text = L.Get(build.HasCuratedBase ? "heroes_build_curated" : "heroes_build_generated");
+        BuildNote.Text = personal != null ? L.Get("my_custom_note") : "";
+        bool atypical = personal == null && hero.Positions.Count > 0 && !hero.PlaysPosition(position);
+        AtypicalRow.Visibility = atypical ? Visibility.Visible : Visibility.Collapsed;
+        AtypicalText.Text = L.Format("heroes_unusual_position_pos", (int)position, usual);
 
         ShowAdaptations(hero, position, build);
 
@@ -187,6 +190,7 @@ public partial class HeroesView : UserControl, IRefreshable
             BuildPanel.Children.Add(grid);
         }
         if (n == 1) BuildPanel.Children.Add(Ui.State(UiState.Empty, L.Get("state_build_empty_title"), L.Get("state_build_empty_text")));
+        FitTiles(BuildPanel.ActualWidth);
 
         // Контрпики (справочно, по взаимодействию способностей и при наличии — реальной статистике)
         CounterPanel.Children.Clear();
@@ -297,7 +301,7 @@ public partial class HeroesView : UserControl, IRefreshable
     private FrameworkElement ItemTile(string key, string name, string why, bool curated, bool now, int? timing, bool mine)
     {
         var L = Loc.Instance;
-        var icon = Ui.ItemIcon(key, 66);
+        var icon = Ui.ItemIcon(key, 60);
         icon.Margin = new Thickness(0, 0, 12, 0);
         icon.VerticalAlignment = VerticalAlignment.Center;
         var purpose = App.Host.Database.FindItem(key)?.Purpose(L.Language);
@@ -308,9 +312,9 @@ public partial class HeroesView : UserControl, IRefreshable
         text.Children.Add(new TextBlock { Text = name, FontWeight = FontWeights.SemiBold, FontSize = 14, Foreground = Ui.Res("Text"), TextTrimming = TextTrimming.CharacterEllipsis });
         var line = new TextBlock
         {
-            // назначение — до двух строк: «Дешёвые характеристики…» обрезалось на полуслове
+            // назначение — до трёх строк по 16 px: «Дешёвые характеристики…» обрезалось на полуслове
             Text = purpose ?? "", FontSize = 12.5, Foreground = Ui.Res("Muted"), TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.WordEllipsis,
-            LineHeight = 16, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, MaxHeight = 32, Margin = new Thickness(0, 2, 0, 0)
+            LineHeight = 16, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, MaxHeight = 48, Margin = new Thickness(0, 2, 0, 0)
         };
         Grid.SetRow(line, 1);
         text.Children.Add(line);
@@ -346,12 +350,30 @@ public partial class HeroesView : UserControl, IRefreshable
         row.Children.Add(text);
         var card = new Border
         {
-            Style = (Style)FindResource("InnerCard"), Width = 268, Height = 92, Margin = new Thickness(0, 0, 12, 12), Padding = new Thickness(12, 8, 12, 8),
+            // ширину задаёт FitTiles по ширине колонки (Tag = "tile")
+            Style = (Style)FindResource("InnerCard"), Height = 110, Margin = new Thickness(0, 0, 12, 12), Padding = new Thickness(12, 10, 12, 10), Tag = "tile",
             BorderBrush = Ui.Res(now ? "Accent" : curated ? "LineStrong" : "Line"), Child = row,
             ToolTip = new ToolTip { Content = new TextBlock { Text = why + (curated ? "\n\n" + L.Get("build_base") : ""), TextWrapping = TextWrapping.Wrap, MaxWidth = 320 } }
         };
         ToolTipService.SetInitialShowDelay(card, 150);
         return card;
+    }
+
+    // плитки предметов одной ширины: столько колонок от 260 px, сколько помещается, остаток делится поровну
+    private void BuildPanel_SizeChanged(object s, SizeChangedEventArgs e)
+    {
+        if (e.WidthChanged) FitTiles(e.NewSize.Width);
+    }
+
+    private void FitTiles(double w)
+    {
+        if (w <= 0) return;
+        int cols = Math.Max(1, (int)((w + 12) / (260 + 12)));
+        // у каждой плитки отступ 12 справа, у последней в строке тоже — поэтому делим w, а не w + 12, иначе она перенесётся
+        double tw = Math.Max(120, Math.Floor(w / cols) - 12);
+        foreach (var wp in BuildPanel.Children.OfType<WrapPanel>())
+            foreach (var b in wp.Children.OfType<Border>())
+                if ((b.Tag as string) == "tile") b.Width = tw;
     }
 
     private void SetCurrent_Click(object sender, RoutedEventArgs e)

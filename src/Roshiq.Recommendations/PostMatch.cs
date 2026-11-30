@@ -171,10 +171,10 @@ public static class PostMatch
         // --- смерти без телепорта и с большим золотом
         int noTp = m.DeathEvents.Count(d => !d.HadTeleport && d.Clock > 300);
         if (noTp >= 3)
-            bad.Add(new("no_tp", -2, $"{noTp} смертей без телепорта — с ТП часть из них можно было избежать или успеть на помощь.", $"{noTp} deaths without a teleport — with a TP some could be avoided."));
+            bad.Add(new("no_tp", -2, $"Смертей без ТП после 5:00: {noTp}. С ТП можно было быстрее вернуться на линию или успеть на помощь.", $"Deaths without a TP after 5:00: {noTp}. With a TP you'd get back to lane or help faster."));
         int richDeaths = m.DeathEvents.Count(d => d.GoldAtRisk >= 1500);
         if (richDeaths >= 2)
-            bad.Add(new("gold_risk", -2, $"{richDeaths} раза умерли с большим запасом золота — тратьте его до драки.", $"Died {richDeaths} times holding lots of gold — spend it before fights."));
+            bad.Add(new("gold_risk", -2, $"Смертей с 1500+ золота при себе: {richDeaths}. Покупайте компонент, как только на него хватает.", $"Deaths carrying 1500+ gold: {richDeaths}. Buy a component as soon as you can afford it."));
 
         // --- проигнорированные подсказки
         if (m.AlertsIgnored.Count > 0)
@@ -208,16 +208,16 @@ public static class PostMatch
     {
         var (ru, en) = summary.MainMistake?.Kind switch
         {
-            "deaths" => ("Перед выходом на опасную линию проверьте мини-карту и доступность пути отхода.", "Before entering a dangerous lane, check the minimap and your escape route."),
-            "lh10" => ("На следующей линии следите за добиваниями к 10-й минуте; сравните результат с этим матчем.", "Track last hits at 10:00 next game and compare with this match."),
+            "deaths" => ("Перед тем как идти вперёд, посчитайте врагов на мини-карте: если 2–3 не видно, не заходите дальше реки без союзников.", "Before moving forward, count enemies on the minimap: if 2–3 are missing, don't go past the river without allies."),
+            "lh10" => ("Тренируйте добивание: бейте крипа, когда у него здоровья на один ваш удар, и не тратьте удары на героя без причины. Цель — больше добиваний к 10:00, чем в этом матче.", "Practice last-hitting: hit a creep when it has one hit of HP left, and don't waste hits on the hero without a reason. Aim for more last hits by 10:00 than this match."),
             "gpm" => ("После каждой драки выбирайте ближайший безопасный источник фарма, чтобы сократить простой.", "After each fight, choose a safe farming route to reduce idle time."),
             "item" => ("Заранее выберите ключевой предмет и после игры сравните время его покупки с этим матчем.", "Choose a key item in advance and compare its purchase time after the next game."),
             "no_tp" => ("Перед выходом с базы проверяйте наличие свитка телепорта.", "Check that you have a teleport scroll before leaving base."),
             "gold_risk" => ("Перед дракой проверяйте запас золота и покупайте запланированные компоненты.", "Before fighting, check your gold and buy planned components."),
-            "ignored" => ("При появлении подсказки проверьте ситуацию и решите, какое действие сейчас нужно.", "When a tip appears, check the situation and choose the appropriate action."),
+            "ignored" => ("Если подсказка была полезна — выполняйте её сразу, как увидели; если нет — сделайте её реже в настройках.", "If a tip is useful, act on it as soon as you see it; if not, make it less frequent in settings."),
             "farm_drop" => ("Когда драк нет, сразу идите на линию или в лес: доход не должен падать от отрезка к отрезку.", "When there is no fight, go straight to a lane or camp: income should not drop between stretches."),
-            "stall" => ("Не стойте без дела: между драками всегда есть линия или лагерь, куда можно сходить.", "Do not idle: between fights there is always a wave or a camp to take."),
-            "gold_hold" => ("Как только хватает на компонент — покупайте и отправляйте курьером, не держите больше 2000 золота.", "As soon as you can afford a component, buy and courier it — do not hold more than 2000 gold."),
+            "stall" => ("Между драками всегда есть волна или лагерь: если драки нет в ближайшие 20–30 секунд — идите фармить.", "Between fights there is always a wave or a camp: if no fight is coming in the next 20–30 seconds, go farm."),
+            "gold_hold" => ("Копите на дорогой предмет частями: каждый готовый компонент (например, Ogre Axe для BKB) покупайте и отправляйте курьером сразу — при смерти теряется только золото, а не предметы.", "Save for big items in parts: buy and courier each component as soon as you can (e.g. Ogre Axe for BKB) — on death you lose gold, not items."),
             "death_zone" => ("Перед тем как идти туда, где умирали чаще всего, проверьте мини-карту и видимость.", "Before going where you died most, check the minimap and vision."),
             "death_chain" => ("После смерти не возвращайтесь в драку в одиночку — дождитесь команды.", "After dying, do not rejoin the fight alone — wait for your team."),
             "no_buyback" => ("После 30-й минуты держите золото на выкуп перед важной дракой.", "After minute 30, keep buyback gold before an important fight."),

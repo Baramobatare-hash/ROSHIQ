@@ -47,8 +47,8 @@ public class AdaptationTests
         Assert.True(_engine.Adaptations(h, Position.Carry, new[] { enemy }, b).Single(o => o.Pick.Item.Key == item.Key).AlreadyIncluded);
     }
     [Theory]
-    [InlineData("deaths", "мини-карту")]
-    [InlineData("lh10", "10-й")]
+    [InlineData("deaths", "мини-карте")]
+    [InlineData("lh10", "10:00")]
     [InlineData("no_tp", "телепорта")]
     [InlineData("gold_risk", "золота")]
     public void NextGoal_AddressesObservedIssue(string kind, string expected)

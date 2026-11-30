@@ -19,10 +19,15 @@ public sealed class MacroAdvisor
     /// <summary>Сколько убийств в окне делает «выигранную драку».</summary>
     public const int FightKills = 3;
     public const int CooldownSec = 75;
+    /// <summary>С этой минуты после выигранной драки упоминаем Рошана (раньше у команды обычно не хватает урона).</summary>
+    public const int RoshanFromSec = 20 * 60;
+    /// <summary>Совет про ночь — только в первые столько ночей матча, дальше он не нужен.</summary>
+    public const int MaxNightTips = 2;
 
     private readonly Queue<(int Clock, int Ours, int Theirs)> _scores = new();
     private int _lastTipClock = -100_000;
     private int _lastNightTip = -100_000;
+    private int _nightTips;
     private bool? _wasDay;
 
     private static string Kills(int n) => n + " " + Ru(n, "убийство", "убийства", "убийств");
@@ -41,6 +46,7 @@ public sealed class MacroAdvisor
         _scores.Clear();
         _lastTipClock = -100_000;
         _lastNightTip = -100_000;
+        _nightTips = 0;
         _wasDay = null;
     }
 
@@ -59,37 +65,49 @@ public sealed class MacroAdvisor
             if (clock - _lastTipClock >= CooldownSec)
             {
                 if (gained >= FightKills && lost <= 1)
-                    tip = clock >= 15 * 60
+                {
+                    string kills = $"kill{(gained == 1 ? "" : "s")}";
+                    tip = !heroAlive
+                        ? new MacroTip("won_fight", $"За 25 с: {Kills(gained)} у вашей команды, {lost} у врагов. "
+                                + "Пока вы ждёте, союзники могут взять вышку — после возрождения идите к ним, а не на дальнюю линию.",
+                            $"Last 25 s: your team got {gained} {kills}, the enemy {lost}. "
+                                + "While you wait, your allies can take a tower — after respawning, join them instead of going to a far lane.")
+                        : clock >= RoshanFromSec
                         ? new MacroTip("won_fight", $"За 25 с: {Kills(gained)} у вашей команды, {lost} у врагов — у них меньше героев на карте. "
-                                + "Пока они возрождаются, можно взять вышку, а если союзники рядом и живы — и Рошана.",
-                            $"Last 25 s: your team got {gained} kill{(gained == 1 ? "" : "s")}, the enemy {lost} — they have fewer heroes up. "
-                                + "While they respawn you can take a tower, and Roshan if your allies are near and alive.")
+                                + "Пока они возрождаются, выгоднее всего вместе снести ближайшую вышку. "
+                                + "На Рошана — только если рядом живы минимум 4 союзника и у вас хватает урона; иначе враги успеют вернуться.",
+                            $"Last 25 s: your team got {gained} {kills}, the enemy {lost} — they have fewer heroes up. "
+                                + "While they respawn, the best move is taking the nearest tower together. "
+                                + "Go Roshan only if at least 4 allies are alive nearby and you have the damage; otherwise they'll be back in time.")
                         : new MacroTip("won_fight", $"За 25 с: {Kills(gained)} у вашей команды, {lost} у врагов. "
                                 + "Пока они возрождаются, можно забрать ближайшую вышку — если вы рядом и здоровы.",
-                            $"Last 25 s: your team got {gained} kill{(gained == 1 ? "" : "s")}, the enemy {lost}. "
+                            $"Last 25 s: your team got {gained} {kills}, the enemy {lost}. "
                                 + "While they respawn you can take the nearest tower — if you're close and healthy.");
+                }
                 else if (lost >= FightKills && gained <= 1)
                     tip = new MacroTip("lost_fight", heroAlive
                             ? $"За 25 с: {Deaths(lost)} у вашей команды, {gained} у врагов — сейчас их больше на карте. "
-                                + "Безопаснее держаться у своих вышек, пока союзники не возродятся."
+                                + "Отойдите к своей вышке и фармите безопасную линию, пока союзники не возродятся; одному вышку не защищайте."
                             : $"За 25 с: {Deaths(lost)} у вашей команды, {gained} у врагов. "
                                 + "Лучше после возрождения не ходить в одиночку — дождитесь союзников.",
                         heroAlive
-                            ? $"Last 25 s: your team lost {lost} hero{(lost == 1 ? "" : "es")}, the enemy {gained} — they outnumber you now. "
-                                + "It's safer to stay near your towers until allies respawn."
+                            ? $"Last 25 s: your team lost {lost} hero{(lost == 1 ? "" : "es")}, the enemy {gained} — they outnumber you. "
+                                + "Fall back to your tower and farm a safe lane until allies respawn; don't defend a tower alone."
                             : $"Last 25 s: your team lost {lost} hero{(lost == 1 ? "" : "es")}, the enemy {gained}. "
                                 + "After respawning it's better not to go alone — wait for your allies.");
                 if (tip != null) { _lastTipClock = clock; _scores.Clear(); _scores.Enqueue((clock, o, t)); }
             }
         }
 
-        // ночь: напоминаем не чаще раза в 10 минут, с 5:00
+        // ночь: с 5:00, не чаще раза в 10 минут и только в первые MaxNightTips ночей матча
         if (tip == null && daytime is bool day)
         {
-            if (_wasDay == true && !day && clock >= 5 * 60 && clock - _lastNightTip >= 600 && clock - _lastTipClock >= CooldownSec)
+            if (_wasDay == true && !day && clock >= 5 * 60 && clock - _lastNightTip >= 600 && clock - _lastTipClock >= CooldownSec
+                && _nightTips < MaxNightTips)
             {
-                tip = new MacroTip("night", "Ночь: обзор у всех меньше. Подойти незаметно проще — но и врагов видно хуже, в чужом лесу осторожнее.",
-                    "Night: everyone sees less. Sneaking up is easier — but so is being caught, careful in the enemy jungle.");
+                tip = new MacroTip("night", "Ночь: у большинства героев обзор меньше. Не фармите вражеский лес без варда, а если идёте на ганк — ночь помогает подойти незаметно.",
+                    "Night: most heroes see less. Don't farm the enemy jungle without a ward; if you're ganking, night helps you sneak up.");
+                _nightTips++;
                 _lastNightTip = clock;
                 _lastTipClock = clock;
             }

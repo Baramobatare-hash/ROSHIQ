@@ -39,7 +39,7 @@
             <!-- Режим подсказок -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T preset_title, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_preset}" /></InlineUIContainer></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T preset_title, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_preset}" /></InlineUIContainer></TextBlock>
                     <WrapPanel>
                         <RadioButton x:Name="PresetMin" Style="{StaticResource Segment}" GroupName="Preset" Content="{app:T preset_minimal}" Checked="Preset_Checked" Margin="0,0,8,8" />
                         <RadioButton x:Name="PresetNormal" Style="{StaticResource Segment}" GroupName="Preset" Content="{app:T preset_normal}" Checked="Preset_Checked" Margin="0,0,8,8" />
@@ -57,7 +57,7 @@
             <!-- Optional advice can be saved for the match recap instead of interrupting play. -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="{app:T advice_delivery_title, Upper=True}" Style="{StaticResource Eyebrow}" />
+                    <TextBlock Text="{app:T advice_delivery_title, Upper=True}" Style="{StaticResource CardTitle}" />
                     <TextBlock Text="{app:T advice_delivery_desc}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,10" />
                     <CheckBox x:Name="StrategyDuringMatchBox" Checked="AdviceDelivery_Changed" Unchecked="AdviceDelivery_Changed" Margin="0,0,0,8">
                         <StackPanel><TextBlock Text="{app:T advice_strategy}" Style="{StaticResource OptTitle}" /><TextBlock Text="{app:T advice_strategy_desc}" Style="{StaticResource OptDesc}" /></StackPanel>
@@ -79,7 +79,7 @@
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Card}" Margin="0,0,8,16">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T set_appearance, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T set_appearance, Upper=True}" /></TextBlock>
                         <TextBlock Text="{app:T set_theme}" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
                         <WrapPanel x:Name="ThemePanel" Margin="0,0,0,12" />
                         <TextBlock Text="{app:T set_backdrop}" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
@@ -97,7 +97,7 @@
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T set_general, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T set_general, Upper=True}" /></TextBlock>
                         <TextBlock Text="{app:T set_language}" Style="{StaticResource FieldLabel}" />
                         <ComboBox x:Name="LanguageBox" Width="200" HorizontalAlignment="Left" SelectionChanged="Language_Changed" />
                         <CheckBox x:Name="AutostartBox" Content="{app:T set_autostart}" Margin="0,12,0,0" Checked="Autostart_Changed" Unchecked="Autostart_Changed" />
@@ -110,7 +110,7 @@
             <!-- Режим допуска -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T set_context, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_context}" /></InlineUIContainer></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T set_context, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_context}" /></InlineUIContainer></TextBlock>
                     <UniformGrid Columns="2">
                         <Border Style="{StaticResource InnerCard}" Margin="0,0,8,0">
                             <StackPanel>
@@ -135,7 +135,7 @@
             <!-- Game State Integration -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="GAME STATE INTEGRATION" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_gsi}" /></InlineUIContainer></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="GAME STATE INTEGRATION" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_gsi}" /></InlineUIContainer></TextBlock>
                     <CheckBox x:Name="GsiEnabled" Content="{app:T set_gsi_enabled}" />
                     <Grid x:Name="GsiAdvanced" Margin="0,6,0,0">
                         <Grid.ColumnDefinitions>
@@ -169,7 +169,7 @@
             <!-- Распознавание драфта -->
             <Border x:Name="VisionCard" Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T set_vision, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_vision}" /></InlineUIContainer></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T set_vision, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_vision}" /></InlineUIContainer></TextBlock>
                     <CheckBox x:Name="VisionEnabled" Content="{app:T set_vision_enabled}" />
                     <TextBlock Text="{app:T set_vision_hint}" Style="{StaticResource MutedText}" Margin="0,2,0,12" />
                     <UniformGrid Columns="4">
@@ -193,7 +193,7 @@
             <!-- Работа с игрой -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T set_automation, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_automation}" /></InlineUIContainer></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T set_automation, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_automation}" /></InlineUIContainer></TextBlock>
                     <!-- Порядок — как идёт игра: запуск → драфт → матч → после матча. Названия короткие, пояснение — серой строкой. -->
                     <TextBlock Text="{app:T set_grp_launch}" Style="{StaticResource GroupHead}" Margin="0,2,0,2" />
                     <CheckBox x:Name="AutoWatchBox" Checked="Automation_Changed" Unchecked="Automation_Changed" Margin="0,0,0,4">
@@ -250,7 +250,7 @@
             <!-- Звуки уведомлений -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T snd_title, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_sounds}" /></InlineUIContainer></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T snd_title, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_sounds}" /></InlineUIContainer></TextBlock>
                     <CheckBox x:Name="SoundsBox" Content="{app:T snd_enabled}" Checked="Sounds_Changed" Unchecked="Sounds_Changed" Margin="0,0,0,10" />
                     <Grid x:Name="SoundsGrid">
                         <Grid.ColumnDefinitions>
@@ -282,7 +282,7 @@
             <!-- Steam -->
             <Border x:Name="SteamCard" Style="{StaticResource Card}" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="STEAM" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_steam}" /></InlineUIContainer></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="STEAM" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_steam}" /></InlineUIContainer></TextBlock>
                     <DockPanel Margin="0,2,0,12">
                         <Border x:Name="SteamAvatar" DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="10" Margin="0,0,14,0"
                                 Background="{DynamicResource Panel3}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1">
@@ -315,7 +315,7 @@
             <!-- Локальные данные -->
             <Border x:Name="StorageCard" Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T set_storage, Upper=True}" /></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T set_storage, Upper=True}" /></TextBlock>
                     <TextBlock x:Name="StoragePath" Style="{StaticResource Value}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" />
                     <TextBlock Text="{app:T set_storage_hint}" Style="{StaticResource MutedText}" Margin="0,4,0,10" />
                     <WrapPanel>

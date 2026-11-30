@@ -18,15 +18,16 @@ public sealed record LaneOpponentAdvice(Hero Hero, IReadOnlyList<LaneTip> Tips, 
     {
         if (Lane is not { Matches: >= LaneAdvisor.MinLaneMatches } m) return "";
         int w = (int)Math.Round(m.WinRate * 100), l = (int)Math.Round(m.LossRate * 100);
+        // соперник по линии угадан по его основной позиции, а статистика — пара «герой против героя»: оговариваем это в тексте
         var text = lang == Language.English
-            ? $"Lane vs him: won {w}%, lost {l}% (STRATZ, {m.Matches:N0} games)."
-            : $"Линию против него выигрывают {w}%, проигрывают {l}% (STRATZ, {m.Matches:N0} игр).";
+            ? $"Lane vs him (if he is in your lane): won {w}%, lost {l}% (STRATZ, {m.Matches:N0} games)."
+            : $"Линию против него (если он на вашей линии) выигрывают {w}%, проигрывают {l}% (STRATZ, {m.Matches:N0} игр).";
         if (m.Edge <= -0.08)
-            text += lang == Language.English ? " Tough lane — play safe near your tower and don't trade first."
-                : " Тяжёлая линия — играйте от своей вышки и не начинайте размены первыми.";
+            text += lang == Language.English ? " This lane is usually hard: stay near your tower, take only safe last hits and ask your support or mid for help early."
+                : " Обычно эта линия тяжёлая: держитесь ближе к своей вышке, добивайте только безопасных крипов и заранее попросите помощи у саппорта или мидера.";
         else if (m.Edge >= 0.08)
-            text += lang == Language.English ? " Your lane — pressure him and take his last hits."
-                : " Линия в вашу пользу — давите и мешайте ему добивать.";
+            text += lang == Language.English ? " This lane usually favors you: hit him when he walks up to last-hit, but back off if their mid or support goes missing."
+                : " Обычно эта линия в вашу пользу: бейте его, когда он подходит добивать, но отходите, если на мини-карте пропал вражеский мидер или саппорт.";
         if (m.StompLossRate >= 0.2)
             text += lang == Language.English ? $" Lost badly in {m.StompLossRate:P0} of games."
                 : $" В {m.StompLossRate:P0} игр линию против него проигрывают всухую.";
@@ -44,6 +45,8 @@ public static class LaneAdvisor
     public const int TipsPerHero = 2;
     /// <summary>Меньше игр в паре — статистику линии не показываем: слишком шумно.</summary>
     public const int MinLaneMatches = 150;
+    /// <summary>Перекос линии (Edge), с которого статистика говорит «линия в вашу пользу» / «тяжёлая линия».</summary>
+    public const double EdgeThreshold = 0.08;
 
     /// <param name="lane">Итог линии вашего героя против соперника (STRATZ) или null, если герой ещё не выбран.</param>
     public static IReadOnlyList<LaneOpponentAdvice> Advise(IEnumerable<Hero> laneOpponents, IReadOnlyList<LaneTip> rules,
@@ -52,7 +55,14 @@ public static class LaneAdvisor
         var result = new List<LaneOpponentAdvice>();
         foreach (var h in laneOpponents)
         {
-            var tips = rules.Where(r => h.Has(r.Trait)).Take(TipsPerHero).ToList();
+            var stat = lane?.Invoke(h) is { Matches: >= MinLaneMatches } s ? s : null;
+            // советы не должны спорить со статистикой линии: в выгодной линии не говорим «не ищите драки» и «не подходите»,
+            // в тяжёлой — «давите его»
+            var tips = rules.Where(r => h.Has(r.Trait))
+                .Where(r => stat == null
+                    || !(stat.Edge >= EdgeThreshold && r.Trait is "early_game" or "stun")
+                    && !(stat.Edge <= -EdgeThreshold && r.Trait == "late_game"))
+                .Take(TipsPerHero).ToList();
             int? games = null;
             double? wr = null;
             if (against != null && against.TryGetValue(h.Id, out var a) && a.Games >= minGames)
@@ -60,7 +70,6 @@ public static class LaneAdvisor
                 games = a.Games;
                 wr = (double)a.Wins / a.Games;
             }
-            var stat = lane?.Invoke(h) is { Matches: >= MinLaneMatches } s ? s : null;
             if (tips.Count > 0 || games != null || stat != null) result.Add(new LaneOpponentAdvice(h, tips, games, wr, stat));
         }
         return result;
@@ -81,8 +90,8 @@ public sealed record TeamTiming(TeamPhase Ours, IReadOnlyList<Hero> OurEarly, IR
     {
         TeamPhase.EarlyStronger => ("По героям ваш состав скорее силён в начале игры — если линии прошли ровно, выгоднее давить вышки и Рошана до 25–30 минут.",
             "By hero traits your draft leans early — if the lanes went even, pressuring towers and Roshan before 25–30 minutes pays off."),
-        TeamPhase.LateStronger => ("По героям ваш состав скорее силён позже — если враг давит, не отдавайте лишних смертей и фармите безопасно.",
-            "By hero traits your draft leans late — if the enemy is pressing, avoid needless deaths and farm safely."),
+        TeamPhase.LateStronger => ("По героям ваш состав скорее силён позже — если враг давит, не отдавайте лишних смертей: фармите безопасные линии и защищайте вышки 2-го ряда вместе.",
+            "By hero traits your draft leans late — if the enemy is pressing, avoid needless deaths: farm safe lanes and defend tier-2 towers together."),
         _ => null
     };
 }
@@ -96,10 +105,10 @@ public static class PowerSpikes
         "item_black_king_bar", "item_blink", "item_bfury", "item_radiance", "item_desolator", "item_manta", "item_ultimate_scepter",
         "item_aghanims_shard", "item_echo_sabre", "item_maelstrom", "item_mjollnir", "item_skadi", "item_butterfly", "item_satanic",
         "item_hand_of_midas", "item_shadow_blade", "item_silver_edge", "item_sange_and_yasha", "item_kaya_and_sange", "item_yasha_and_kaya",
-        "item_orchid", "item_bloodthorn", "item_force_staff", "item_glimmer_cape", "item_aether_lens", "item_dagon",
+        "item_orchid", "item_bloodthorn", "item_force_staff", "item_glimmer_cape", "item_dagon",
         "item_assault", "item_heart", "item_abyssal_blade", "item_basher", "item_monkey_king_bar", "item_daedalus",
         "item_greater_crit", "item_nullifier", "item_refresher", "item_octarine_core", "item_pipe", "item_crimson_guard",
-        "item_vanguard", "item_hurricane_pike", "item_harpoon", "item_disperser", "item_gleipnir", "item_overwhelming_blink",
+        "item_hurricane_pike", "item_harpoon", "item_disperser", "item_gleipnir", "item_overwhelming_blink",
         "item_swift_blink", "item_arcane_blink", "item_wind_waker", "item_witch_blade", "item_parasma", "item_khanda", "item_revenants_brooch"
     };
 
@@ -109,8 +118,16 @@ public static class PowerSpikes
         "item_hand_of_midas", "item_bfury"
     };
 
-    /// <summary>Ключ текста уведомления о готовом предмете: доходный — «фарм быстрее», остальные — без приказа драться.</summary>
-    public static string ItemMessageKey(string itemKey) => FarmItems.Contains(itemKey) ? "spike_item_farm" : "spike_item";
+    /// <summary>Командные и спасающие предметы: о них — «держитесь рядом с союзниками», а не «герой стал сильнее».</summary>
+    public static readonly IReadOnlySet<string> TeamItems = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "item_force_staff", "item_glimmer_cape", "item_pipe", "item_crimson_guard", "item_solar_crest", "item_lotus_orb"
+    };
+
+    /// <summary>Ключ текста уведомления о готовом предмете: доходный — «фарм быстрее», командный — «держитесь с союзниками»,
+    /// остальные — без приказа драться.</summary>
+    public static string ItemMessageKey(string itemKey) =>
+        FarmItems.Contains(itemKey) ? "spike_item_farm" : TeamItems.Contains(itemKey) ? "spike_item_team" : "spike_item";
 
     public static TeamTiming Compare(IReadOnlyList<Hero> allies, IReadOnlyList<Hero> enemies)
     {
@@ -145,8 +162,8 @@ public static class PowerSpikes
             return ("spike_closing", "Ранняя склонность вашего состава со временем слабеет — если есть преимущество, не затягивайте игру.",
                 "Your draft's early lean fades with time — if you have the advantage, don't drag the game out.", 1740 + ReminderGraceSec);
         if (t.Ours == TeamPhase.LateStronger && clock is >= 600 and < 660)
-            return ("spike_survive", "По героям враг скорее сильнее в этой фазе — если не уверены в драке, берегите героев и отдавайте вышки, а не смерти.",
-                "By hero traits the enemy likely leans stronger in this phase — if unsure about a fight, save heroes and give towers rather than deaths.", 660 + ReminderGraceSec);
+            return ("spike_survive", "По героям у врагов сейчас более сильное время — не начинайте драки без явного перевеса. Если на вышку 1-го ряда пришли все враги, лучше отдать её, чем 2–3 героев; вышки 2-го ряда защищайте вместе.",
+                "By hero traits the enemy is stronger right now — don't start fights without a clear edge. If all five come to a tier-1 tower, give it up rather than 2–3 heroes; defend tier-2 towers together.", 660 + ReminderGraceSec);
         if (t.Ours == TeamPhase.LateStronger && clock is >= 2100 and < 2160)
             return ("spike_now", "По героям ваш состав скорее выигрывает от долгой игры — если по фарму и предметам не отстаёте, драки становятся выгоднее.",
                 "By hero traits your draft likely gains from a long game — if you are not behind in farm and items, fights get more favourable.", 2160 + ReminderGraceSec);

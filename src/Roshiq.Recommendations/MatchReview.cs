@@ -135,9 +135,12 @@ public static class MatchReviewBuilder
         var ins = r.Insights;
         bool core = position is Position.Carry or Position.Mid or Position.Offlane;
 
-        // 1. Сравнение с игроками на этом герое
+        // 1. Сравнение с игроками на этом герое. Бенчмарки OpenDota — по всем ролям героя: саппорту (поз. 4–5)
+        // фарм, добивания и опыт в минуту с ними не сравниваем — там почти всегда «хуже кора»
+        bool support = position is Position.SoftSupport or Position.HardSupport;
         foreach (var b in r.Benchmarks)
         {
+            if (support && b.Key is "gold_per_min" or "last_hits_per_min" or "xp_per_min") continue;
             var (ru, en) = BenchmarkNames[b.Key];
             int pct = (int)Math.Round(b.Pct * 100);
             if (b.Pct < 0.3)
@@ -183,7 +186,8 @@ public static class MatchReviewBuilder
         if (r.Killers.FirstOrDefault() is { Count: >= 3 } top)
         {
             var (ru, en) = heroName(top.HeroId);
-            ins.Add(new Insight("deaths", -1, $"Чаще всего вас убивал {ru} — {top.Count} раза", $"{en} killed you the most — {top.Count} times"));
+            ins.Add(new Insight("deaths", -1, $"Чаще всего вас убивал {ru} (смертей: {top.Count}). Посмотрите, чем он убивает, и держите против него дистанцию или защитный предмет",
+                $"{en} killed you the most ({top.Count} times). Check how he kills you and keep distance or buy a defensive item"));
         }
         // 4б. 0.22.0: смерти без размена — из хода матча по записи
         int untraded = MatchTimeline.UntradedDeaths(r.Timeline);
@@ -209,8 +213,8 @@ public static class MatchReviewBuilder
         }
         if (d.Parsed && (position == Position.SoftSupport || position == Position.HardSupport))
             if (r.Observers.Count < 3 && d.Duration > 1500)
-                ins.Add(new Insight("wards", -1, $"Всего {r.Observers.Count} обсервера за {Clock(d.Duration)} — карта была тёмной",
-                    $"Only {r.Observers.Count} observers in {Clock(d.Duration)} — the map was dark"));
+                ins.Add(new Insight("wards", -1, $"Обсерверов за матч: {r.Observers.Count} за {Clock(d.Duration)} — мало, карта была тёмной. Ставьте новый, как только он есть в лавке",
+                    $"Observers this match: {r.Observers.Count} in {Clock(d.Duration)} — too few, the map was dark. Place a new one whenever it's in stock"));
         return r;
     }
 

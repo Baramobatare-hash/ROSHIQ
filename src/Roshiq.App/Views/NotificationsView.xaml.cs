@@ -85,8 +85,8 @@ public partial class NotificationsView : UserControl, IRefreshable
         int i = 1;
         foreach (var (kind, key) in new[]
                  {
-                     (ReminderKind.ObserverWard, "rem_observer"), (ReminderKind.SentryWard, "rem_sentry"),
-                     (ReminderKind.Smoke, "rem_smoke"), (ReminderKind.Consumables, "rem_consumables")
+                     (ReminderKind.ObserverWard, "rem_observer_name"), (ReminderKind.SentryWard, "rem_sentry_name"),
+                     (ReminderKind.Smoke, "rem_smoke_name"), (ReminderKind.Consumables, "rem_consumables_name")
                  })
             NextPanel.Children.Add(Ui.Numbered(i++, L.Get(key), "", Fmt(kind)));
         if (!SupportReminderScheduler.AppliesTo(App.Host.CurrentPosition))

@@ -70,9 +70,11 @@ public sealed class SupportReminderScheduler
 
     /// <summary>
     /// Вызывать периодически (раз в секунду). gameTime — игровые часы (может быть отрицательным в фазе подготовки).
+    /// slots — слоты инвентаря из GSI (как в InventoryState): напоминание про вард, который уже лежит в инвентаре, не показываем.
+    /// Null — инвентарь неизвестен (ручной таймер), напоминаем по расписанию.
     /// Возвращает напоминание, которое нужно показать прямо сейчас, иначе null.
     /// </summary>
-    public Reminder? Tick(TimeSpan gameTime, Position position, bool gameInProgress)
+    public Reminder? Tick(TimeSpan gameTime, Position position, bool gameInProgress, IReadOnlyDictionary<string, string>? slots = null)
     {
         // время пошло назад (новый матч / перезапуск) — начинаем заново
         if (_lastTime != null && gameTime + TimeSpan.FromSeconds(30) < _lastTime.Value) Reset();
@@ -88,6 +90,11 @@ public sealed class SupportReminderScheduler
         if (Active != null) return null; // не больше одного напоминания одновременно
         if (_lastShownEnd != TimeSpan.MinValue && gameTime < _lastShownEnd + TimeSpan.FromSeconds(_settings.MinGapSec)) return null;
 
+        // вард уже в инвентаре — это напоминание пропускаем до следующего раза по расписанию
+        foreach (var carried in _nextDue.Keys.ToList())
+            if (gameTime >= _nextDue[carried] && AlreadyCarried(carried, slots))
+                _nextDue[carried] = gameTime + TimeSpan.FromSeconds(IntervalOf(carried));
+
         var due = _nextDue
             .Where(kv => IsKindEnabled(kv.Key) && gameTime >= kv.Value)
             .OrderBy(kv => kv.Value)
@@ -100,6 +107,19 @@ public sealed class SupportReminderScheduler
         Active = new Reminder(kind, gameTime, gameTime + TimeSpan.FromSeconds(_settings.DisplaySec));
         Shown?.Invoke(this, Active);
         return Active;
+    }
+
+    /// <summary>Вард этого вида уже в инвентаре или рюкзаке (не в тайнике) — напоминать о нём незачем.</summary>
+    private static bool AlreadyCarried(ReminderKind kind, IReadOnlyDictionary<string, string>? slots)
+    {
+        if (slots == null) return false;
+        bool Has(params string[] items) => slots.Any(kv => kv.Key.StartsWith("slot", StringComparison.Ordinal) && items.Contains(kv.Value));
+        return kind switch
+        {
+            ReminderKind.ObserverWard => Has("item_ward_observer", "item_ward_dispenser"),
+            ReminderKind.SentryWard => Has("item_ward_sentry", "item_ward_dispenser"),
+            _ => false
+        };
     }
 
     public TimeSpan? NextDue(ReminderKind kind) => _nextDue.TryGetValue(kind, out var t) ? t : null;

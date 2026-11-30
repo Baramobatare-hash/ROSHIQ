@@ -23,6 +23,39 @@ public partial class DashboardView : UserControl, IRefreshable
         Loc.Instance.PropertyChanged += (_, _) => { if (IsLoaded) Refresh(); };
     }
 
+    // --- адаптив нижнего ряда (по образцу HistoryView.ApplyMatchesLayout): в узком окне ячейки встают сеткой 2×2
+    private const double CompactWidth = 1000; // ширина раздела ≈ окно 1100 px минус поля и прокрутка
+    private bool? _compact;
+
+    private void Dashboard_SizeChanged(object s, SizeChangedEventArgs e) => ApplyCellsLayout(e.NewSize.Width < CompactWidth);
+
+    private void ApplyCellsLayout(bool compact)
+    {
+        _compact = compact;
+        var cells = new[] { ConnectionCard, HeroCell, GoalCard, ProfileCard }.Where(c => c.Visibility != Visibility.Collapsed).ToList();
+        bool two = compact && cells.Count == 4;
+        CellsGrid.Rows = two ? 2 : 1;
+        CellsGrid.Columns = two ? 2 : 0;
+        int last = cells.Count - 1;
+        for (int i = 0; i < cells.Count; i++)
+        {
+            if (two)
+            {
+                int col = i % 2, row = i / 2;
+                cells[i].Padding = col == 0 ? new Thickness(0, 18, 20, 18) : new Thickness(20, 18, 0, 18);
+                cells[i].BorderThickness = new Thickness(0, 0, col == 0 ? 1 : 0, row == 0 ? 1 : 0);
+            }
+            else
+            {
+                cells[i].Padding = new Thickness(i == 0 ? 0 : 20, 18, i == last ? 0 : 20, 22);
+                cells[i].BorderThickness = new Thickness(0, 0, i == last ? 0 : 1, 0);
+            }
+        }
+        FeedColumn.Width = new GridLength(compact ? 320 : 380);
+        Headline.FontSize = compact ? 28 : 34;
+        Headline.LineHeight = compact ? 32 : 38;
+    }
+
     private string? _lastHeadline;
     private string? _lastFocusMode;
 
@@ -157,6 +190,7 @@ public partial class DashboardView : UserControl, IRefreshable
         // --- цель на игру
         var goal = h.Goals.Active;
         GoalCard.Visibility = goal != null ? Visibility.Visible : Visibility.Collapsed;
+        ApplyCellsLayout(_compact ?? ActualWidth < CompactWidth);
         if (goal != null)
         {
             GoalLine.Text = h.GoalText(goal);
@@ -222,7 +256,7 @@ public partial class DashboardView : UserControl, IRefreshable
         else
         {
             HeroName.Text = h.CurrentHero.DisplayName(L.Language);
-            HeroMeta.Text = L.PositionName(App.Host.CurrentPosition) + (gsi?.HeroLevel is int lvl ? " · " + L.Format("dash_level", lvl) : "");
+            HeroMeta.Text = gsi?.HeroLevel is int lvl ? L.Format("dash_level", lvl) : "";
             var next = h.CurrentBuild?.NextItem(h.CoveredItems, gsi?.ClockTime);
             NextItem.Text = next?.Item.DisplayName(L.Language) ?? L.Get("ov_build_done");
             Ui.SetItemImage(NextItemIcon, next?.Item.Key);

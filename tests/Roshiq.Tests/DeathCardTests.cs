@@ -1,3 +1,4 @@
+using Roshiq.Core.Models;
 using Roshiq.Recommendations;
 using Xunit;
 
@@ -35,14 +36,27 @@ public class DeathCardTests
     }
 
     [Fact]
-    public void Tip_Order_NoTpThenGoldThenBuyback()
+    public void Tip_Order_RichGoldThenNoTpThenGoldThenBuyback()
     {
         var none = Array.Empty<DeathEvent>();
-        Assert.Equal("death_no_tp", DeathCard.Build(D(600, gold: 2000, tp: false), none, null).Tip?.Kind);
+        // 1500+ золота при себе — совет про золото важнее совета про ТП
+        Assert.Equal("death_gold", DeathCard.Build(D(600, gold: 2000, tp: false), none, null).Tip?.Kind);
+        Assert.Equal("death_no_tp", DeathCard.Build(D(600, gold: 1200, tp: false), none, null).Tip?.Kind);
+        Assert.Equal("death_gold", DeathCard.Build(D(600, gold: 1200), none, null).Tip?.Kind);
         Assert.Equal("death_gold", DeathCard.Build(D(600, gold: 2000), none, null).Tip?.Kind);
         Assert.Equal("death_buyback", DeathCard.Build(D(2000, bb: false), none, null).Tip?.Kind);
         Assert.Null(DeathCard.Build(D(600), none, null).Tip);
         // в первые 4 минуты ТП ещё не обязателен
         Assert.Null(DeathCard.Build(D(120, tp: false), none, null).Tip);
+    }
+
+    [Fact]
+    public void Tip_Buyback_OnlyForCores()
+    {
+        var none = Array.Empty<DeathEvent>();
+        Assert.Equal("death_buyback", DeathCard.Build(D(2000, bb: false), none, null, Position.Carry).Tip?.Kind);
+        Assert.Equal("death_buyback", DeathCard.Build(D(2000, bb: false), none, null, Position.Offlane).Tip?.Kind);
+        Assert.Null(DeathCard.Build(D(2000, bb: false), none, null, Position.SoftSupport).Tip);
+        Assert.Null(DeathCard.Build(D(2000, bb: false), none, null, Position.HardSupport).Tip);
     }
 }

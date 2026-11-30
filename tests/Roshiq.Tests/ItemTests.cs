@@ -141,7 +141,18 @@ public class ItemTests
     {
         var b = Engine.Build(TestData.Hero("sniper"), Position.Mid);
         Assert.False(b.EnemyAware);
-        Assert.All(b[BuildPhase.Situational], p => Assert.Contains(p.Reasons, r => r.En.StartsWith("if enemies have")));
+        Assert.All(b[BuildPhase.Situational], p => Assert.Contains(p.Reasons, r => r.En.StartsWith("Get it if the enemy team has")
+            && r.Ru.StartsWith("Берите, если у врагов есть") && r.Ru.Contains("предмет не нужен")));
+        // подписи «для врагов» из traits.txt, а не краткие («зависит от атак»)
+        Assert.All(b[BuildPhase.Situational], p => Assert.DoesNotContain(p.Reasons, r => r.Ru.Contains("зависит от")));
+    }
+
+    [Fact]
+    public void Data_LinkenWithoutSilence_BkbWithoutCaster()
+    {
+        // Linken's блокирует только направленное заклинание: против безмолвия по площади его не советуем
+        Assert.DoesNotContain("silence", TestData.Db.FindItem("item_sphere")!.Counters);
+        Assert.DoesNotContain("caster", TestData.Db.FindItem("item_black_king_bar")!.Counters);
     }
 
     [Fact]

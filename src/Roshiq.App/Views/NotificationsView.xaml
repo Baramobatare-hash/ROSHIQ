@@ -23,7 +23,7 @@
 
         <Border Style="{StaticResource Card}" Margin="0,0,8,16">
             <StackPanel>
-                <TextBlock Style="{StaticResource Eyebrow}"><Run Text="01 / " Foreground="{DynamicResource Accent}" /><Run Text="{app:T asst_reminders, Upper=True}" /></TextBlock>
+                <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T asst_reminders, Upper=True}" /></TextBlock>
                 <CheckBox x:Name="Enabled" FontWeight="SemiBold" Content="{app:T notif_enabled}" />
                 <TextBlock Text="{app:T notif_hint}" Style="{StaticResource MutedText}" Margin="0,2,0,14" />
                 <Grid>
@@ -35,16 +35,16 @@
                     <Grid.RowDefinitions>
                         <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
                     </Grid.RowDefinitions>
-                    <CheckBox x:Name="ObsEnabled" Content="{app:T rem_observer}" />
+                    <CheckBox x:Name="ObsEnabled" Content="{app:T rem_observer_name}" />
                     <TextBox x:Name="ObsInterval" Grid.Column="1" Style="{StaticResource SecField}" />
                     <TextBlock Grid.Column="2" Text="{app:T notif_sec_short}" Style="{StaticResource RowLabel}" Margin="10,0,0,0" />
-                    <CheckBox x:Name="SentryEnabled" Grid.Row="1" Content="{app:T rem_sentry}" />
+                    <CheckBox x:Name="SentryEnabled" Grid.Row="1" Content="{app:T rem_sentry_name}" />
                     <TextBox x:Name="SentryInterval" Grid.Row="1" Grid.Column="1" Style="{StaticResource SecField}" />
                     <TextBlock Grid.Row="1" Grid.Column="2" Text="{app:T notif_sec_short}" Style="{StaticResource RowLabel}" Margin="10,0,0,0" />
-                    <CheckBox x:Name="SmokeEnabled" Grid.Row="2" Content="{app:T rem_smoke}" />
+                    <CheckBox x:Name="SmokeEnabled" Grid.Row="2" Content="{app:T rem_smoke_name}" />
                     <TextBox x:Name="SmokeInterval" Grid.Row="2" Grid.Column="1" Style="{StaticResource SecField}" />
                     <TextBlock Grid.Row="2" Grid.Column="2" Text="{app:T notif_sec_short}" Style="{StaticResource RowLabel}" Margin="10,0,0,0" />
-                    <CheckBox x:Name="ConsEnabled" Grid.Row="3" Content="{app:T rem_consumables}" />
+                    <CheckBox x:Name="ConsEnabled" Grid.Row="3" Content="{app:T rem_consumables_name}" />
                     <TextBox x:Name="ConsInterval" Grid.Row="3" Grid.Column="1" Style="{StaticResource SecField}" />
                     <TextBlock Grid.Row="3" Grid.Column="2" Text="{app:T notif_sec_short}" Style="{StaticResource RowLabel}" Margin="10,0,0,0" />
                 </Grid>
@@ -78,7 +78,7 @@
 
         <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
             <StackPanel>
-                <TextBlock Style="{StaticResource Eyebrow}"><Run Text="02 / " Foreground="{DynamicResource Accent}" /><Run Text="{app:T notif_timer, Upper=True}" /></TextBlock>
+                <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T notif_timer, Upper=True}" /></TextBlock>
                 <TextBlock Text="{app:T notif_timer_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,14" />
                 <Button x:Name="TimerButton" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="Timer_Click" />
                 <Border Height="1" Background="{DynamicResource Line}" Margin="0,16,0,12" />

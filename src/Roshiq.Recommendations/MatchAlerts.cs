@@ -130,8 +130,10 @@ public sealed class MatchAlerts
         if (settings.Stash)
         {
             bool wards = Has("stash", v => v is "item_ward_observer" or "item_ward_sentry" or "item_ward_dispenser");
+            // все 9 слотов (инвентарь и рюкзак) заняты — курьеру некуда класть, подсказка про тайник бесполезна
+            bool full = s.Slots.Count(kv => kv.Key.StartsWith("slot", StringComparison.Ordinal) && kv.Value != "empty") >= 9;
             if (wards && s.Position is Position.SoftSupport or Position.HardSupport) list.Add(WardsInStash);
-            else if (Has("stash", _ => true)) list.Add(ItemsInStash);
+            else if (Has("stash", _ => true) && !full) list.Add(ItemsInStash);
         }
 
         int atRisk = s.GoldUnreliable ?? s.Gold ?? 0;
@@ -144,7 +146,9 @@ public sealed class MatchAlerts
         if (settings.UnspentGold && atRisk >= settings.UnspentGoldThreshold && spare >= settings.UnspentGoldThreshold && !saving)
             list.Add(UnspentGold);
 
-        if (settings.Buyback && s.Clock >= settings.BuybackFromMinute * 60 && s.BuybackCost is int bb && bb > 0
+        // выкуп — для коров: саппортам его не навязываем
+        if (settings.Buyback && s.Position is Position.Carry or Position.Mid or Position.Offlane
+            && s.Clock >= settings.BuybackFromMinute * 60 && s.BuybackCost is int bb && bb > 0
             && s.BuybackCooldown == 0 && s.Gold is int gold && gold < bb)
             list.Add(NoBuyback);
         return list;

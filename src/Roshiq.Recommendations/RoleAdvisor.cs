@@ -13,6 +13,36 @@ public sealed class RoleAdvisor
     public IReadOnlyList<RoleTip> TipsFor(Position position) =>
         _db.RoleTips.Where(t => t.Position == position).ToList();
 
+    /// <summary>Сколько секунд игры показывается один совет роли, прежде чем смениться следующим.</summary>
+    public const int RotateSec = 180;
+
+    /// <summary>Стадия игры для советов роли по игровым часам: lane до 10:00, mid до 30:00, дальше late.</summary>
+    public static string StageForClock(int? clock) => clock switch
+    {
+        null or < 600 => "lane",
+        < 1800 => "mid",
+        _ => "late"
+    };
+
+    /// <summary>Советы роли, уместные на этой стадии (своей стадии и «any»).</summary>
+    public IReadOnlyList<RoleTip> TipsFor(Position position, int? clock)
+    {
+        var stage = StageForClock(clock);
+        return _db.RoleTips.Where(t => t.Position == position
+                && (string.Equals(t.Stage, stage, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(t.Stage, RoleTip.AnyStage, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+    }
+
+    /// <summary>Один совет роли для оверлея: по стадии игры, со сменой раз в <see cref="RotateSec"/> секунд. Null — советов нет.</summary>
+    public RoleTip? TipFor(Position position, int? clock)
+    {
+        var tips = TipsFor(position, clock);
+        if (tips.Count == 0) return null;
+        int slot = clock is int c && c > 0 ? c / RotateSec : 0;
+        return tips[slot % tips.Count];
+    }
+
     /// <summary>Советы, зависящие от сочетания героя и роли (выводятся из признаков, а не из шаблонного текста).</summary>
     public IReadOnlyList<Reason> HeroTips(Hero hero, Position position)
     {
@@ -27,12 +57,15 @@ public sealed class RoleAdvisor
         Add(hero.Has("late_game") && position == Position.Carry,
             "Герой раскрывается в поздней игре: приоритет — фарм и безопасное развитие",
             "This hero scales late: prioritize farm and safe development");
-        Add(hero.Has("early_game"),
-            "Сильная ранняя игра: используйте её для давления до того, как враги наберут предметы",
-            "Strong early game: pressure before enemies get their items");
+        Add(hero.Has("early_game") && position != Position.Carry,
+            "Сильная ранняя игра: пока у врагов нет предметов (примерно до 15–20 минуты), ищите убийства и ломайте вышки вместе с командой",
+            "Strong early game: until enemies have items (around minutes 15–20), look for kills and take towers with your team");
+        Add(hero.Has("early_game") && position == Position.Carry,
+            "Герой силён рано: если линия выиграна, можно раньше пойти помогать команде ломать вышки, не бросая фарм",
+            "Strong early hero: if you win your lane, help your team take towers earlier without abandoning farm");
         Add(hero.Has("fragile"),
-            "Герой хрупкий: держите дистанцию и продумывайте путь отхода",
-            "Fragile hero: keep distance and plan your escape");
+            "Герой хрупкий: в драке держитесь сзади, подходите последним и заранее знайте, куда отступать",
+            "Fragile hero: stay at the back in fights, come in last and know your escape route in advance");
         Add(hero.Has("initiator"),
             "Инициатор: начинайте драку, когда союзники рядом и способности готовы",
             "Initiator: start fights when allies are near and spells are ready");
@@ -40,11 +73,11 @@ public sealed class RoleAdvisor
             "Зависит от маны: следите за запасом маны перед дракой",
             "Mana dependent: check your mana before a fight");
         Add(hero.Has("channeling"),
-            "Есть поддерживаемые заклинания: ищите безопасную позицию перед их применением",
-            "Has channeled spells: find a safe position before channeling");
+            "Есть долгие заклинания, которые прерывает любое оглушение: применяйте их из тумана или когда вражеский контроль уже потрачен",
+            "You have channeled spells any stun can interrupt: cast them from the fog or once enemy disables are used");
         Add(hero.Has("save") && position is Position.SoftSupport or Position.HardSupport,
-            "Ваши спасающие способности — главный ресурс в драке: не тратьте их на атаку",
-            "Your saves are your key fight resource: don't waste them offensively");
+            "Ваши спасающие способности — главный ресурс в драке: держите их для союзника, на которого бросились враги, а не для начала атаки",
+            "Your saves are your key fight resource: keep them for the ally enemies jump on, not to start an attack");
         Add(hero.Has("push"),
             "Хорошо давит строения: используйте моменты после выигранной драки",
             "Good at pushing: take buildings after won fights");

@@ -44,6 +44,19 @@ public sealed class Loc : INotifyPropertyChanged
 
     public static string T(string key) => Instance.Get(key);
 
+    /// <summary>Строка на указанном языке, не трогая язык интерфейса (для пар RU/EN в объяснениях).</summary>
+    public static string For(string key, Language lang) =>
+        Strings.Table.TryGetValue(key, out var pair) || StringsExtra.Table.TryGetValue(key, out pair)
+            ? (lang == Language.Russian ? pair.Ru : pair.En)
+            : key;
+
+    /// <summary>Как <see cref="Format"/>, но на указанном языке.</summary>
+    public static string FormatFor(string key, Language lang, params object[] args)
+    {
+        try { return string.Format(For(key, lang), args); }
+        catch (FormatException) { return For(key, lang); }
+    }
+
     public string PositionName(Position p) => Get("pos_" + (int)p);
 
     public string PhaseName(BuildPhase phase) => Get("phase_" + phase.ToString().ToLowerInvariant());

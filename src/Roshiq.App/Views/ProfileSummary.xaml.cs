@@ -257,16 +257,22 @@ public partial class ProfileSummary : UserControl
         // подписи не шире оставшегося места справа от кольца — иначе обрезаются края («1», «25%»)
         double labelMax = c.ActualWidth > tx + 40 ? c.ActualWidth - tx : double.PositiveInfinity;
         TextBlock Fit(TextBlock t) { t.MaxWidth = labelMax; t.TextTrimming = TextTrimming.CharacterEllipsis; return t; }
-        var now = Fit(ChartKit.Label(c, L.Format(_ringCalibrated ? "rank_ring_opp" : "rank_ring_now", Name(current)), tx, cy - (_large ? 30 : 18), "Text", _large ? 16 : 12, FontWeights.SemiBold));
-        string line2 = immortal ? L.Get("rank_ring_top")
+        // полные подписи; в компактном виде на кольце — короткие, полные уходят в подсказку
+        string line1Full = L.Format(_ringCalibrated ? "rank_ring_opp" : "rank_ring_now", Name(current));
+        string line2Full = immortal ? L.Get("rank_ring_top")
             : L.Format("rank_ring_next", Name(next!.Value), (int)Math.Round(progress * 100));
+        string line1 = _large ? line1Full : L.Format("rank_ring_short", Name(current));
+        string line2 = _large ? line2Full
+            : immortal ? L.Get("rank_ring_top_short")
+            : L.Format("rank_ring_next_short", Name(next!.Value), (int)Math.Round(progress * 100));
+        var now = Fit(ChartKit.Label(c, line1, tx, cy - (_large ? 30 : 18), "Text", _large ? 16 : 12, FontWeights.SemiBold));
         Fit(ChartKit.Label(c, line2, tx, cy - (_large ? 6 : 0), "Accent", _large ? 13 : 11, FontWeights.SemiBold));
         if (_large && _ringCalibrated)
             Fit(ChartKit.Label(c, L.Get("rank_ring_opp_note"), tx, cy + 16, "Muted", 11.5));
         else if (_large)
             Fit(ChartKit.Label(c, L.Format("rank_ring_stars", star, 5, (L.Language == Roshiq.Core.Models.Language.English ? TierEn : TierRu)[medal]), tx, cy + 16, "Muted", 11.5));
-        ProfileRankChartBox.ToolTip = !_large && _rankText != null
-            ? _rankText + "\n\n" + L.Get("rank_ring_tip")
+        ProfileRankChartBox.ToolTip = !_large
+            ? line1Full + "\n" + line2Full + "\n\n" + (_rankText != null ? _rankText + "\n\n" : "") + L.Get("rank_ring_tip")
             : L.Get("rank_ring_tip");
     }
 

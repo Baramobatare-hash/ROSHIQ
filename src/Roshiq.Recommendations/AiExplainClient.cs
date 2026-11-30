@@ -76,8 +76,8 @@ public sealed class AiExplainClient
 
     private static string Loc(string key, Language lang) => key switch
     {
-        "ai_err_limit" => lang == Language.English ? "The daily AI limit is used up. Try tomorrow." : "Дневной лимит ИИ исчерпан. Попробуй завтра.",
-        "ai_err_net" => lang == Language.English ? "Couldn't reach the AI. Check your internet connection and try again." : "Не удалось связаться с ИИ. Проверь интернет и попробуй ещё раз.",
-        _ => lang == Language.English ? "The AI is unavailable right now. Try later." : "ИИ сейчас недоступен. Попробуй позже.",
+        "ai_err_limit" => lang == Language.English ? "The daily AI limit is used up. Try tomorrow." : "Дневной лимит ИИ исчерпан. Попробуйте завтра.",
+        "ai_err_net" => lang == Language.English ? "Couldn't reach the AI. Check your internet connection and try again." : "Не удалось связаться с ИИ. Проверьте интернет и попробуйте ещё раз.",
+        _ => lang == Language.English ? "The AI is unavailable right now. Try later." : "ИИ сейчас недоступен. Попробуйте позже.",
     };
 }

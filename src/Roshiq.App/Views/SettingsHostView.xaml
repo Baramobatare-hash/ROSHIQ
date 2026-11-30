@@ -3,20 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:Roshiq.App">
     <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,18">
-            <RadioButton x:Name="TabGeneral" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="general">
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Margin="0,0,0,18">
+        <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="TabGeneral" Style="{StaticResource TabSegment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="general">
                 <TextBlock Text="{app:T set_tab_general}" />
             </RadioButton>
-            <RadioButton x:Name="TabOverlay" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="overlay">
+            <RadioButton x:Name="TabOverlay" Style="{StaticResource TabSegment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="overlay">
                 <TextBlock Text="{app:T set_tab_overlay}" />
             </RadioButton>
-            <RadioButton x:Name="TabData" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="data">
+            <RadioButton x:Name="TabData" Style="{StaticResource TabSegment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="data">
                 <TextBlock Text="{app:T set_tab_data}" />
             </RadioButton>
-            <RadioButton x:Name="TabKeys" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="keys">
+            <RadioButton x:Name="TabKeys" Style="{StaticResource TabSegment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="keys">
                 <TextBlock Text="{app:T set_tab_keys}" />
             </RadioButton>
         </StackPanel>
+        </Border>
         <ContentControl x:Name="TabHost" Focusable="False" />
     </DockPanel>
 </UserControl>

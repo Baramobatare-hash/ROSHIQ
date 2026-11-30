@@ -25,7 +25,7 @@
             <!-- Режим -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T ov_mode, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_overlay}" /></InlineUIContainer></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T ov_mode, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_overlay}" /></InlineUIContainer></TextBlock>
                     <WrapPanel>
                         <RadioButton x:Name="ModeMinimal" Style="{StaticResource Segment}" GroupName="Mode" Content="{app:T ovmode_minimal}" Checked="Mode_Checked" />
                         <RadioButton x:Name="ModeExpanded" Style="{StaticResource Segment}" GroupName="Mode" Content="{app:T ovmode_expanded}" Checked="Mode_Checked" />
@@ -43,7 +43,7 @@
                         <ColumnDefinition Width="340" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,24,0">
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T ov_position, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T ov_position, Upper=True}" /></TextBlock>
                         <TextBlock Text="{app:T ov_position_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,10" />
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -90,7 +90,7 @@
 
                     <!-- Схема экрана 16:9: запретные зоны HUD и положение панели -->
                     <StackPanel Grid.Column="1">
-                        <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T ov_preview, Upper=True}" />
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{app:T ov_preview, Upper=True}" />
                         <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource LineStrong}" Background="{DynamicResource Bg}"
                                 Width="320" Height="180" HorizontalAlignment="Left" ClipToBounds="True">
                             <Canvas x:Name="Preview" Width="320" Height="180" />
@@ -105,7 +105,7 @@
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{app:T kb_open}" Click="OpenKeys_Click" VerticalAlignment="Center" />
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T ov_hotkeys, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T ov_hotkeys, Upper=True}" /></TextBlock>
                         <TextBlock Text="{app:T kb_moved}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
                     </StackPanel>
                 </DockPanel>
@@ -114,7 +114,7 @@
             <!-- Поведение -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T ov_behavior, Upper=True}" /></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T ov_behavior, Upper=True}" /></TextBlock>
                     <CheckBox x:Name="HideUnfocused" Content="{app:T ov_hide_unfocused}" Checked="Behavior_Changed" Unchecked="Behavior_Changed" />
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                         <TextBlock Text="{app:T ov_process}" Style="{StaticResource FieldLabel}" Margin="0,0,10,0" />
@@ -127,7 +127,7 @@
             <!-- Профили -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T prof_title, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_profiles}" /></InlineUIContainer></TextBlock>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T prof_title, Upper=True}" /><InlineUIContainer BaselineAlignment="Center"><v:HelpTip Text="{app:T help_profiles}" /></InlineUIContainer></TextBlock>
                     <TextBlock Text="{app:T prof_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,10" />
                     <WrapPanel x:Name="ProfilePanel" />
                     <DockPanel Margin="0,6,0,0">

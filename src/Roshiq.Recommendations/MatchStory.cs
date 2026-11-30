@@ -147,9 +147,9 @@ public static class MatchStory
                 $"Two deaths in a row: {C(a)} and {C(b)} — after dying, regroup before going back in.{moreEn}")));
         }
 
-        // --- поздняя игра без выкупа
+        // --- поздняя игра без выкупа (только коры: саппортам выкуп не навязываем; роль неизвестна — как у кора)
         var noBuyback = m.DeathEvents.Where(d => d.Clock >= 1800 && d.BuybackReady == false).ToList();
-        if (noBuyback.Count >= 2)
+        if (noBuyback.Count >= 2 && m.Position is not (Position.SoftSupport or Position.HardSupport))
             points.Add(new(noBuyback[0].Clock, new Insight("no_buyback", -2,
                 $"После 30:00 — {Deaths(noBuyback.Count)} без выкупа ({string.Join(", ", noBuyback.Select(d => C(d.Clock)).Take(4))}): не хватало золота или выкуп был на перезарядке.",
                 $"After 30:00 — {noBuyback.Count} deaths without buyback ({string.Join(", ", noBuyback.Select(d => C(d.Clock)).Take(4))}): not enough gold or it was on cooldown.")));
@@ -205,7 +205,8 @@ public static class MatchStory
     {
         MapZone.EnemyJungle => ru ? " Туда стоит заходить только с видимостью и командой." : " Go there only with vision and your team.",
         MapZone.River => ru ? " Река — место встреч: смотрите на мини-карту перед переходом." : " The river is where fights start: check the minimap before crossing.",
-        MapZone.EnemyBase => ru ? " Это смерти при штурме — проверьте, хватало ли сил на заход." : " These are siege deaths — check whether the push was strong enough.",
+        MapZone.EnemyBase => ru ? " Это смерти при штурме базы: идите на хайграунд, только когда живы почти все и у врагов нет выкупа или ультимейтов."
+            : " These are base-siege deaths: go high ground only when nearly everyone is alive and the enemy lacks buybacks or ultimates.",
         _ => ""
     };
 

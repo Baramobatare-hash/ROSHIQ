@@ -1,3 +1,4 @@
+using Roshiq.Core.Localization;
 using Roshiq.Core.Models;
 using Roshiq.Data;
 
@@ -8,7 +9,7 @@ public sealed record ItemPick(Item Item, double Score, IReadOnlyList<Reason> Rea
     public string Explain(Language lang) =>
         Item.Purpose(lang) + (Reasons.Count > 0 ? ". " + Capitalize(string.Join("; ", Reasons.Select(r => r.Text(lang)))) : "");
 
-    /// <summary>После точки — с заглавной: «…урон. Если у противника: …», а не «…урон. если у противника».</summary>
+    /// <summary>После точки — с заглавной: «…урон. Берите, если…», а не «…урон. берите, если».</summary>
     private static string Capitalize(string s) => s.Length == 0 ? s : char.ToUpper(s[0], System.Globalization.CultureInfo.InvariantCulture) + s[1..];
 }
 
@@ -98,7 +99,10 @@ public sealed class ItemBuildEngine
                     var (s, rs) = Score(item, hero, position);
                     var reasons = new List<Reason>(rs)
                     {
-                        new(ReasonKind.Item, 0, "популярный выбор на этой позиции в рейтинговых играх недели", "a popular pick in this role in this week's ranked games")
+                        // hero_builds.txt — частые покупки на герое в про-матчах (OpenDota itemPopularity, tools/update_builds.py),
+                        // данные по герою в целом, а не по позиции и не по проценту побед
+                        new(ReasonKind.Item, 0, "часто покупают на этом герое в недавних про-матчах (OpenDota) — это популярность, а не процент побед",
+                            "often bought on this hero in recent pro matches (OpenDota) — popularity, not win rate")
                     };
                     picks.Add(new ItemPick(item, s, reasons, true));
                     Mark(item, used, usedGroups);
@@ -181,12 +185,22 @@ public sealed class ItemBuildEngine
             .OrderByDescending(c => c.W)
             .Take(2)
             .Where(c => c.FromHero && c.Trait != null)
-            .Select(c => new Reason(ReasonKind.Item, c.W,
-                $"подходит герою: {_db.TraitText(c.Trait!, Language.Russian)}",
-                $"fits the hero: {_db.TraitText(c.Trait!, Language.English)}"))
+            .Select(c => new Reason(ReasonKind.Item, c.W, FitText(c.Trait!, Language.Russian), FitText(c.Trait!, Language.English)))
             .GroupBy(r => r.Ru).Select(g => g.First())
             .ToList();
         return (score, reasons);
+    }
+
+    /// <summary>
+    /// «подходит герою, который бьёт с руки» — по подписи «про героя» из traits.txt; если её нет (старый формат файла) —
+    /// прежняя форма «подходит герою: {краткая подпись}».
+    /// </summary>
+    private string FitText(string trait, Language lang)
+    {
+        var hero = _db.TraitHeroText(trait, lang);
+        if (lang == Language.Russian)
+            return hero != null ? $"подходит герою, {hero}" : $"подходит герою: {_db.TraitText(trait, lang)}";
+        return hero != null ? $"fits a hero that {hero}" : $"fits the hero: {_db.TraitText(trait, lang)}";
     }
 
     private IEnumerable<ItemPick> RankPhase(BuildPhase phase, Hero hero, Position position,
@@ -235,11 +249,13 @@ public sealed class ItemBuildEngine
             {
                 var (s, _) = Score(item, hero, position);
                 if (s < 0.8) continue;
-                var traitsRu = string.Join(", ", item.Counters.Select(t => _db.TraitText(t, Language.Russian)));
-                var traitsEn = string.Join(", ", item.Counters.Select(t => _db.TraitText(t, Language.English)));
+                // подписи «для врагов» (traits.txt): «Берите, если у врагов есть оглушения или безмолвие»
+                var traitsRu = string.Join(" или ", item.Counters.Select(t => _db.TraitEnemyText(t, Language.Russian)));
+                var traitsEn = string.Join(" or ", item.Counters.Select(t => _db.TraitEnemyText(t, Language.English)));
                 result.Add(new ItemPick(item, s, new[]
                 {
-                    new Reason(ReasonKind.Info, 0, $"если у противника: {traitsRu}", $"if enemies have: {traitsEn}")
+                    new Reason(ReasonKind.Info, 0, Loc.FormatFor("sit_if_enemy", Language.Russian, traitsRu),
+                        Loc.FormatFor("sit_if_enemy", Language.English, traitsEn))
                 }, false));
             }
         }

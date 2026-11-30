@@ -586,9 +586,11 @@ public partial class HistoryView : UserControl, IRefreshable
                 L.Format("deaths_gold_detail", d.AvgGoldAtRisk, d.MaxGoldAtRisk), "×" + d.WithLotsOfGold, "Warning"));
         if (d.WithoutTeleport > 0)
             DeathsPanel.Children.Add(Ui.Row(L.Get("deaths_no_tp"), L.Get("deaths_no_tp_detail"), "×" + d.WithoutTeleport, "Warning"));
-        if (d.LateWithoutBuyback > 0)
-            DeathsPanel.Children.Add(Ui.Row(L.Get("deaths_no_bb"), L.Get("deaths_no_bb_detail"), "×" + d.LateWithoutBuyback, "Red"));
-        if (d.WithLotsOfGold == 0 && d.WithoutTeleport == 0 && d.LateWithoutBuyback == 0)
+        // выкуп — забота коров: саппортам смерти без выкупа не показываем
+        int lateNoBuyback = m.Position is Position.SoftSupport or Position.HardSupport ? 0 : d.LateWithoutBuyback;
+        if (lateNoBuyback > 0)
+            DeathsPanel.Children.Add(Ui.Row(L.Get("deaths_no_bb"), L.Get("deaths_no_bb_detail"), "×" + lateNoBuyback, "Red"));
+        if (d.WithLotsOfGold == 0 && d.WithoutTeleport == 0 && lateNoBuyback == 0)
             DeathsPanel.Children.Add(Ui.Text(L.Format("deaths_clean", d.AvgGoldAtRisk), "MutedText"));
         var times = string.Join(" · ", m.DeathEvents.Select(x => GameTimers.Clock(x.Clock)));
         DeathsPanel.Children.Add(Ui.Text(L.Format("deaths_times", times), "MutedText", 4));

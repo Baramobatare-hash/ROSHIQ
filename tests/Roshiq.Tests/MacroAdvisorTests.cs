@@ -23,6 +23,30 @@ public class MacroAdvisorTests
     }
 
     [Fact]
+    public void WonFight_RoshanOnlyFromMinute20_AndNeverWhileDead()
+    {
+        var mid = new MacroAdvisor();
+        mid.Observe(1000, 20, 20, true, true);
+        var tip = mid.Observe(1015, 24, 20, true, true);              // 16:55 — Рошана ещё не предлагаем
+        Assert.Equal("won_fight", tip!.Key);
+        Assert.DoesNotContain("Рошан", tip.Ru);
+        Assert.DoesNotContain("Roshan", tip.En);
+
+        var late = new MacroAdvisor();
+        late.Observe(1500, 20, 20, true, true);
+        var lateTip = late.Observe(1515, 24, 20, true, true)!;
+        Assert.Contains("минимум 4 союзника", lateTip.Ru);
+        Assert.Contains("at least 4 allies", lateTip.En);
+
+        var dead = new MacroAdvisor();
+        dead.Observe(1500, 20, 20, true, false);
+        var deadTip = dead.Observe(1515, 24, 20, true, false)!;
+        Assert.Equal("won_fight", deadTip.Key);
+        Assert.DoesNotContain("Рошан", deadTip.Ru);
+        Assert.Contains("после возрождения", deadTip.Ru);
+    }
+
+    [Fact]
     public void LostFight_And_Cooldown()
     {
         var a = new MacroAdvisor();
@@ -62,6 +86,20 @@ public class MacroAdvisorTests
         Assert.Null(a.Observe(900, null, null, false, true));   // через 5 минут — не повторяем
         a.Observe(1190, null, null, true, true);
         Assert.Equal("night", a.Observe(1200, null, null, false, true)!.Key);
+    }
+
+    [Fact]
+    public void Night_OnlyFirstTwoNights()
+    {
+        var a = new MacroAdvisor();
+        int shown = 0;
+        // ночь каждые 10 минут: 10:00, 20:00, 30:00, 40:00
+        for (int night = 600; night <= 2400; night += 600)
+        {
+            a.Observe(night - 10, null, null, true, true);
+            if (a.Observe(night, null, null, false, true)?.Key == "night") shown++;
+        }
+        Assert.Equal(MacroAdvisor.MaxNightTips, shown);
     }
 
     [Fact]

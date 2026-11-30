@@ -130,6 +130,18 @@ public class ReviewTests
     }
 
     [Fact]
+    public void Review_Support_IsNotComparedByFarm()
+    {
+        // бенчмарки OpenDota — по всем ролям героя: саппорта по золоту, добиваниям и опыту в минуту не сравниваем
+        var d = Details();
+        int? Cost(string k) => k switch { "item_bfury" => 4100, "item_manta" => 4650, "item_tango" => 90, _ => null };
+        var r = MatchReviewBuilder.Build(d, Position.HardSupport, new Dictionary<string, int?>(), k => (k, k), h => ("?", "?"), Cost);
+        Assert.DoesNotContain(r.Insights, i => i.Kind == "benchmark"
+            && (i.En.Contains("Gold per minute") || i.En.Contains("Last hits per minute") || i.En.Contains("XP per minute")));
+        Assert.Contains(r.Insights, i => i.Kind == "benchmark" && i.En.Contains("Hero damage"));
+    }
+
+    [Fact]
     public void Review_Store_RoundTripsAndFindsWeakest()
     {
         var dir = Path.Combine(Path.GetTempPath(), "roshiq-reviews-" + Guid.NewGuid().ToString("N"));

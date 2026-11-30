@@ -38,7 +38,7 @@ public sealed class AttributeGroup : IEquatable<AttributeGroup>
 {
     public AttributeGroup(PrimaryAttribute attribute) { Attribute = attribute; }
     public PrimaryAttribute Attribute { get; }
-    public string Display => Ui.Up(Loc.T("attr_" + Attribute.ToString().ToLowerInvariant()));
+    public string Display => Loc.T("attr_" + Attribute.ToString().ToLowerInvariant());
     public Brush Brush => Ui.AttributeBrush(Attribute);
     public bool Equals(AttributeGroup? other) => other != null && other.Attribute == Attribute;
     public override bool Equals(object? obj) => Equals(obj as AttributeGroup);
@@ -220,13 +220,13 @@ internal static class Ui
     }
 
     /// <summary>Строка "заголовок + пояснение" с меткой справа.</summary>
-    public static FrameworkElement Row(string title, string detail, string? badge = null, string badgeBrush = "Accent")
+    public static FrameworkElement Row(string title, string detail, string? badge = null, string badgeBrush = "Accent", bool strong = false)
     {
         var grid = new Grid { Margin = new Thickness(0, 5, 0, 7) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, Foreground = Res("Text"), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = title, FontWeight = !strong && string.IsNullOrWhiteSpace(detail) ? FontWeights.Normal : FontWeights.SemiBold, Foreground = Res("Text"), TextWrapping = TextWrapping.Wrap });
         if (!string.IsNullOrWhiteSpace(detail))
             sp.Children.Add(new TextBlock { Text = detail, Foreground = Res("Muted"), FontSize = 13.5, LineHeight = 20, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
         grid.Children.Add(sp);
@@ -240,7 +240,7 @@ internal static class Ui
                 Padding = new Thickness(7, 2, 7, 2),
                 Margin = new Thickness(12, 1, 0, 0),
                 VerticalAlignment = VerticalAlignment.Top,
-                Child = new TextBlock { Text = Up(badge), Foreground = Res(badgeBrush), FontSize = 11, FontWeight = FontWeights.SemiBold, FontFamily = DisplayFont }
+                Child = new TextBlock { Text = badge, Foreground = Res(badgeBrush), FontSize = 11.5, FontWeight = FontWeights.SemiBold, FontFamily = DisplayFont }
             };
             Grid.SetColumn(b, 1);
             grid.Children.Add(b);
@@ -263,7 +263,7 @@ internal static class Ui
     private static FrameworkElement ListRow(int index, string title, string detail, string? badge, FrameworkElement? image)
     {
         var grid = new Grid { Margin = new Thickness(0, 6, 0, 10) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(index > 0 ? 42 : 22) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(index > 0 ? 42 : image != null ? 0 : 22) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         if (image != null)
@@ -281,7 +281,7 @@ internal static class Ui
                 Foreground = Res("Accent"),
                 Margin = new Thickness(0, 1, 0, 0)
             });
-        else
+        else if (image == null)
             grid.Children.Add(new Border
             {
                 Width = 7, Height = 7, Background = Res("Accent"), VerticalAlignment = VerticalAlignment.Top,

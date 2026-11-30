@@ -7,7 +7,9 @@
             <!-- Позиция и ранги -->
             <!-- Строка 1: вкладки позиций; строка 2: ранги и обновление — ничего не обрезается справа -->
             <StackPanel Margin="0,0,0,14">
-                <WrapPanel x:Name="PositionTabs" Margin="0,0,0,10" />
+                <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Margin="0,0,0,12">
+                    <WrapPanel x:Name="PositionTabs" Margin="0" />
+                </Border>
                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{app:T tier_rank}" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ComboBox x:Name="RankBox" Width="190" VerticalAlignment="Center" SelectionChanged="RankBox_SelectionChanged" />
