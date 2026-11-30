@@ -116,7 +116,7 @@ public static class DeathAnalysis
 {
     public const int EarlyEnd = GamePhases.LaneEnd;
     public const int MidEnd = GamePhases.MidEnd;
-    public const int LotsOfGold = 1000;
+    public const int LotsOfGold = CoachThresholds.GoldAtRiskWarn;
 
     /// <summary>Сводка по смертям матча (только для матчей, записанных по GSI).</summary>
     public static DeathSummary? Analyze(MatchRecord m)
@@ -130,10 +130,10 @@ public static class DeathAnalysis
             d.Count(x => x.Clock >= EarlyEnd && x.Clock < MidEnd),
             d.Count(x => x.Clock >= MidEnd),
             d.Count(x => x.GoldAtRisk >= LotsOfGold),
-            d.Count(x => !x.HadTeleport && x.Clock >= 300),
+            d.Count(x => !x.HadTeleport && x.Clock >= CoachThresholds.NoTpAfterSeconds),
             (int)Math.Round(d.Average(x => x.GoldAtRisk)),
             d.Max(x => x.GoldAtRisk),
-            d.Count(x => x.Clock >= 1800 && x.BuybackReady == false));
+            d.Count(x => x.Clock >= CoachThresholds.BuybackFromSeconds && x.BuybackReady == false));
     }
 }
 
@@ -177,7 +177,7 @@ public static class GoalEngine
     public const int MaxFailsInRow = 3;
 
     /// <summary>Смерти без телепорта после 5:00 (напоминания «нет ТП» не считаются — они бывают и без последствий).</summary>
-    public static int DeathsWithoutTeleport(MatchRecord m) => m.DeathEvents.Count(d => !d.HadTeleport && d.Clock >= 300);
+    public static int DeathsWithoutTeleport(MatchRecord m) => m.DeathEvents.Count(d => !d.HadTeleport && d.Clock >= CoachThresholds.NoTpAfterSeconds);
 
     private static int AlertCount(MatchRecord m, params string[] keys) =>
         keys.Sum(k => m.Alerts.TryGetValue(k, out var c) ? c : 0);
@@ -237,8 +237,8 @@ public static class GoalEngine
         CoachGoal G(GoalKind kind, int target, string? item = null) =>
             new() { Kind = kind, Target = target, ItemKey = item, FromMatchId = m.MatchId ?? m.Id };
 
-        int richDeaths = m.DeathEvents.Count(d => d.GoldAtRisk >= DeathAnalysis.LotsOfGold);
-        if (richDeaths >= 2) candidates.Add((richDeaths * 2.0, G(GoalKind.GoldOnDeath, DeathAnalysis.LotsOfGold)));
+        int richDeaths = m.DeathEvents.Count(d => d.GoldAtRisk >= CoachThresholds.GoldAtRiskWarn);
+        if (richDeaths >= 2) candidates.Add((richDeaths * 2.0, G(GoalKind.GoldOnDeath, CoachThresholds.GoldAtRiskWarn)));
 
         // выполнимая планка: вдвое меньше смертей без ТП, чем в этом матче
         int noTp = DeathsWithoutTeleport(m);
@@ -420,27 +420,113 @@ public sealed record Briefing(IReadOnlyList<Hero> LaneOpponents, IReadOnlyList<B
 /// <summary>
 /// Короткая сводка по видимому драфту противника: вероятные соперники по линии, главные угрозы по признакам героев
 /// и у кого сила в начале или в конце игры. Только общедоступные свойства героев.
+/// Строки адресованы роли игрока (кор / саппорт); если роль неизвестна — общий текст.
+/// Конкретные предметы против состава врага — только в режиме «Тренировка» (как BriefingItem и lane_tips.txt):
+/// в основном режиме вместо них — совет о поведении или ничего.
 /// </summary>
 public static class BriefingBuilder
 {
-    private static readonly (string Trait, int MinHeroes, string Ru, string En)[] Rules =
+    private static readonly Position[] Cores = { Position.Carry, Position.Mid, Position.Offlane };
+    private static readonly Position[] Supports = { Position.SoftSupport, Position.HardSupport };
+    private static readonly Position[] AttackCores = { Position.Carry, Position.Mid };
+    private static readonly Position[] NonAttack = { Position.Offlane, Position.SoftSupport, Position.HardSupport };
+
+    /// <summary>
+    /// Текст строки для набора позиций. Ru/En — о поведении, без предметов (null — в основном режиме строки нет);
+    /// ItemRu/ItemEn — с конкретными предметами, только для тренировки (null — и там текст о поведении).
+    /// </summary>
+    private sealed record RoleText(Position[]? For, string? Ru, string? En, string? ItemRu = null, string? ItemEn = null);
+
+    /// <summary>Правило: признак, сколько героев с ним нужно, общий текст и тексты по ролям.</summary>
+    private sealed class Rule
     {
-        ("invisibility", 1, "Невидимые герои — саппортам держать пыль и сентри, позже кому-то в команде взять гем.", "Invisible heroes — supports carry dust and sentries, later someone gets a gem."),
-        ("illusions", 1, "Иллюзии — пригодится урон по площади (Maelstrom, Battle Fury, Crimson Guard); бейте настоящего героя.", "Illusions — area damage pays off (Maelstrom, Battle Fury, Crimson Guard); hit the real hero."),
-        ("summons", 1, "Призванные существа — урон по площади и сплэш (урон по соседним целям).", "Summons — area damage and cleave."),
-        ("evasion", 1, "Уклонение — корам с атаками пригодится MKB или Bloodthorn; заклинания по нему не промахиваются.", "Evasion — attack cores want MKB or Bloodthorn; spells never miss him."),
-        ("heal", 2, "Много лечения — снижайте его (Spirit Vessel, Shiva's).", "Lots of healing — reduce it (Spirit Vessel, Shiva's)."),
-        ("lifesteal", 1, "Вампиризм — снижение лечения и контроль.", "Lifesteal — heal reduction and control."),
-        ("magic_burst", 2, "Сильный магический прокаст — держите дистанцию, BKB / Pipe / Glimmer.", "Heavy magic burst — keep distance, BKB / Pipe / Glimmer."),
-        ("physical_burst", 2, "Сильный физический урон — броня, Ghost Scepter, Blade Mail.", "Heavy physical damage — armor, Ghost Scepter, Blade Mail."),
-        ("silence", 2, "Много безмолвия — развеивание (Manta, Lotus, Eul's).", "Lots of silences — dispels (Manta, Lotus, Eul's)."),
-        ("stun", 3, "Много контроля — корам нужен BKB, саппортам — держаться дальше и брать Glimmer Cape или Force Staff.", "Lots of disables — cores want BKB, supports stay back and get Glimmer Cape or Force Staff."),
-        ("mobility", 2, "Мобильные герои — нужен надёжный контроль.", "Mobile heroes — you need reliable control."),
-        ("passive_reliant", 1, "Зависят от пассивок — Break (Silver Edge).", "Rely on passives — Break (Silver Edge)."),
-        ("push", 2, "Сильный пуш — не оставляйте линии и вышки без защиты.", "Strong push — don't leave lanes and towers undefended."),
-        ("global", 1, "Глобальное присутствие — враг может появиться в любой драке.", "Global presence — the enemy can join any fight."),
-        ("spell_immunity", 1, "Защита от магии — рассчитывайте на физический урон и контроль.", "Spell immunity — rely on physical damage and control."),
+        public Rule(string trait, int minHeroes, RoleText general, params RoleText[] byRole)
+        {
+            Trait = trait; MinHeroes = minHeroes; General = general; ByRole = byRole;
+        }
+        public string Trait { get; }
+        public int MinHeroes { get; }
+        public RoleText General { get; }
+        public RoleText[] ByRole { get; }
+    }
+
+    private static readonly Rule[] Rules =
+    {
+        new Rule("invisibility", 1,
+            new RoleText(null, "Невидимые герои — держитесь ближе к команде и следите за мини-картой.", "Invisible heroes — stay close to your team and watch the minimap.",
+                "Невидимые герои — саппортам держать пыль и сентри, позже кому-то в команде взять гем.", "Invisible heroes — supports carry dust and sentries, later someone gets a gem."),
+            new RoleText(Supports, "Невидимые герои — обнаружение на саппортах: заранее подумайте, где они будут нападать, и держитесь рядом с корами.",
+                "Invisible heroes — detection is the supports' job: think ahead about where they'll strike and stay near your cores.",
+                "Невидимые герои — держите пыль и сентри: обнаружение на саппортах.", "Invisible heroes — carry dust and sentries: detection is the supports' job."),
+            new RoleText(Cores, "Невидимые герои — не фармите в одиночку далеко от своих вышек; обнаружение берут саппорты.",
+                "Invisible heroes — don't farm alone far from your towers; supports handle detection.",
+                "Невидимые герои — пока обнаружение на саппортах, позже кто-то в команде возьмёт гем.", "Invisible heroes — supports handle detection early; later someone on the team gets a gem.")),
+        new Rule("illusions", 1,
+            new RoleText(null, "Иллюзии — бейте настоящего героя, а не копии; хорошо работает урон по площади.", "Illusions — hit the real hero, not the copies; area damage works well.",
+                "Иллюзии — пригодится урон по площади (Maelstrom, Battle Fury, Crimson Guard); бейте настоящего героя.", "Illusions — area damage pays off (Maelstrom, Battle Fury, Crimson Guard); hit the real hero.")),
+        new Rule("summons", 1,
+            new RoleText(null, "Призванные существа — урон по площади и сплэш (урон по соседним целям).", "Summons — area damage and cleave.")),
+        new Rule("evasion", 1,
+            new RoleText(null, "Уклонение — заклинания по нему не промахиваются, а атаки часто проходят мимо.", "Evasion — spells never miss him, attacks often do.",
+                "Уклонение — корам с атаками пригодится MKB или Bloodthorn; заклинания по нему не промахиваются.", "Evasion — attack cores want MKB or Bloodthorn; spells never miss him."),
+            new RoleText(AttackCores, "Уклонение — часть ваших ударов пройдёт мимо: начинайте драку с заклинаний и контроля союзников.",
+                "Evasion — some of your hits will miss: open fights with spells and your allies' disables.",
+                "Уклонение — корам с атаками пригодится MKB или Bloodthorn; заклинания по нему не промахиваются.", "Evasion — attack cores want MKB or Bloodthorn; spells never miss him."),
+            new RoleText(NonAttack, "Уклонение — заклинания по нему не промахиваются: тратьте на него контроль и урон заклинаниями.",
+                "Evasion — spells never miss him: use your disables and spell damage on him.")),
+        new Rule("heal", 2,
+            new RoleText(null, "Много лечения — убивайте цель быстро, одним заходом, и сначала бейте лекаря.", "Lots of healing — kill targets fast in one go and hit the healer first.",
+                "Много лечения — снижайте его (Spirit Vessel, Shiva's).", "Lots of healing — reduce it (Spirit Vessel, Shiva's)."),
+            new RoleText(Supports, "Много лечения — убивайте цель быстро, одним заходом, и сначала бейте лекаря.", "Lots of healing — kill targets fast in one go and hit the healer first.",
+                "Много лечения — снижайте его: саппорту подойдёт Spirit Vessel.", "Lots of healing — cut it: Spirit Vessel suits a support."),
+            new RoleText(Cores, "Много лечения — убивайте цель быстро, одним заходом, и сначала бейте лекаря.", "Lots of healing — kill targets fast in one go and hit the healer first.",
+                "Много лечения — снижайте его (Shiva's Guard); сначала бейте лекаря.", "Lots of healing — reduce it (Shiva's Guard); hit the healer first.")),
+        new Rule("lifesteal", 1,
+            new RoleText(null, "Вампиризм — снижение лечения и контроль.", "Lifesteal — heal reduction and control.")),
+        new Rule("magic_burst", 2,
+            new RoleText(null, "Сильный магический прокаст — держите дистанцию и не стойте кучей.", "Heavy magic burst — keep distance and don't bunch up.",
+                "Сильный магический прокаст — держите дистанцию, BKB / Pipe / Glimmer.", "Heavy magic burst — keep distance, BKB / Pipe / Glimmer."),
+            new RoleText(Cores, "Сильный магический прокаст — держите дистанцию и не стойте кучей.", "Heavy magic burst — keep distance and don't bunch up.",
+                "Сильный магический прокаст — держите дистанцию; корам пригодится BKB, а Pipe защитит всю команду.", "Heavy magic burst — keep distance; cores want BKB, and Pipe protects the whole team."),
+            new RoleText(Supports, "Сильный магический прокаст — держитесь позади и не стойте рядом с союзниками.", "Heavy magic burst — stay behind and don't stand next to allies.",
+                "Сильный магический прокаст — держитесь позади; саппортам пригодится Glimmer Cape.", "Heavy magic burst — stay behind; supports want Glimmer Cape.")),
+        new Rule("physical_burst", 2,
+            new RoleText(null, "Сильный физический урон — не заходите к ним первым без контроля союзников.", "Heavy physical damage — don't walk in first without your allies' disables.",
+                "Сильный физический урон — броня, Ghost Scepter, Blade Mail.", "Heavy physical damage — armor, Ghost Scepter, Blade Mail."),
+            new RoleText(Cores, "Сильный физический урон — не заходите к ним первым без контроля союзников.", "Heavy physical damage — don't walk in first without your allies' disables.",
+                "Сильный физический урон — корам пригодятся броня и Blade Mail.", "Heavy physical damage — cores want armor and Blade Mail."),
+            new RoleText(Supports, "Сильный физический урон — держитесь позади: саппорта ловят и убивают первым.", "Heavy physical damage — stay behind: supports get caught and killed first.",
+                "Сильный физический урон — держитесь позади; саппортам пригодится Ghost Scepter.", "Heavy physical damage — stay behind; supports want Ghost Scepter.")),
+        new Rule("silence", 2,
+            new RoleText(null, "Много безмолвия — не начинайте драку первым, если вас могут заглушить до заклинаний.", "Lots of silences — don't start fights if they can silence you before you cast.",
+                "Много безмолвия — развеивание (Manta, Lotus, Eul's).", "Lots of silences — dispels (Manta, Lotus, Eul's).")),
+        new Rule("stun", 3,
+            new RoleText(null, "Много контроля — держитесь дальше от врагов и не заходите в драку первым.", "Lots of disables — keep your distance and don't enter fights first.",
+                "Много контроля — корам нужен BKB, саппортам — держаться дальше и брать Glimmer Cape или Force Staff.", "Lots of disables — cores want BKB, supports stay back and get Glimmer Cape or Force Staff."),
+            new RoleText(Cores, "Много контроля — не заходите в драку первым: дождитесь, пока враги потратят оглушения.", "Lots of disables — don't enter fights first: wait until they've used their stuns.",
+                "Много контроля — корам нужен BKB: заходите в драку, когда враги потратят оглушения.", "Lots of disables — cores want BKB: join fights once they've used their stuns."),
+            new RoleText(Supports, "Много контроля — держитесь дальше от врагов: саппорта ловят первым.", "Lots of disables — stay back: supports get caught first.",
+                "Много контроля — держитесь дальше и берите Glimmer Cape или Force Staff.", "Lots of disables — stay back and get Glimmer Cape or Force Staff.")),
+        new Rule("mobility", 2,
+            new RoleText(null, "Мобильные герои — нужен надёжный контроль.", "Mobile heroes — you need reliable control.")),
+        new Rule("passive_reliant", 1,
+            new RoleText(null, "Зависят от пассивных способностей — эффекты Break (отключение пассивок) сильно их ослабляют.", "Rely on passives — Break effects (which disable passives) weaken them a lot.",
+                "Зависят от пассивок — Break (Silver Edge).", "Rely on passives — Break (Silver Edge).")),
+        new Rule("push", 2,
+            new RoleText(null, "Сильный пуш — не оставляйте линии и вышки без защиты.", "Strong push — don't leave lanes and towers undefended.")),
+        new Rule("global", 1,
+            new RoleText(null, "Глобальное присутствие — враг может появиться в любой драке.", "Global presence — the enemy can join any fight.")),
+        new Rule("spell_immunity", 1,
+            new RoleText(null, "Защита от магии — рассчитывайте на физический урон и контроль.", "Spell immunity — rely on physical damage and control.")),
     };
+
+    /// <summary>Текст правила для роли: сначала по роли, иначе общий; null — строки для этого режима нет.</summary>
+    private static (string Ru, string En)? Pick(Rule rule, Position? role, bool itemAdvice)
+    {
+        var text = role is Position r && rule.ByRole.FirstOrDefault(t => t.For != null && t.For.Contains(r)) is { } byRole ? byRole : rule.General;
+        if (itemAdvice && text.ItemRu != null && text.ItemEn != null) return (text.ItemRu, text.ItemEn);
+        return text.Ru != null && text.En != null ? (text.Ru, text.En) : null;
+    }
 
     /// <summary>Вероятные позиции соперников по линии для вашей позиции.</summary>
     public static IReadOnlyList<Position> LaneOpponentPositions(Position mine) => mine switch
@@ -450,17 +536,21 @@ public static class BriefingBuilder
         _ => new[] { Position.Mid }
     };
 
-    public static Briefing Build(IReadOnlyList<Hero> enemies, Position mine, int maxLines = 6)
+    /// <param name="mine">Позиция игрока — для соперников по линии.</param>
+    /// <param name="roleKnown">Роль игрока известна: строки адресуются ей; иначе — общий текст.</param>
+    /// <param name="itemAdvice">Можно советовать предметы против состава врага (только режим «Тренировка», см. ComplianceGate).</param>
+    public static Briefing Build(IReadOnlyList<Hero> enemies, Position mine, int maxLines = 6, bool roleKnown = false, bool itemAdvice = false)
     {
         var targets = LaneOpponentPositions(mine);
         var lane = enemies.Where(h => h.Positions.Count > 0 && targets.Contains(h.Positions[0])).ToList();
         if (lane.Count == 0) lane = enemies.Where(h => h.Positions.Any(targets.Contains)).Take(targets.Count).ToList();
 
         var lines = new List<BriefLine>();
-        foreach (var (trait, min, ru, en) in Rules)
+        Position? role = roleKnown ? mine : null;
+        foreach (var rule in Rules)
         {
-            var heroes = enemies.Where(h => h.Has(trait)).ToList();
-            if (heroes.Count >= min) lines.Add(new BriefLine(ru, en, heroes));
+            var heroes = enemies.Where(h => h.Has(rule.Trait)).ToList();
+            if (heroes.Count >= rule.MinHeroes && Pick(rule, role, itemAdvice) is { } text) lines.Add(new BriefLine(text.Ru, text.En, heroes));
         }
         var early = enemies.Where(h => h.Has("early_game")).ToList();
         var late = enemies.Where(h => h.Has("late_game")).ToList();

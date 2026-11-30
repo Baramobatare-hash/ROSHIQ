@@ -13,7 +13,8 @@ public sealed record InventoryState(
     Position Position,
     int? BuybackCost = null,
     int? BuybackCooldown = null,
-    int? SavingFor = null);   // цена следующего предмета сборки: если золота меньше — игрок копит, «много золота» не подсказываем
+    int? SavingFor = null,    // цель накопления (см. MatchAlerts.SavingTarget): если золота не больше неё с запасом — игрок копит, «много золота» не подсказываем
+    bool AtFountain = false); // герой у своего фонтана (по координатам GSI): там «много золота» не подсказываем — он и так у лавки
 
 /// <summary>
 /// Ситуативные подсказки по собственному инвентарю и золоту: нет телепорта, предметы лежат в тайнике,
@@ -137,13 +138,14 @@ public sealed class MatchAlerts
         }
 
         int atRisk = s.GoldUnreliable ?? s.Gold ?? 0;
-        bool saving = s.SavingFor is int target && target > 0 && (s.Gold ?? 0) < target;
+        // копит на дорогой предмет: золота не больше цели накопления с небольшим запасом
+        bool saving = s.SavingFor is int target && target > 0 && (s.Gold ?? atRisk) <= target + CoachThresholds.SavingMarginGold;
         // запас на выкуп: только если цена точно известна и выкуп готов (в позднюю игру). Тогда «много золота» —
         // это и золото под риском, и остаток сверх выкупа не меньше порога. Неизвестный выкуп — как раньше.
         bool reserveKnown = s.Clock >= settings.BuybackFromMinute * 60 && s.BuybackCost is int reserve && reserve > 0
                             && s.BuybackCooldown == 0 && s.Gold is not null;
         int spare = reserveKnown ? s.Gold!.Value - s.BuybackCost!.Value : atRisk;
-        if (settings.UnspentGold && atRisk >= settings.UnspentGoldThreshold && spare >= settings.UnspentGoldThreshold && !saving)
+        if (settings.UnspentGold && atRisk >= settings.UnspentGoldThreshold && spare >= settings.UnspentGoldThreshold && !saving && !s.AtFountain)
             list.Add(UnspentGold);
 
         // выкуп — для коров: саппортам его не навязываем
@@ -152,6 +154,26 @@ public sealed class MatchAlerts
             && s.BuybackCooldown == 0 && s.Gold is int gold && gold < bb)
             list.Add(NoBuyback);
         return list;
+    }
+
+    /// <summary>
+    /// Цель накопления — самая дорогая из (а) двух следующих ещё не купленных предметов сборки и (б) собираемых предметов
+    /// сборки, хотя бы один компонент которых уже лежит у игрока (инвентарь, рюкзак, тайник). null — цели нет или цены неизвестны.
+    /// </summary>
+    /// <param name="buildOrder">Предметы сборки по порядку (ключи item_xxx).</param>
+    /// <param name="owned">Уже закрытые предметы (куплено за матч, с компонентами и заменами).</param>
+    /// <param name="held">Что сейчас лежит у игрока (значения слотов GSI).</param>
+    public static int? SavingTarget(IEnumerable<string> buildOrder, IReadOnlyCollection<string> owned, IEnumerable<string> held,
+        Func<string, int?> cost, Func<string, IReadOnlyList<string>?> components)
+    {
+        var pending = buildOrder.Where(k => !string.IsNullOrEmpty(k) && !owned.Contains(k))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var have = new HashSet<string>(held.Where(k => !string.IsNullOrEmpty(k) && k != "empty"), StringComparer.OrdinalIgnoreCase);
+        var targets = pending.Take(2).Concat(pending.Where(k => components(k) is { } parts && parts.Any(have.Contains)));
+        int? best = null;
+        foreach (var key in targets)
+            if (cost(key) is int c && c > 0 && (best == null || c > best.Value)) best = c;
+        return best;
     }
 
     /// <summary>Вызывать раз в секунду. Возвращает подсказку, которую пора показать (не больше одной).</summary>

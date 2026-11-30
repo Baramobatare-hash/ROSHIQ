@@ -107,9 +107,9 @@ public static class PlayerReport
             (m, _) => !m.FromGsi ? null
                 : m.DeathEvents.Count(d => d.Clock < GamePhases.LaneEnd) >= 3 ? true
                 : m.Covers(0, GamePhases.LaneEnd) && m.UnlocatedDeaths == 0 ? false : null),   // пропуск — не «ошибки не было»
-        new("no_tp", "Смерти без телепорта (2+ за игру)", "Deaths without a teleport (2+ per game)",
+        new("no_tp", "Смерти без телепорта после 5:00 (2+ за игру)", "Deaths without a teleport after 5:00 (2+ per game)",
             (m, _) => !m.FromGsi || m.DeathEvents.Count == 0 ? null
-                : m.DeathEvents.Count(d => !d.HadTeleport) >= 2 ? true
+                : GoalEngine.DeathsWithoutTeleport(m) >= 2 ? true
                 : m.UnlocatedDeaths == 0 ? false : null),
         new("lh10", "Мало добиваний к 10:00 (меньше 75% планки роли)", "Few last hits by 10:00 (under 75% of the role bar)",
             (m, _) => MatchReviewBuilder.LastHitTarget(m.Position) is int target && m.LastHitsAt(600) is int lh ? lh < target * 0.75 : null),

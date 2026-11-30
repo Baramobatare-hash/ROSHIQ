@@ -9,10 +9,10 @@ namespace Roshiq.Recommendations;
 /// </summary>
 public static class DeathCard
 {
-    public const int GoldWarn = 1000;
+    public const int GoldWarn = CoachThresholds.GoldAtRiskWarn;
     /// <summary>С такого золота при себе совет про золото важнее совета про ТП.</summary>
-    public const int GoldFirst = 1500;
-    public const int BuybackFromSec = 1800;
+    public const int GoldFirst = CoachThresholds.GoldAtRiskHigh;
+    public const int BuybackFromSec = CoachThresholds.BuybackFromSeconds;
 
     /// <summary>Строка фактов и, если есть, один совет. earlier — смерти этого матча до этой.</summary>
     /// <param name="position">Роль игрока: саппортам совет про выкуп не даём. Null — роль неизвестна (как у кора).</param>
@@ -52,7 +52,7 @@ public static class DeathCard
             $"You carried {d.GoldAtRisk} gold — part of it was lost. Buy an item or component now while you wait; next time spend before the fight.");
         // много золота при себе — совет про золото важнее совета про ТП
         if (d.GoldAtRisk >= GoldFirst) return gold;
-        if (!d.HadTeleport && d.Clock >= 240)
+        if (!d.HadTeleport && d.Clock >= CoachThresholds.NoTpAfterSeconds)
             return new Insight("death_no_tp", 2,
                 "Купите ТП, пока ждёте: после возрождения проверьте, что он в инвентаре, а не в тайнике, — и сразу телепортируйтесь на драку или к вышке.",
                 "Buy a TP while you wait: after respawn make sure it's in your inventory, not the stash, and teleport straight to the fight or tower.");

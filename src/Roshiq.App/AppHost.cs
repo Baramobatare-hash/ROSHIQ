@@ -1690,8 +1690,9 @@ public sealed class AppHost : IDisposable
     private void TickAlerts(int clock)
     {
         var g = LastGsi!;
+        bool atFountain = g.HeroX is int hx && g.HeroY is int hy && MapZones.AtOwnFountain(hx, hy, g.TeamName);
         var state = new InventoryState(clock, g.HeroAlive != false, g.Gold, g.GoldUnreliable, g.ItemSlots, CurrentPosition,
-            g.BuybackCost, g.BuybackCooldown, NextBuildItemCost(g));
+            g.BuybackCost, g.BuybackCooldown, SavingTargetCost(g), atFountain);
         int tpCost = Costs.Cost("item_tpscroll") ?? 100;
         _alertActive = MatchAlerts.Conditions(state, Settings.Current.Alerts, tpCost);
         Feed.Sync(Alerts.Followed, Alerts.Ignored);
@@ -1710,13 +1711,17 @@ public sealed class AppHost : IDisposable
             kind: key, ttlSec: 45, inGame: true, stillValid: () => _alertActive.Contains(key), tag: key);
     }
 
-    /// <summary>Цена следующего ещё не купленного предмета сборки (середина и поздняя игра) — чтобы не ругать за «лишнее золото», когда игрок копит.</summary>
-    private int? NextBuildItemCost(GameStateSnapshot g)
+    /// <summary>
+    /// Цель накопления (середина и поздняя игра): самый дорогой из двух следующих не купленных предметов сборки и тех,
+    /// чей компонент уже лежит у игрока, — чтобы не ругать за «лишнее золото», когда игрок копит на дорогой предмет.
+    /// </summary>
+    private int? SavingTargetCost(GameStateSnapshot g)
     {
         if (!Settings.Current.Automation.ShowBuild || CurrentBuild == null || CoveredItems is not { } owned) return null;
-        var next = CurrentBuild[BuildPhase.Mid].Concat(CurrentBuild[BuildPhase.Late]).Select(p => p.Item.Key)
-            .FirstOrDefault(k => !owned.Contains(k));
-        return next == null ? null : Costs.Cost(next);
+        var order = CurrentBuild[BuildPhase.Mid].Concat(CurrentBuild[BuildPhase.Late]).Select(p => p.Item.Key);
+        var held = g.ItemSlots.Where(kv => kv.Key.StartsWith("slot", StringComparison.Ordinal) || kv.Key.StartsWith("stash", StringComparison.Ordinal))
+            .Select(kv => kv.Value);
+        return MatchAlerts.SavingTarget(order, owned, held, Costs.Cost, key => ItemCoverage.Components(key, Costs.Components));
     }
 
     /// <summary>Применить профиль оверлея (режим, положение, масштаб, прозрачность) — из трея.</summary>
@@ -2376,9 +2381,16 @@ public sealed class AppHost : IDisposable
     /// <summary>Видимые герои противника для сводки: автоматический драфт или ручной.</summary>
     public IReadOnlyList<Hero> BriefingEnemies => AutoDraftLive && AutoEnemies.Count > 0 ? AutoEnemies : Draft.Enemies;
 
-    /// <summary>Сводка по драфту противника (от трёх героев).</summary>
+    /// <summary>
+    /// Сводка по драфту противника (от трёх героев) для роли игрока. Роль считается известной, если её определили в матче
+    /// (экран, поиск, линия, фарм, выбор вручную) или матч не идёт (своя роль из настроек); иначе — общий текст.
+    /// Предметы против состава — только в режиме «Тренировка», как и <see cref="BriefingItem"/>.
+    /// </summary>
     public Briefing? CurrentBriefing =>
-        BriefingEnemies.Count >= 3 ? BriefingBuilder.Build(BriefingEnemies, CurrentPosition) : null;
+        BriefingEnemies.Count >= 3
+            ? BriefingBuilder.Build(BriefingEnemies, CurrentPosition, roleKnown: !Roles.Active || Roles.Source != MatchRoleSource.Default,
+                itemAdvice: EnemyAwareItems)
+            : null;
 
     /// <summary>Предмет, который стоит взять первым против этого драфта (только в режиме тренировки — как и остальные советы по врагам).</summary>
     public ItemPick? BriefingItem

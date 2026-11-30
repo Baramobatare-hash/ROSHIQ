@@ -143,4 +143,69 @@ public class TipDispatcherTests
         Assert.Contains(MatchAlerts.UnspentGold,
             MatchAlerts.Conditions(new InventoryState(900, true, 5000, 2500, slots, Position.Carry, SavingFor: 4050), s));   // уже хватает
     }
+
+    // ------------------------------------------------------------------ C6: накопление на дорогой предмет
+
+    private static readonly Dictionary<string, int> Prices = new()
+    {
+        ["item_blink"] = 2250, ["item_maelstrom"] = 2950, ["item_black_king_bar"] = 4050, ["item_ogre_axe"] = 1000,
+        ["item_mithril_hammer"] = 1600, ["item_satanic"] = 5050,
+    };
+
+    private static int? Price(string key) => Prices.TryGetValue(key, out var c) ? c : null;
+
+    private static IReadOnlyList<string>? Parts(string key) => key switch
+    {
+        "item_black_king_bar" => new[] { "item_ogre_axe", "item_mithril_hammer" },
+        _ => null
+    };
+
+    [Fact]
+    public void SavingTarget_TwoNextItemsAndStartedOnes()
+    {
+        var order = new[] { "item_blink", "item_maelstrom", "item_black_king_bar", "item_satanic" };
+        var none = Array.Empty<string>();
+        // две следующие: Blink и Maelstrom — цель самая дорогая из них
+        Assert.Equal(2950, MatchAlerts.SavingTarget(order, none, none, Price, Parts));
+        // Blink уже куплен — следующие Maelstrom и BKB
+        Assert.Equal(4050, MatchAlerts.SavingTarget(order, new[] { "item_blink" }, none, Price, Parts));
+        // BKB третий в сборке, но Ogre Axe уже лежит в инвентаре — игрок собирает BKB
+        Assert.Equal(4050, MatchAlerts.SavingTarget(order, none, new[] { "item_ogre_axe", "empty" }, Price, Parts));
+        // цен нет — цели нет
+        Assert.Null(MatchAlerts.SavingTarget(order, none, none, _ => null, Parts));
+    }
+
+    [Fact]
+    public void Alerts_SavingForExpensiveItem_NoUnspentGold()
+    {
+        var s = new AlertSettings();
+        var slots = new Dictionary<string, string> { ["slot0"] = "item_ogre_axe", ["teleport0"] = "item_tpscroll" };
+        int? target = MatchAlerts.SavingTarget(new[] { "item_blink", "item_maelstrom", "item_black_king_bar" }, Array.Empty<string>(),
+            slots.Values, Price, Parts);
+        // 3500 золота при себе: следующий предмет (Blink) уже по карману, но копит на BKB — подсказки нет
+        Assert.DoesNotContain(MatchAlerts.UnspentGold,
+            MatchAlerts.Conditions(new InventoryState(1500, true, 3500, 3500, slots, Position.Carry, SavingFor: target), s));
+        // небольшой запас сверх цены — всё ещё накопление
+        Assert.DoesNotContain(MatchAlerts.UnspentGold,
+            MatchAlerts.Conditions(new InventoryState(1500, true, 4050 + CoachThresholds.SavingMarginGold, 3500, slots, Position.Carry, SavingFor: target), s));
+        // золота заметно больше цели — пора тратить
+        Assert.Contains(MatchAlerts.UnspentGold,
+            MatchAlerts.Conditions(new InventoryState(1500, true, 4500, 3500, slots, Position.Carry, SavingFor: target), s));
+    }
+
+    [Fact]
+    public void Alerts_AtOwnFountain_NoUnspentGold()
+    {
+        var s = new AlertSettings();
+        var slots = new Dictionary<string, string> { ["slot0"] = "item_blink", ["teleport0"] = "item_tpscroll" };
+        Assert.Contains(MatchAlerts.UnspentGold, MatchAlerts.Conditions(new InventoryState(900, true, 3000, 2500, slots, Position.Carry), s));
+        Assert.DoesNotContain(MatchAlerts.UnspentGold,
+            MatchAlerts.Conditions(new InventoryState(900, true, 3000, 2500, slots, Position.Carry, AtFountain: true), s));
+
+        Assert.True(MapZones.AtOwnFountain(-7000, -6500, "radiant"));
+        Assert.True(MapZones.AtOwnFountain(6900, 6400, "dire"));
+        Assert.False(MapZones.AtOwnFountain(-7000, -6500, "dire"));    // чужой фонтан
+        Assert.False(MapZones.AtOwnFountain(-7000, -6500, null));      // сторона неизвестна
+        Assert.False(MapZones.AtOwnFountain(0, 0, "radiant"));         // центр карты
+    }
 }

@@ -91,6 +91,21 @@ public class PlayerReportTests
     }
 
     [Fact]
+    public void Recurring_NoTeleport_OnlyAfterFiveMinutes()
+    {
+        // смерти без ТП до 5:00 (CoachThresholds.NoTpAfterSeconds) ошибкой не считаются — как в карточке смерти и разборе
+        var all = new List<MatchRecord>();
+        for (int i = 0; i < 4; i++)
+        {
+            var m = M("e" + i, i, MatchResult.Loss);
+            m.DeathEvents.Add(new DeathEvent { Clock = 120, HadTeleport = false });
+            m.DeathEvents.Add(new DeathEvent { Clock = 250, HadTeleport = false });
+            all.Add(m);
+        }
+        Assert.DoesNotContain(PlayerReport.Recurring(all), x => x.Kind == "no_tp");
+    }
+
+    [Fact]
     public void Breakdown_PhasesAndLateItems()
     {
         MatchRecord G(string id, int lhPerMin, int bkb)

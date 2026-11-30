@@ -46,8 +46,24 @@ public class DeathCardTests
         Assert.Equal("death_gold", DeathCard.Build(D(600, gold: 2000), none, null).Tip?.Kind);
         Assert.Equal("death_buyback", DeathCard.Build(D(2000, bb: false), none, null).Tip?.Kind);
         Assert.Null(DeathCard.Build(D(600), none, null).Tip);
-        // в первые 4 минуты ТП ещё не обязателен
+        // до 5:00 ТП ещё не обязателен — порог общий с разбором после матча и целями (CoachThresholds.NoTpAfterSeconds)
         Assert.Null(DeathCard.Build(D(120, tp: false), none, null).Tip);
+        Assert.Null(DeathCard.Build(D(270, tp: false), none, null).Tip);
+        Assert.Equal("death_no_tp", DeathCard.Build(D(CoachThresholds.NoTpAfterSeconds, tp: false), none, null).Tip?.Kind);
+    }
+
+    [Fact]
+    public void Thresholds_AreSharedAcrossModules()
+    {
+        Assert.Equal(CoachThresholds.GoldAtRiskWarn, DeathCard.GoldWarn);
+        Assert.Equal(CoachThresholds.GoldAtRiskWarn, DeathAnalysis.LotsOfGold);
+        Assert.Equal(CoachThresholds.GoldAtRiskHigh, DeathCard.GoldFirst);
+        // смерть без ТП на 4:30 — не ошибка ни в карточке, ни в целях, ни в разборе
+        var m = new MatchRecord { Source = "GSI" };
+        m.DeathEvents.Add(new DeathEvent { Clock = 270, HadTeleport = false });
+        m.DeathEvents.Add(new DeathEvent { Clock = CoachThresholds.NoTpAfterSeconds, HadTeleport = false });
+        Assert.Equal(1, GoalEngine.DeathsWithoutTeleport(m));
+        Assert.Equal(1, DeathAnalysis.Analyze(m)!.WithoutTeleport);
     }
 
     [Fact]

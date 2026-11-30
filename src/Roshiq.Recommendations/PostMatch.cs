@@ -169,12 +169,14 @@ public static class PostMatch
         }
 
         // --- смерти без телепорта и с большим золотом
-        int noTp = m.DeathEvents.Count(d => !d.HadTeleport && d.Clock > 300);
+        int noTp = GoalEngine.DeathsWithoutTeleport(m);
+        string tpFrom = Clock(CoachThresholds.NoTpAfterSeconds);
         if (noTp >= 3)
-            bad.Add(new("no_tp", -2, $"Смертей без ТП после 5:00: {noTp}. С ТП можно было быстрее вернуться на линию или успеть на помощь.", $"Deaths without a TP after 5:00: {noTp}. With a TP you'd get back to lane or help faster."));
-        int richDeaths = m.DeathEvents.Count(d => d.GoldAtRisk >= 1500);
+            bad.Add(new("no_tp", -2, $"Смертей без ТП после {tpFrom}: {noTp}. С ТП можно было быстрее вернуться на линию или успеть на помощь.", $"Deaths without a TP after {tpFrom}: {noTp}. With a TP you'd get back to lane or help faster."));
+        const int rich = CoachThresholds.GoldAtRiskHigh;
+        int richDeaths = m.DeathEvents.Count(d => d.GoldAtRisk >= rich);
         if (richDeaths >= 2)
-            bad.Add(new("gold_risk", -2, $"Смертей с 1500+ золота при себе: {richDeaths}. Покупайте компонент, как только на него хватает.", $"Deaths carrying 1500+ gold: {richDeaths}. Buy a component as soon as you can afford it."));
+            bad.Add(new("gold_risk", -2, $"Смертей с {rich}+ золота при себе: {richDeaths}. Покупайте компонент, как только на него хватает.", $"Deaths carrying {rich}+ gold: {richDeaths}. Buy a component as soon as you can afford it."));
 
         // --- проигнорированные подсказки
         if (m.AlertsIgnored.Count > 0)

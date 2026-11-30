@@ -62,7 +62,8 @@ public class MatchStoryTests : IDisposable
         var kinds = story.Select(p => p.Insight.Kind).ToList();
         Assert.Contains("farm_drop", kinds);      // 50:00–60:00 доход упал примерно втрое
         Assert.Contains("no_buyback", kinds);     // 5 смертей после 30:00 без выкупа
-        Assert.Contains("gold_hold", kinds);      // больше 3000 золота на 16:00
+        // 11:30–16:00 копил до 3294 и на 16:30 потратил почти всё (Radiance) — это накопление, а не «золото без покупок»
+        Assert.DoesNotContain("gold_hold", kinds);
         Assert.Equal(story.OrderBy(p => p.Clock).Select(p => p.Clock), story.Select(p => p.Clock));
         Assert.All(story, p => Assert.False(string.IsNullOrWhiteSpace(p.Insight.Ru)));
         Assert.All(story, p => Assert.False(string.IsNullOrWhiteSpace(p.Insight.En)));
@@ -76,6 +77,46 @@ public class MatchStoryTests : IDisposable
         Assert.True(phases.Count >= 6);
         Assert.Equal(0, phases[0].From);
         Assert.All(phases, p => Assert.InRange(p.GoldPerMin, 100, 2000));
+    }
+
+    /// <summary>Кор, 40 минут, полная запись; золото по точкам графика задаёт gold(clock).</summary>
+    private static MatchRecord Farmed(Func<int, int> gold, params DeathEvent[] deaths)
+    {
+        var g = new MatchRecord
+        {
+            Id = "gsi-hold", MatchId = "hold", Source = "GSI", HeroId = 1, Position = Position.Carry, Gpm = 550,
+            StartedUtc = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc), DurationSec = 2400, Ended = true, LastHits = 300
+        };
+        g.Coverage.Add(new CoverageSpan { From = 0, To = 2400 });
+        for (int c = 0; c <= 2400; c += 30) g.Samples.Add(new MatchSample { Clock = c, Gpm = 550, LastHits = c / 8, Gold = gold(c) });
+        g.DeathEvents.AddRange(deaths);
+        return g;
+    }
+
+    private static bool HasGoldHold(MatchRecord m) => MatchStory.Build(m).Any(p => p.Insight.Kind == "gold_hold");
+
+    [Fact]
+    public void GoldHold_SavingThenBigPurchase_IsNotAMistake()
+    {
+        // 12:00–17:30 копит от 2000 до 2950 (Maelstrom), на 18:00 покупает — золото падает почти до нуля
+        var m = Farmed(c => c >= 720 && c <= 1050 ? 2000 + (c - 720) / 30 * 86 : 300);
+        Assert.False(HasGoldHold(m));
+    }
+
+    [Fact]
+    public void GoldHold_LongIdleOrNoPurchase_IsAMistake()
+    {
+        // 3000+ золота дольше 5 минут подряд — ошибка, даже если потом купил дорогой предмет
+        var idle = Farmed(c => c >= 720 && c <= 1140 ? 3200 : 300);
+        Assert.True(HasGoldHold(idle));
+
+        // 2500 золота 6 минут, а после пика — лишь мелкая покупка (золото упало меньше чем на 70%)
+        var small = Farmed(c => c >= 720 && c <= 1080 ? 2500 : c > 1080 && c <= 1500 ? 1800 : 300);
+        Assert.True(HasGoldHold(small));
+
+        // золото «ушло» из-за смерти, а не покупки — накопление не засчитывается
+        var died = Farmed(c => c >= 720 && c <= 1050 ? 2600 : 300, new DeathEvent { Clock = 1065, GoldAtRisk = 2600, HadTeleport = true });
+        Assert.True(HasGoldHold(died));
     }
 
     [Fact]

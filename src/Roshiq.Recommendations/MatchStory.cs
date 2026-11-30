@@ -104,9 +104,9 @@ public static class MatchStory
                 $"No last hits from {C(stall.From)} to {C(stall.To)} — {(stall.To - stall.From) / 60} min without farm.{dEn}")));
         }
 
-        // --- золото без покупок: до 35-й минуты (позже золото часто копят на выкуп), не в последние 2 минуты
-        var hold = samples.Where(s => s.Gold is int g && s.Clock >= 600 && s.Clock < 2100 && s.Clock < m.DurationSec - 120
-            && g >= (s.Clock < 1200 ? 2000 : 3500)).ToList();
+        // --- золото без покупок: до 35-й минуты (позже золото часто копят на выкуп), не в последние 2 минуты.
+        // Копить на дорогой предмет — не ошибка: эпизод засчитывается, только если вскоре после пика не было крупной покупки
+        var hold = GoldHold(samples, m);
         if (hold.Count * 30 >= HoldSec)
         {
             var peak = hold.OrderByDescending(s => s.Gold).First();
@@ -166,6 +166,61 @@ public static class MatchStory
 
     /// <summary>Сколько золота заработано к моменту (GSI даёт среднее золото в минуту с начала игры).</summary>
     private static double Earned(MatchSample s) => (s.Gpm ?? 0) * Math.Max(0, s.Clock) / 60.0;
+
+    /// <summary>
+    /// Точки графика, где игрок держал золото без пользы. Эпизод — подряд идущие точки с золотом от
+    /// <see cref="CoachThresholds.GoldHoldFloor"/>. Если в течение <see cref="CoachThresholds.GoldHoldBuyWindowSec"/> после пика
+    /// золото упало хотя бы на <see cref="CoachThresholds.GoldHoldSpentShare"/> пика и без смерти между ними, игрок купил то, на что
+    /// копил (покупок с ценами по времени в записи нет — падение золота и есть покупка), — это не ошибка.
+    /// Явный случай — <see cref="CoachThresholds.GoldHoldClearGold"/>+ золота дольше <see cref="CoachThresholds.GoldHoldClearSec"/>
+    /// подряд — ошибка в любом случае.
+    /// </summary>
+    internal static List<MatchSample> GoldHold(IReadOnlyList<MatchSample> samples, MatchRecord m)
+    {
+        bool InWindow(MatchSample s) => s.Gold is int g && g >= CoachThresholds.GoldHoldFloor
+            && s.Clock >= 600 && s.Clock < 2100 && s.Clock < m.DurationSec - 120;
+        var result = new List<MatchSample>();
+        int i = 0;
+        while (i < samples.Count)
+        {
+            if (!InWindow(samples[i])) { i++; continue; }
+            var episode = new List<MatchSample> { samples[i] };
+            int j = i + 1;
+            while (j < samples.Count && InWindow(samples[j]) && samples[j].Clock - samples[j - 1].Clock <= 45) episode.Add(samples[j++]);
+            i = j;
+
+            // пик — последняя точка с наибольшим золотом: копят обычно до последней точки перед покупкой
+            var peak = episode[0];
+            foreach (var s in episode) if (s.Gold >= peak.Gold) peak = s;
+            int peakGold = peak.Gold!.Value;
+            int floor = (int)Math.Floor(peakGold * (1 - CoachThresholds.GoldHoldSpentShare));
+            var spent = samples.FirstOrDefault(s => s.Clock > peak.Clock && s.Clock <= peak.Clock + CoachThresholds.GoldHoldBuyWindowSec
+                && s.Gold is int g && g <= floor);
+            bool bought = spent != null && !m.DeathEvents.Any(d => d.Clock > peak.Clock && d.Clock <= spent.Clock);
+
+            if (!bought || ClearHold(episode)) result.AddRange(episode);
+        }
+        return result;
+    }
+
+    /// <summary>Подряд <see cref="CoachThresholds.GoldHoldClearGold"/>+ золота дольше <see cref="CoachThresholds.GoldHoldClearSec"/>.</summary>
+    private static bool ClearHold(IReadOnlyList<MatchSample> episode)
+    {
+        int? from = null;
+        MatchSample? prev = null;
+        foreach (var s in episode)
+        {
+            bool rich = s.Gold >= CoachThresholds.GoldHoldClearGold;
+            if (!rich || (prev != null && s.Clock - prev.Clock > 45)) from = null;
+            if (rich)
+            {
+                from ??= s.Clock;
+                if (s.Clock - from.Value > CoachThresholds.GoldHoldClearSec) return true;
+            }
+            prev = s;
+        }
+        return false;
+    }
 
     private static (int From, int To)? Stall(List<MatchSample> samples)
     {

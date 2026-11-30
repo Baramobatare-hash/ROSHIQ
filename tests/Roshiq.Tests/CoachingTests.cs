@@ -248,6 +248,52 @@ public class CoachingTests
         Assert.Contains(MatchAlerts.ItemsInStash, MatchAlerts.Conditions(new InventoryState(600, true, 100, 100, slots, Position.Carry), s));
     }
 
+    /// <summary>Названия предметов, которые сводка советовала против состава врага.</summary>
+    private static readonly string[] ItemWords =
+    {
+        "BKB", "MKB", "Bloodthorn", "Linken", "Spirit Vessel", "Shiva", "Pipe", "Glimmer", "Force Staff", "Ghost Scepter", "Blade Mail",
+        "Manta", "Lotus", "Eul", "Silver Edge", "Maelstrom", "Battle Fury", "Crimson", "гем", "gem", "пыль", "dust", "сентри", "sentr",
+    };
+
+    private static bool NamesItem(BriefLine l) =>
+        ItemWords.Any(w => l.Ru.Contains(w, StringComparison.OrdinalIgnoreCase) || l.En.Contains(w, StringComparison.OrdinalIgnoreCase));
+
+    [Fact]
+    public void Briefing_MainMode_HasNoItems_TrainingDoes()
+    {
+        // все герои базы — сработают все правила сводки
+        var enemies = TestData.Db.Heroes.ToList();
+        foreach (var pos in Enum.GetValues<Position>())
+            foreach (var known in new[] { false, true })
+            {
+                var main = BriefingBuilder.Build(enemies, pos, maxLines: 50, roleKnown: known);
+                Assert.NotEmpty(main.Lines);
+                Assert.DoesNotContain(main.Lines, NamesItem);
+            }
+        // в «Тренировке» предметы против состава разрешены (ComplianceGate: EnemyAwareItemAdvice)
+        Assert.Contains(BriefingBuilder.Build(enemies, Position.Carry, maxLines: 50, roleKnown: true, itemAdvice: true).Lines, NamesItem);
+    }
+
+    [Fact]
+    public void Briefing_LinesDependOnRole()
+    {
+        var enemies = TestData.Db.Heroes.ToList();
+        string Invis(Position pos, bool known, bool items = false) =>
+            BriefingBuilder.Build(enemies, pos, maxLines: 50, roleKnown: known, itemAdvice: items).Lines.Single(l => l.En.StartsWith("Invisible heroes")).Ru;
+
+        var carry = BriefingBuilder.Build(enemies, Position.Carry, maxLines: 50, roleKnown: true).Lines.Select(l => l.Ru).ToList();
+        var support = BriefingBuilder.Build(enemies, Position.HardSupport, maxLines: 50, roleKnown: true).Lines.Select(l => l.Ru).ToList();
+        Assert.NotEqual(carry, support);
+        Assert.Contains("не фармите в одиночку", Invis(Position.Carry, true));
+        Assert.Contains("обнаружение на саппортах", Invis(Position.HardSupport, true));
+        // в тренировке — с предметами, тоже по роли: саппорту пыль и сентри, кору — гем позже
+        Assert.Contains("пыль и сентри", Invis(Position.HardSupport, true, items: true));
+        Assert.Contains("гем", Invis(Position.Carry, true, items: true));
+        // роль неизвестна — общий текст, одинаковый для всех позиций
+        Assert.Equal(Invis(Position.Carry, false), Invis(Position.HardSupport, false));
+        Assert.Contains("держитесь ближе к команде", Invis(Position.Carry, false));
+    }
+
     [Fact]
     public void Briefing_EarlyAndLateEnemies_OneLineNotTwo()
     {

@@ -45,6 +45,24 @@ public static class MapZones
         _ => ("Вражеский лес", "Enemy jungle"),
     };
 
+    /// <summary>
+    /// Примерные мировые координаты фонтанов (GSI xpos/ypos): Radiant — левый нижний угол, Dire — правый верхний.
+    /// Точность — несколько сотен единиц, поэтому радиус «у фонтана» взят с запасом.
+    /// </summary>
+    public static readonly (int X, int Y) RadiantFountain = (-7100, -6650), DireFountain = (7000, 6450);
+    public const int FountainRadius = 1300;
+
+    /// <summary>Герой у своего фонтана. team — «radiant»/«dire» из GSI; неизвестная сторона — false.</summary>
+    public static bool AtOwnFountain(int x, int y, string? team)
+    {
+        (int X, int Y) f;
+        if (string.Equals(team, "radiant", StringComparison.OrdinalIgnoreCase)) f = RadiantFountain;
+        else if (string.Equals(team, "dire", StringComparison.OrdinalIgnoreCase)) f = DireFountain;
+        else return false;
+        long dx = x - f.X, dy = y - f.Y;
+        return dx * dx + dy * dy <= (long)FountainRadius * FountainRadius;
+    }
+
     /// <summary>Мировые координаты GSI (примерно −8200…8200) → доли карты.</summary>
     public static (double X, double Y) FromWorld(int x, int y) =>
         (Math.Clamp((x + 8200) / 16400.0, 0, 1), Math.Clamp((y + 8200) / 16400.0, 0, 1));
