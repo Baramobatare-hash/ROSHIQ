@@ -47,16 +47,16 @@
                 </DockPanel>
             </Border>
 
-            <!-- ===== Главный блок: крупный заголовок слева, лента подсказок матча на наклонной полосе справа ===== -->
-            <Grid Margin="0,0,0,24">
+            <!-- ===== Главный блок: крупный заголовок слева, лента подсказок матча справа ===== -->
+            <Grid Margin="0,0,0,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" MinWidth="320" />
-                    <ColumnDefinition Width="430" />
+                    <ColumnDefinition Width="380" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Margin="0,0,32,0">
                     <TextBlock x:Name="HeroEyebrow" Style="{StaticResource Eyebrow}" />
-                    <TextBlock x:Name="Headline" Style="{StaticResource Display}" FontSize="46" LineHeight="46" LineStackingStrategy="BlockLineHeight" />
-                    <TextBlock x:Name="HeadlineSub" Style="{StaticResource MutedText}" FontSize="15" Margin="0,12,0,16" MaxWidth="620" HorizontalAlignment="Left" />
+                    <TextBlock x:Name="Headline" Style="{StaticResource Display}" FontSize="34" LineHeight="38" LineStackingStrategy="BlockLineHeight" />
+                    <TextBlock x:Name="HeadlineSub" Style="{StaticResource MutedText}" FontSize="15" Margin="0,8,0,12" MaxWidth="620" HorizontalAlignment="Left" />
                     <!-- Что важно прямо сейчас: таймеры и золото в матче, сводка в драфте, итог прошлой игры -->
                     <StackPanel x:Name="FocusPanel" Margin="0,0,0,16" MaxWidth="620" HorizontalAlignment="Left" />
                     <WrapPanel>
@@ -75,10 +75,10 @@
                         <Button Click="ToggleOverlay_Click">
                             <StackPanel Orientation="Horizontal">
                                 <ov:Icon Glyph="{StaticResource I.Eye}" Size="15" Margin="0,0,8,0" />
-                                <TextBlock Text="{app:T dash_toggle_overlay}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ToggleOverlayText" Text="{app:T dash_overlay_show}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Button x:Name="TestModeButton" Style="{StaticResource GhostButton}" Click="TestMode_Click" />
+                        <Button x:Name="TestModeButton" Click="TestMode_Click" />
                         <Button x:Name="FixButton" Style="{StaticResource GhostButton}" Click="Fix_Click" Visibility="Collapsed" Foreground="{DynamicResource Warning}">
                             <StackPanel Orientation="Horizontal">
                                 <ov:Icon Glyph="{StaticResource I.Alert}" Size="15" Brush="{DynamicResource Warning}" Margin="0,0,8,0" />
@@ -87,34 +87,11 @@
                         </Button>
                     </WrapPanel>
 
-                    <!-- Состояние одной строкой; подробности — в подсказке при наведении -->
-                    <WrapPanel Margin="0,12,0,0">
-                        <Border Style="{StaticResource StatusPill}" Visibility="Collapsed" ToolTip="{Binding Text, ElementName=GameStatus}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="DOTA 2" Style="{StaticResource PillLabel}" />
-                                <TextBlock x:Name="GameValue" Style="{StaticResource PillValue}" />
-                            </StackPanel>
-                        </Border>
-                        <!-- GSI отдельно не показываем: связь с Dota уже видна вверху справа и в ячейке «Связь с Dota 2» ниже -->
-                        <Border Style="{StaticResource StatusPill}" Visibility="Collapsed" ToolTip="{Binding Text, ElementName=GsiStatus}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="GSI" Style="{StaticResource PillLabel}" />
-                                <TextBlock x:Name="GsiValue" Style="{StaticResource PillValue}" />
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource StatusPill}" ToolTip="{Binding Text, ElementName=OverlayStatus}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{app:T dash_overlay, Upper=True}" Style="{StaticResource PillLabel}" />
-                                <TextBlock x:Name="OverlayValue" Style="{StaticResource PillValue}" />
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource StatusPill}" ToolTip="{Binding Text, ElementName=ContextHint}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{app:T dash_mode, Upper=True}" Style="{StaticResource PillLabel}" />
-                                <TextBlock x:Name="ModeValue" Style="{StaticResource PillValue}" />
-                            </StackPanel>
-                        </Border>
-                    </WrapPanel>
+                    <!-- Плашки «Оверлей / Режим» убраны; значения остаются скрытыми — их обновляет код -->
+                    <TextBlock x:Name="GameValue" Visibility="Collapsed" />
+                    <TextBlock x:Name="GsiValue" Visibility="Collapsed" />
+                    <TextBlock x:Name="OverlayValue" Visibility="Collapsed" />
+                    <TextBlock x:Name="ModeValue" Visibility="Collapsed" />
                     <!-- тексты подсказок для строки состояния -->
                     <TextBlock x:Name="GameStatus" Visibility="Collapsed" />
                     <TextBlock x:Name="GsiStatus" Visibility="Collapsed" />
@@ -122,16 +99,10 @@
                     <TextBlock x:Name="ContextHint" Visibility="Collapsed" />
                 </StackPanel>
 
-                <!-- Наклонная полоса в цвете темы (как диагональ на сайте) и поверх неё — тёмная панель с лентой подсказок -->
+                <!-- Лента подсказок матча: обычная карточка с акцентной чертой слева -->
                 <Grid Grid.Column="1" VerticalAlignment="Top" MinHeight="250">
-                    <Border Background="{DynamicResource Accent}" Margin="70,-6,-70,-6" RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
-                        <Border.RenderTransform>
-                            <SkewTransform AngleX="-14" />
-                        </Border.RenderTransform>
-                    </Border>
-                    <!-- жёсткая тень панели -->
-                    <Border Background="#000000" Opacity="0.35" Margin="10,28,36,6" IsHitTestVisible="False" />
-                    <Border x:Name="TipFeedCard" Background="{DynamicResource Bg}" Margin="0,18,46,16" Padding="20,16,20,18">
+                    <Border x:Name="TipFeedCard" Style="{StaticResource Card}" BorderBrush="{DynamicResource Accent}" BorderThickness="3,1,1,1"
+                            Margin="0" Padding="20,16,20,18">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,8">
                                 <TextBlock x:Name="TipFeedCounts" DockPanel.Dock="Right" Style="{StaticResource MutedText}" FontSize="12" VerticalAlignment="Bottom" Margin="10,0,0,3" />

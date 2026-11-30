@@ -253,13 +253,14 @@ public partial class DashboardView : UserControl, IRefreshable
         GsiValue.Text = Ui.Up(L.Get(gsiKey));
         GsiValue.Foreground = Ui.Res(gsiKey == "tile_on" ? "Accent" : gsiKey == "tile_error" ? "Red" : "Muted");
 
-        OverlayValue.Text = Ui.Up(L.Get(h.Overlay.IsVisible ? "tile_visible" : "tile_hidden"));
+        OverlayValue.Text = L.Get(h.Overlay.IsVisible ? "tile_visible" : "tile_hidden");
+        ToggleOverlayText.Text = L.Get(h.Overlay.IsVisible ? "dash_overlay_hide" : "dash_overlay_show");
         OverlayValue.Foreground = Ui.Res(h.Overlay.IsVisible ? "Accent" : "Muted");
         OverlayStatus.Text = L.Get(h.Overlay.StatusKey) + " · " + L.Get("ovmode_" + s.Overlay.Mode.ToString().ToLowerInvariant())
                              + (h.Overlay.ToggleHotkeyOk ? "" : " · " + L.Format("dash_hotkey_busy", s.Overlay.ToggleHotkey));
 
         bool training = s.UsageContext == UsageContext.Training;
-        ModeValue.Text = Ui.Up(L.Get(training ? "ctx_training_short" : "ctx_reference_short"));
+        ModeValue.Text = L.Get(training ? "ctx_training_short" : "ctx_reference_short");
         ModeValue.Foreground = Ui.Res(training ? "Warning" : "Accent");
         ContextHint.Text = L.Get(training ? "ctx_training_hint" : "ctx_reference_hint");
 

@@ -30,6 +30,9 @@ public partial class ProfileSummary : UserControl
             ProfileAvatar.Width = ProfileAvatar.Height = value ? 72 : 40;
             ProfileName.FontSize = value ? 26 : ProfileName.FontSize;
             ProfileRankChartBox.Height = value ? 128 : 64;
+            // компактно (на «Обзоре») слабое место — не больше двух строк, полный текст в подсказке
+            ProfileWeak.MaxHeight = value ? double.PositiveInfinity : 40;
+            ProfileWeak.TextTrimming = value ? TextTrimming.None : TextTrimming.WordEllipsis;
         }
     }
     private bool _large;
@@ -81,6 +84,7 @@ public partial class ProfileSummary : UserControl
         {
             var (ru, en) = MatchReviewBuilder.BenchmarkNames[w.Key];
             ProfileWeak.Text = L.Format("dash_weak", L.Language == Roshiq.Core.Models.Language.English ? en : ru, (int)Math.Round((1 - w.AvgPct) * 100), w.Matches);
+            ProfileWeak.ToolTip = _large ? null : ProfileWeak.Text;
             ProfileWeak.Visibility = Visibility.Visible;
         }
         else ProfileWeak.Visibility = Visibility.Collapsed;
@@ -103,6 +107,7 @@ public partial class ProfileSummary : UserControl
                 ? Visibility.Visible : Visibility.Collapsed;
             ProfileRank.Foreground = Ui.Res("Muted");
             ProfileRank.ToolTip = null;
+            _rankText = null;
             SetRankRing(null, L);
             return;
         }
@@ -114,16 +119,20 @@ public partial class ProfileSummary : UserControl
         {
             int dir = Roshiq.Data.RankEstimator.Direction(plo, phi, lo, hi);
             var prev = Roshiq.Data.RankEstimator.Range(new Roshiq.Data.RankEstimate(plo, phi, 0, false), L.Language);
-            text += " · " + L.Format(dir > 0 ? "dash_rank_trend_up" : dir < 0 ? "dash_rank_trend_down" : "dash_rank_trend_same", prev);
+            text += "\n" + L.Format(dir > 0 ? "dash_rank_trend_up" : dir < 0 ? "dash_rank_trend_down" : "dash_rank_trend_same", prev);
         }
         ProfileRank.Text = text;
         ProfileRank.Foreground = Ui.Res(calibrated ? "Muted" : "Text");
         ProfileRank.ToolTip = L.Get(d.EstimatedRankSolo ? "dash_rank_estimate_tip" : "dash_rank_estimate_tip_party");
-        ProfileRank.Visibility = Visibility.Visible;
+        // компактно длинная строка не помещается — её текст уходит в подсказку кольца
+        // (если кольца нет — строку не прячем, иначе текст пропадёт совсем)
+        ProfileRank.Visibility = _large || d.EstimatedRankMean == null ? Visibility.Visible : Visibility.Collapsed;
+        if (_rankText != text) { _rankText = text; _ringKey = ""; }
         _ringCalibrated = calibrated;
         SetRankRing(d.EstimatedRankMean, L);
     }
 
+    private string? _rankText;      // «Соперники в среднем…» — в компактном виде показывается в подсказке кольца
     private double? _ringMean;
     private string _ringKey = "";
     private bool _ringAnimate;
@@ -245,15 +254,20 @@ public partial class ProfileSummary : UserControl
         // справа: сейчас и следующий ранг
         string Name(int tier) => Roshiq.Data.Ranks.Name(tier, null, L.Language) ?? "?";
         double tx = size + (_large ? 18 : 10);
-        var now = ChartKit.Label(c, L.Format(_ringCalibrated ? "rank_ring_opp" : "rank_ring_now", Name(current)), tx, cy - (_large ? 30 : 18), "Text", _large ? 16 : 12, FontWeights.SemiBold);
+        // подписи не шире оставшегося места справа от кольца — иначе обрезаются края («1», «25%»)
+        double labelMax = c.ActualWidth > tx + 40 ? c.ActualWidth - tx : double.PositiveInfinity;
+        TextBlock Fit(TextBlock t) { t.MaxWidth = labelMax; t.TextTrimming = TextTrimming.CharacterEllipsis; return t; }
+        var now = Fit(ChartKit.Label(c, L.Format(_ringCalibrated ? "rank_ring_opp" : "rank_ring_now", Name(current)), tx, cy - (_large ? 30 : 18), "Text", _large ? 16 : 12, FontWeights.SemiBold));
         string line2 = immortal ? L.Get("rank_ring_top")
             : L.Format("rank_ring_next", Name(next!.Value), (int)Math.Round(progress * 100));
-        ChartKit.Label(c, line2, tx, cy - (_large ? 6 : 0), "Accent", _large ? 13 : 11, FontWeights.SemiBold);
+        Fit(ChartKit.Label(c, line2, tx, cy - (_large ? 6 : 0), "Accent", _large ? 13 : 11, FontWeights.SemiBold));
         if (_large && _ringCalibrated)
-            ChartKit.Label(c, L.Get("rank_ring_opp_note"), tx, cy + 16, "Muted", 11.5);
+            Fit(ChartKit.Label(c, L.Get("rank_ring_opp_note"), tx, cy + 16, "Muted", 11.5));
         else if (_large)
-            ChartKit.Label(c, L.Format("rank_ring_stars", star, 5, (L.Language == Roshiq.Core.Models.Language.English ? TierEn : TierRu)[medal]), tx, cy + 16, "Muted", 11.5);
-        ProfileRankChartBox.ToolTip = L.Get("rank_ring_tip");
+            Fit(ChartKit.Label(c, L.Format("rank_ring_stars", star, 5, (L.Language == Roshiq.Core.Models.Language.English ? TierEn : TierRu)[medal]), tx, cy + 16, "Muted", 11.5));
+        ProfileRankChartBox.ToolTip = !_large && _rankText != null
+            ? _rankText + "\n\n" + L.Get("rank_ring_tip")
+            : L.Get("rank_ring_tip");
     }
 
     /// <summary>Без медали — герои, на которых у вас лучший надёжный винрейт: их и стоит брать на калибровку.</summary>

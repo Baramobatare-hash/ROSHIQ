@@ -5,16 +5,16 @@
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,18">
             <RadioButton x:Name="TabGeneral" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="general">
-                <TextBlock><Run Text="01  " /><Run Text="{app:T set_tab_general}" /></TextBlock>
+                <TextBlock Text="{app:T set_tab_general}" />
             </RadioButton>
             <RadioButton x:Name="TabOverlay" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="overlay">
-                <TextBlock><Run Text="02  " /><Run Text="{app:T set_tab_overlay}" /></TextBlock>
+                <TextBlock Text="{app:T set_tab_overlay}" />
             </RadioButton>
             <RadioButton x:Name="TabData" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="data">
-                <TextBlock><Run Text="03  " /><Run Text="{app:T set_tab_data}" /></TextBlock>
+                <TextBlock Text="{app:T set_tab_data}" />
             </RadioButton>
             <RadioButton x:Name="TabKeys" Style="{StaticResource Segment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="keys">
-                <TextBlock><Run Text="04  " /><Run Text="{app:T set_tab_keys}" /></TextBlock>
+                <TextBlock Text="{app:T set_tab_keys}" />
             </RadioButton>
         </StackPanel>
         <ContentControl x:Name="TabHost" Focusable="False" />

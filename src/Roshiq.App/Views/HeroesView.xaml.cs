@@ -413,7 +413,12 @@ public partial class HeroesView : UserControl, IRefreshable
             PersonalBuildBox.Items.Add(new Choice<string?>(build.Id, build.Name + (build.Id == activeId ? " · " + Loc.T("my_active") : "")));
         Ui.SelectValue(PersonalBuildBox, _previewBuildId);
         _loadingBuilds = false;
-        EditBuildButton.IsEnabled = DeleteBuildButton.IsEnabled = PreviewBuild != null;
+        // Справочную сборку менять нельзя: кнопки скрыты, вместо них — подсказка
+        var editable = PreviewBuild != null;
+        EditBuildButton.Visibility = DeleteBuildButton.Visibility = editable ? Visibility.Visible : Visibility.Collapsed;
+        ReferenceReadonlyHint.Text = editable ? "" : Loc.T("my_reference_readonly");
+        // «Сделать активной» не нужна, когда эта сборка уже активна для героя и роли
+        UseBuildButton.Visibility = _previewBuildId == activeId ? Visibility.Collapsed : Visibility.Visible;
         PersonalBuildNotes.Text = PreviewBuild?.Notes ?? "";
         PersonalBuildNotes.Visibility = string.IsNullOrWhiteSpace(PersonalBuildNotes.Text) ? Visibility.Collapsed : Visibility.Visible;
         PersonalBuildStatus.Text = Loc.T(_previewBuildId == activeId ? "my_active_hint" : "my_preview_hint");

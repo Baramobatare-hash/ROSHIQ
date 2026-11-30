@@ -24,6 +24,13 @@
             </StackPanel>
             <StackPanel Grid.Column="1">
                 <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T wr_days, Upper=True}" /></TextBlock>
+                <!-- Легенда: те же кисти, что у столбиков графика (победа — Accent, поражение — Red с прозрачностью 0.55) -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <Rectangle Width="10" Height="4" RadiusX="1" RadiusY="1" Fill="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBlock Text="{app:T week_legend_win}" Style="{StaticResource MutedText}" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,14,0" />
+                    <Rectangle Width="10" Height="4" RadiusX="1" RadiusY="1" Fill="{DynamicResource Red}" Opacity="0.55" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <TextBlock Text="{app:T week_legend_loss}" Style="{StaticResource MutedText}" FontSize="11.5" VerticalAlignment="Center" />
+                </StackPanel>
                 <Canvas x:Name="Days" Height="150" ClipToBounds="False" SizeChanged="Days_SizeChanged" />
                 <TextBlock x:Name="DaysNote" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,22,0,0" />
             </StackPanel>

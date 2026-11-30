@@ -337,7 +337,7 @@ internal static class Ui
         var textPanel = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         textPanel.Children.Add(new TextBlock
         {
-            Text = Up(title),
+            Text = title,   // обычный регистр: «Драфт пуст», а не «ДРАФТ ПУСТ»
             FontFamily = DisplayFont,
             FontWeight = FontWeights.SemiBold,
             FontSize = 14,

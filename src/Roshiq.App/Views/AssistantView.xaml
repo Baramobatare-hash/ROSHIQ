@@ -22,7 +22,7 @@
                     <StackPanel>
                         <DockPanel>
                             <ComboBox x:Name="PositionBox" DockPanel.Dock="Right" Width="200" Margin="12,-6,0,0" SelectionChanged="Position_Changed" />
-                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="01 / " Foreground="{DynamicResource Accent}" /><Run Text="{app:T asst_role_tips, Upper=True}" /></TextBlock>
+                            <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T asst_role_tips, Upper=True}" /></TextBlock>
                         </DockPanel>
                         <TextBlock x:Name="RoleTitle" Style="{StaticResource H1}" Margin="0,4,0,10" />
                         <StackPanel x:Name="RoleTips" />
@@ -32,7 +32,7 @@
                 <!-- 02 Игровые ситуации -->
                 <Border Grid.Column="1" Style="{StaticResource Card}" Margin="8,0,0,16">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="02 / " Foreground="{DynamicResource Accent}" /><Run Text="{app:T asst_situations, Upper=True}" /></TextBlock>
+                        <TextBlock Style="{StaticResource Eyebrow}"><Run Text="{app:T asst_situations, Upper=True}" /></TextBlock>
                         <TextBlock x:Name="SituationTitle" Style="{StaticResource H1}" Margin="0,4,0,4" />
                         <TextBlock x:Name="SituationNote" Style="{StaticResource MutedText}" Margin="0,0,0,8" />
                         <StackPanel x:Name="Situations" />

@@ -16,7 +16,8 @@
                 <Canvas x:Name="ProfileRankChart" ClipToBounds="False" SizeChanged="ProfileRankChart_SizeChanged" />
             </Grid>
             <TextBlock x:Name="ProfileCalib" Style="{StaticResource MutedText}" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,2,0,0" />
-            <TextBlock x:Name="ProfileWeak" Style="{StaticResource MutedText}" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,2,0,0" />
+            <TextBlock x:Name="ProfileWeak" Style="{StaticResource MutedText}" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,2,0,0"
+                       MaxHeight="40" TextTrimming="WordEllipsis" />
         </StackPanel>
     </DockPanel>
 </UserControl>

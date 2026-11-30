@@ -62,8 +62,8 @@
                             </DockPanel>
                                 <TextBlock x:Name="MatchMeta" Style="{StaticResource MutedText}" Margin="0,2,0,8" />
                                 <WrapPanel x:Name="LinksPanel" Margin="0,0,0,8">
-                                    <Button Style="{StaticResource GhostButton}" Content="OPENDOTA" Click="OpenDota_Click" />
-                                    <Button Style="{StaticResource GhostButton}" Content="STRATZ" Click="Stratz_Click" />
+                                    <Button Style="{StaticResource GhostButton}" Content="OpenDota ↗" Click="OpenDota_Click" />
+                                    <Button Style="{StaticResource GhostButton}" Content="STRATZ ↗" Click="Stratz_Click" />
                                 </WrapPanel>
                                 <StackPanel x:Name="TakeawaysPanel" Margin="0,0,0,14" />
                                 <WrapPanel x:Name="SummaryChips" Margin="0,0,0,10" />

@@ -1,192 +1,192 @@
-﻿2026-11-30 02:23:09.003   Log opened. (Time zone: UTC+03:00)
-2026-11-30 02:23:09.003   Setup version: Inno Setup version 7.1.1 (32-bit)
-2026-11-30 02:23:09.003   Original Setup EXE: C:\Users\1\Desktop\ROSHIQ\dist\Roshiq-Setup-0.33.0.exe
-2026-11-30 02:23:09.003   Setup command line: /SL5="$190814,91990393,1015808,C:\Users\1\Desktop\ROSHIQ\dist\Roshiq-Setup-0.33.0.exe" /VERYSILENT /SUPPRESSMSGBOXES /CLOSEAPPLICATIONS /NORESTART /LOG="C:\Users\1\Desktop\ROSHIQ\install.log"
-2026-11-30 02:23:09.003   Windows version: 10.0.28000
-2026-11-30 02:23:09.003   Windows architecture: x64 (64-bit)
-2026-11-30 02:23:09.003   Machine types supported by system: x86 x64
-2026-11-30 02:23:09.003   User privileges: None
-2026-11-30 02:23:09.008   Administrative install mode: No
-2026-11-30 02:23:09.008   Install mode root key: HKEY_CURRENT_USER
-2026-11-30 02:23:09.008   64-bit install mode: Yes
-2026-11-30 02:23:09.008   RedirectionGuard status for current process: Enabled in enforcing mode
-2026-11-30 02:23:09.008   Created temporary directory: C:\Temp\is-IQKU9O099X.tmp
-2026-11-30 02:23:09.073   Found 6 files to register with RestartManager.
-2026-11-30 02:23:09.073   Calling RestartManager's RmGetList.
-2026-11-30 02:23:09.108   RmGetList finished successfully.
-2026-11-30 02:23:09.108   RestartManager found an application using one of our files: Roshiq
-2026-11-30 02:23:09.108   Can use RestartManager to avoid reboot? Yes (0)
-2026-11-30 02:23:09.113   Starting the installation process.
-2026-11-30 02:23:09.114   Shutting down applications using our files.
-2026-11-30 02:23:09.255   Directory for uninstall files: C:\Users\1\AppData\Local\Programs\ROSHIQ
-2026-11-30 02:23:09.256   Will append to existing uninstall log: C:\Users\1\AppData\Local\Programs\ROSHIQ\unins000.dat
-2026-11-30 02:23:09.257   -- File entry --
-2026-11-30 02:23:09.257   Dest filename: C:\Users\1\AppData\Local\Programs\ROSHIQ\unins000.exe
-2026-11-30 02:23:09.257   Non-default bitness: 32-bit
-2026-11-30 02:23:09.258   Time stamp of our file: 2026-11-29T23:23:08.960Z
-2026-11-30 02:23:09.258   Dest file exists.
-2026-11-30 02:23:09.260   Time stamp of existing file: 2026-11-29T23:20:11.002Z
-2026-11-30 02:23:09.260   Version of our file: 51.1056.0.0
-2026-11-30 02:23:09.260   Version of existing file: 51.1056.0.0
-2026-11-30 02:23:09.260   Installing the file.
-2026-11-30 02:23:09.268   Leaving temporary file in place for now.
-2026-11-30 02:23:09.268   -- File entry --
-2026-11-30 02:23:09.268   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Core.pdb
-2026-11-30 02:23:09.268   Time stamp of our file: 2026-11-29T23:22:42.000Z
-2026-11-30 02:23:09.268   Dest file exists.
-2026-11-30 02:23:09.268   Time stamp of existing file: 2026-11-29T23:19:44.000Z
-2026-11-30 02:23:09.268   Installing the file.
-2026-11-30 02:23:09.268   Successfully installed the file.
-2026-11-30 02:23:09.268   -- File entry --
-2026-11-30 02:23:09.268   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Data.pdb
-2026-11-30 02:23:09.268   Time stamp of our file: 2026-11-29T23:22:42.000Z
-2026-11-30 02:23:09.268   Dest file exists.
-2026-11-30 02:23:09.268   Time stamp of existing file: 2026-11-29T23:19:44.000Z
-2026-11-30 02:23:09.268   Installing the file.
-2026-11-30 02:23:09.273   Successfully installed the file.
-2026-11-30 02:23:09.273   -- File entry --
-2026-11-30 02:23:09.273   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Draft.pdb
-2026-11-30 02:23:09.273   Time stamp of our file: 2026-11-29T23:22:42.000Z
-2026-11-30 02:23:09.273   Dest file exists.
-2026-11-30 02:23:09.273   Time stamp of existing file: 2026-11-29T23:19:44.000Z
-2026-11-30 02:23:09.273   Installing the file.
-2026-11-30 02:23:09.273   Successfully installed the file.
-2026-11-30 02:23:09.273   -- File entry --
-2026-11-30 02:23:09.273   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.exe
-2026-11-30 02:23:09.273   Time stamp of our file: 2026-11-29T23:22:50.000Z
-2026-11-30 02:23:09.273   Dest file exists.
-2026-11-30 02:23:09.273   Time stamp of existing file: 2026-11-29T23:19:52.000Z
-2026-11-30 02:23:09.273   Installing the file.
-2026-11-30 02:23:11.320   Successfully installed the file.
-2026-11-30 02:23:11.320   -- File entry --
-2026-11-30 02:23:11.320   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.GSI.pdb
-2026-11-30 02:23:11.321   Time stamp of our file: 2026-11-29T23:22:42.000Z
-2026-11-30 02:23:11.321   Dest file exists.
-2026-11-30 02:23:11.321   Time stamp of existing file: 2026-11-29T23:19:44.000Z
-2026-11-30 02:23:11.321   Installing the file.
-2026-11-30 02:23:11.323   Successfully installed the file.
-2026-11-30 02:23:11.323   -- File entry --
-2026-11-30 02:23:11.323   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Overlay.pdb
-2026-11-30 02:23:11.323   Time stamp of our file: 2026-11-29T23:22:42.000Z
-2026-11-30 02:23:11.323   Dest file exists.
-2026-11-30 02:23:11.324   Time stamp of existing file: 2026-11-29T23:19:44.000Z
-2026-11-30 02:23:11.324   Installing the file.
-2026-11-30 02:23:11.325   Successfully installed the file.
-2026-11-30 02:23:11.325   -- File entry --
-2026-11-30 02:23:11.325   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.pdb
-2026-11-30 02:23:11.326   Time stamp of our file: 2026-11-29T23:22:44.000Z
-2026-11-30 02:23:11.326   Dest file exists.
-2026-11-30 02:23:11.326   Time stamp of existing file: 2026-11-29T23:19:46.000Z
-2026-11-30 02:23:11.326   Installing the file.
-2026-11-30 02:23:11.335   Successfully installed the file.
-2026-11-30 02:23:11.335   -- File entry --
-2026-11-30 02:23:11.335   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Recommendations.pdb
-2026-11-30 02:23:11.337   Time stamp of our file: 2026-11-29T23:22:42.000Z
-2026-11-30 02:23:11.337   Dest file exists.
-2026-11-30 02:23:11.337   Time stamp of existing file: 2026-11-29T23:19:44.000Z
-2026-11-30 02:23:11.337   Installing the file.
-2026-11-30 02:23:11.339   Successfully installed the file.
-2026-11-30 02:23:11.339   -- File entry --
-2026-11-30 02:23:11.339   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Vision.pdb
-2026-11-30 02:23:11.339   Time stamp of our file: 2026-11-29T23:22:42.000Z
-2026-11-30 02:23:11.339   Dest file exists.
-2026-11-30 02:23:11.339   Time stamp of existing file: 2026-11-29T23:19:44.000Z
-2026-11-30 02:23:11.339   Installing the file.
-2026-11-30 02:23:11.340   Successfully installed the file.
-2026-11-30 02:23:11.340   -- File entry --
-2026-11-30 02:23:11.340   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Tesseract.dll
-2026-11-30 02:23:11.341   Time stamp of our file: 2022-11-30T08:37:16.000Z
-2026-11-30 02:23:11.341   Dest file exists.
-2026-11-30 02:23:11.341   Time stamp of existing file: 2022-11-30T08:37:16.000Z
-2026-11-30 02:23:11.341   Installing the file.
-2026-11-30 02:23:11.344   Successfully installed the file.
-2026-11-30 02:23:11.344   -- File entry --
-2026-11-30 02:23:11.344   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\tessdata\eng.traineddata
-2026-11-30 02:23:11.345   Time stamp of our file: 2026-11-10T19:30:38.000Z
-2026-11-30 02:23:11.345   Dest file exists.
-2026-11-30 02:23:11.345   Time stamp of existing file: 2026-11-10T19:30:38.000Z
-2026-11-30 02:23:11.345   Installing the file.
-2026-11-30 02:23:11.454   Successfully installed the file.
-2026-11-30 02:23:11.454   -- File entry --
-2026-11-30 02:23:11.455   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\tessdata\LICENSE.txt
-2026-11-30 02:23:11.455   Time stamp of our file: 2026-11-10T21:36:58.000Z
-2026-11-30 02:23:11.455   Dest file exists.
-2026-11-30 02:23:11.455   Time stamp of existing file: 2026-11-10T21:36:58.000Z
-2026-11-30 02:23:11.455   Installing the file.
-2026-11-30 02:23:11.456   Successfully installed the file.
-2026-11-30 02:23:11.456   -- File entry --
-2026-11-30 02:23:11.456   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\tessdata\rus.traineddata
-2026-11-30 02:23:11.456   Time stamp of our file: 2026-11-10T19:30:36.000Z
-2026-11-30 02:23:11.456   Dest file exists.
-2026-11-30 02:23:11.456   Time stamp of existing file: 2026-11-10T19:30:36.000Z
-2026-11-30 02:23:11.456   Installing the file.
-2026-11-30 02:23:11.546   Successfully installed the file.
-2026-11-30 02:23:11.546   -- File entry --
-2026-11-30 02:23:11.546   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\tessdata\SOURCES.txt
-2026-11-30 02:23:11.546   Time stamp of our file: 2026-11-10T21:37:06.000Z
-2026-11-30 02:23:11.546   Dest file exists.
-2026-11-30 02:23:11.546   Time stamp of existing file: 2026-11-10T21:37:06.000Z
-2026-11-30 02:23:11.546   Installing the file.
-2026-11-30 02:23:11.547   Successfully installed the file.
-2026-11-30 02:23:11.547   -- File entry --
-2026-11-30 02:23:11.547   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\x64\leptonica-1.82.0.dll
-2026-11-30 02:23:11.547   Time stamp of our file: 2022-11-30T08:33:16.000Z
-2026-11-30 02:23:11.547   Dest file exists.
-2026-11-30 02:23:11.547   Time stamp of existing file: 2022-11-30T08:33:16.000Z
-2026-11-30 02:23:11.547   Installing the file.
-2026-11-30 02:23:11.643   Successfully installed the file.
-2026-11-30 02:23:11.643   -- File entry --
-2026-11-30 02:23:11.643   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\x64\tesseract50.dll
-2026-11-30 02:23:11.644   Time stamp of our file: 2022-11-30T08:33:16.000Z
-2026-11-30 02:23:11.644   Dest file exists.
-2026-11-30 02:23:11.644   Time stamp of existing file: 2022-11-30T08:33:16.000Z
-2026-11-30 02:23:11.644   Installing the file.
-2026-11-30 02:23:11.711   Successfully installed the file.
-2026-11-30 02:23:11.711   -- File entry --
-2026-11-30 02:23:11.711   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\x86\leptonica-1.82.0.dll
-2026-11-30 02:23:11.711   Time stamp of our file: 2022-11-30T08:33:16.000Z
-2026-11-30 02:23:11.711   Dest file exists.
-2026-11-30 02:23:11.711   Time stamp of existing file: 2022-11-30T08:33:16.000Z
-2026-11-30 02:23:11.711   Installing the file.
-2026-11-30 02:23:11.777   Successfully installed the file.
-2026-11-30 02:23:11.778   -- File entry --
-2026-11-30 02:23:11.778   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\x86\tesseract50.dll
-2026-11-30 02:23:11.778   Time stamp of our file: 2022-11-30T08:33:16.000Z
-2026-11-30 02:23:11.778   Dest file exists.
-2026-11-30 02:23:11.778   Time stamp of existing file: 2022-11-30T08:33:16.000Z
-2026-11-30 02:23:11.778   Installing the file.
-2026-11-30 02:23:11.829   Successfully installed the file.
-2026-11-30 02:23:11.829   -- File entry --
-2026-11-30 02:23:11.829   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\README.md
-2026-11-30 02:23:11.830   Time stamp of our file: 2026-11-29T23:14:10.000Z
-2026-11-30 02:23:11.830   Dest file exists.
-2026-11-30 02:23:11.830   Time stamp of existing file: 2026-11-29T23:14:10.000Z
-2026-11-30 02:23:11.830   Installing the file.
-2026-11-30 02:23:11.831   Successfully installed the file.
-2026-11-30 02:23:11.831   -- Icon entry --
-2026-11-30 02:23:11.831   Dest filename: C:\Users\1\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\ROSHIQ\ROSHIQ.lnk
-2026-11-30 02:23:11.831   Creating the icon.
-2026-11-30 02:23:11.932   Successfully created the icon.
-2026-11-30 02:23:11.948   -- Icon entry --
-2026-11-30 02:23:11.948   Dest filename: C:\Users\1\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\ROSHIQ\Деинсталлировать ROSHIQ.lnk
-2026-11-30 02:23:11.949   Creating the icon.
-2026-11-30 02:23:11.956   Successfully created the icon.
-2026-11-30 02:23:11.987   -- Icon entry --
-2026-11-30 02:23:11.987   Dest filename: C:\Users\1\Desktop\ROSHIQ.lnk
-2026-11-30 02:23:11.988   Creating the icon.
-2026-11-30 02:23:11.994   Successfully created the icon.
-2026-11-30 02:23:12.023   Saving uninstall information.
-2026-11-30 02:23:12.023   Renaming uninstaller.
-2026-11-30 02:23:12.024   Deleting uninstall key left over from previous non administrative install.
-2026-11-30 02:23:12.024   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B1C2E64-5F0A-4C61-9D3E-0D0A7A5E2B11}_is1
-2026-11-30 02:23:12.024   Writing uninstall key values.
-2026-11-30 02:23:12.025   Detected previous administrative 64-bit install? No
-2026-11-30 02:23:12.025   Detected previous administrative 32-bit install? No
-2026-11-30 02:23:12.028   Installation process succeeded.
-2026-11-30 02:23:12.036   -- Run entry --
-2026-11-30 02:23:12.036   Run as: Current user
-2026-11-30 02:23:12.036   Type: Exec
-2026-11-30 02:23:12.036   Filename: C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.exe
-2026-11-30 02:23:12.048   Need to restart Windows? No
-2026-11-30 02:23:12.065   Deinitializing Setup.
-2026-11-30 02:23:12.092   Log closed.
+﻿2026-11-30 02:57:45.334   Log opened. (Time zone: UTC+03:00)
+2026-11-30 02:57:45.334   Setup version: Inno Setup version 7.1.1 (32-bit)
+2026-11-30 02:57:45.334   Original Setup EXE: C:\Users\1\Desktop\ROSHIQ\dist\Roshiq-Setup-0.33.0.exe
+2026-11-30 02:57:45.334   Setup command line: /SL5="$80B16,91987626,1015808,C:\Users\1\Desktop\ROSHIQ\dist\Roshiq-Setup-0.33.0.exe" /VERYSILENT /SUPPRESSMSGBOXES /CLOSEAPPLICATIONS /NORESTART /LOG="C:\Users\1\Desktop\ROSHIQ\install.log"
+2026-11-30 02:57:45.334   Windows version: 10.0.28000
+2026-11-30 02:57:45.334   Windows architecture: x64 (64-bit)
+2026-11-30 02:57:45.334   Machine types supported by system: x86 x64
+2026-11-30 02:57:45.334   User privileges: None
+2026-11-30 02:57:45.337   Administrative install mode: No
+2026-11-30 02:57:45.337   Install mode root key: HKEY_CURRENT_USER
+2026-11-30 02:57:45.337   64-bit install mode: Yes
+2026-11-30 02:57:45.337   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-11-30 02:57:45.338   Created temporary directory: C:\Temp\is-BGKOAKT85A.tmp
+2026-11-30 02:57:45.412   Found 6 files to register with RestartManager.
+2026-11-30 02:57:45.412   Calling RestartManager's RmGetList.
+2026-11-30 02:57:45.448   RmGetList finished successfully.
+2026-11-30 02:57:45.448   RestartManager found an application using one of our files: Roshiq
+2026-11-30 02:57:45.448   Can use RestartManager to avoid reboot? Yes (0)
+2026-11-30 02:57:45.453   Starting the installation process.
+2026-11-30 02:57:45.455   Shutting down applications using our files.
+2026-11-30 02:57:45.580   Directory for uninstall files: C:\Users\1\AppData\Local\Programs\ROSHIQ
+2026-11-30 02:57:45.580   Will append to existing uninstall log: C:\Users\1\AppData\Local\Programs\ROSHIQ\unins000.dat
+2026-11-30 02:57:45.580   -- File entry --
+2026-11-30 02:57:45.580   Dest filename: C:\Users\1\AppData\Local\Programs\ROSHIQ\unins000.exe
+2026-11-30 02:57:45.580   Non-default bitness: 32-bit
+2026-11-30 02:57:45.585   Time stamp of our file: 2026-11-29T23:57:45.279Z
+2026-11-30 02:57:45.585   Dest file exists.
+2026-11-30 02:57:45.585   Time stamp of existing file: 2026-11-29T23:23:08.960Z
+2026-11-30 02:57:45.586   Version of our file: 51.1056.0.0
+2026-11-30 02:57:45.586   Version of existing file: 51.1056.0.0
+2026-11-30 02:57:45.586   Installing the file.
+2026-11-30 02:57:45.591   Leaving temporary file in place for now.
+2026-11-30 02:57:45.591   -- File entry --
+2026-11-30 02:57:45.591   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Core.pdb
+2026-11-30 02:57:45.591   Time stamp of our file: 2026-11-29T23:57:14.000Z
+2026-11-30 02:57:45.591   Dest file exists.
+2026-11-30 02:57:45.591   Time stamp of existing file: 2026-11-29T23:22:42.000Z
+2026-11-30 02:57:45.591   Installing the file.
+2026-11-30 02:57:45.594   Successfully installed the file.
+2026-11-30 02:57:45.594   -- File entry --
+2026-11-30 02:57:45.594   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Data.pdb
+2026-11-30 02:57:45.594   Time stamp of our file: 2026-11-29T23:57:14.000Z
+2026-11-30 02:57:45.594   Dest file exists.
+2026-11-30 02:57:45.594   Time stamp of existing file: 2026-11-29T23:22:42.000Z
+2026-11-30 02:57:45.594   Installing the file.
+2026-11-30 02:57:45.597   Successfully installed the file.
+2026-11-30 02:57:45.597   -- File entry --
+2026-11-30 02:57:45.597   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Draft.pdb
+2026-11-30 02:57:45.597   Time stamp of our file: 2026-11-29T23:57:14.000Z
+2026-11-30 02:57:45.597   Dest file exists.
+2026-11-30 02:57:45.597   Time stamp of existing file: 2026-11-29T23:22:42.000Z
+2026-11-30 02:57:45.597   Installing the file.
+2026-11-30 02:57:45.598   Successfully installed the file.
+2026-11-30 02:57:45.598   -- File entry --
+2026-11-30 02:57:45.598   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.exe
+2026-11-30 02:57:45.598   Time stamp of our file: 2026-11-29T23:57:26.000Z
+2026-11-30 02:57:45.598   Dest file exists.
+2026-11-30 02:57:45.598   Time stamp of existing file: 2026-11-29T23:22:50.000Z
+2026-11-30 02:57:45.598   Installing the file.
+2026-11-30 02:57:47.655   Successfully installed the file.
+2026-11-30 02:57:47.655   -- File entry --
+2026-11-30 02:57:47.656   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.GSI.pdb
+2026-11-30 02:57:47.656   Time stamp of our file: 2026-11-29T23:57:14.000Z
+2026-11-30 02:57:47.656   Dest file exists.
+2026-11-30 02:57:47.656   Time stamp of existing file: 2026-11-29T23:22:42.000Z
+2026-11-30 02:57:47.656   Installing the file.
+2026-11-30 02:57:47.657   Successfully installed the file.
+2026-11-30 02:57:47.657   -- File entry --
+2026-11-30 02:57:47.658   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Overlay.pdb
+2026-11-30 02:57:47.658   Time stamp of our file: 2026-11-29T23:57:16.000Z
+2026-11-30 02:57:47.658   Dest file exists.
+2026-11-30 02:57:47.658   Time stamp of existing file: 2026-11-29T23:22:42.000Z
+2026-11-30 02:57:47.658   Installing the file.
+2026-11-30 02:57:47.659   Successfully installed the file.
+2026-11-30 02:57:47.659   -- File entry --
+2026-11-30 02:57:47.659   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.pdb
+2026-11-30 02:57:47.660   Time stamp of our file: 2026-11-29T23:57:18.000Z
+2026-11-30 02:57:47.660   Dest file exists.
+2026-11-30 02:57:47.660   Time stamp of existing file: 2026-11-29T23:22:44.000Z
+2026-11-30 02:57:47.660   Installing the file.
+2026-11-30 02:57:47.669   Successfully installed the file.
+2026-11-30 02:57:47.669   -- File entry --
+2026-11-30 02:57:47.669   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Recommendations.pdb
+2026-11-30 02:57:47.669   Time stamp of our file: 2026-11-29T23:57:16.000Z
+2026-11-30 02:57:47.669   Dest file exists.
+2026-11-30 02:57:47.669   Time stamp of existing file: 2026-11-29T23:22:42.000Z
+2026-11-30 02:57:47.669   Installing the file.
+2026-11-30 02:57:47.672   Successfully installed the file.
+2026-11-30 02:57:47.672   -- File entry --
+2026-11-30 02:57:47.672   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.Vision.pdb
+2026-11-30 02:57:47.672   Time stamp of our file: 2026-11-29T23:57:14.000Z
+2026-11-30 02:57:47.672   Dest file exists.
+2026-11-30 02:57:47.672   Time stamp of existing file: 2026-11-29T23:22:42.000Z
+2026-11-30 02:57:47.672   Installing the file.
+2026-11-30 02:57:47.673   Successfully installed the file.
+2026-11-30 02:57:47.673   -- File entry --
+2026-11-30 02:57:47.673   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\Tesseract.dll
+2026-11-30 02:57:47.673   Time stamp of our file: 2022-11-30T08:37:16.000Z
+2026-11-30 02:57:47.673   Dest file exists.
+2026-11-30 02:57:47.673   Time stamp of existing file: 2022-11-30T08:37:16.000Z
+2026-11-30 02:57:47.673   Installing the file.
+2026-11-30 02:57:47.676   Successfully installed the file.
+2026-11-30 02:57:47.676   -- File entry --
+2026-11-30 02:57:47.676   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\tessdata\eng.traineddata
+2026-11-30 02:57:47.676   Time stamp of our file: 2026-11-10T19:30:38.000Z
+2026-11-30 02:57:47.676   Dest file exists.
+2026-11-30 02:57:47.676   Time stamp of existing file: 2026-11-10T19:30:38.000Z
+2026-11-30 02:57:47.676   Installing the file.
+2026-11-30 02:57:47.776   Successfully installed the file.
+2026-11-30 02:57:47.776   -- File entry --
+2026-11-30 02:57:47.776   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\tessdata\LICENSE.txt
+2026-11-30 02:57:47.776   Time stamp of our file: 2026-11-10T21:36:58.000Z
+2026-11-30 02:57:47.776   Dest file exists.
+2026-11-30 02:57:47.776   Time stamp of existing file: 2026-11-10T21:36:58.000Z
+2026-11-30 02:57:47.776   Installing the file.
+2026-11-30 02:57:47.776   Successfully installed the file.
+2026-11-30 02:57:47.776   -- File entry --
+2026-11-30 02:57:47.776   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\tessdata\rus.traineddata
+2026-11-30 02:57:47.776   Time stamp of our file: 2026-11-10T19:30:36.000Z
+2026-11-30 02:57:47.776   Dest file exists.
+2026-11-30 02:57:47.776   Time stamp of existing file: 2026-11-10T19:30:36.000Z
+2026-11-30 02:57:47.776   Installing the file.
+2026-11-30 02:57:47.865   Successfully installed the file.
+2026-11-30 02:57:47.865   -- File entry --
+2026-11-30 02:57:47.865   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\tessdata\SOURCES.txt
+2026-11-30 02:57:47.865   Time stamp of our file: 2026-11-10T21:37:06.000Z
+2026-11-30 02:57:47.865   Dest file exists.
+2026-11-30 02:57:47.865   Time stamp of existing file: 2026-11-10T21:37:06.000Z
+2026-11-30 02:57:47.865   Installing the file.
+2026-11-30 02:57:47.866   Successfully installed the file.
+2026-11-30 02:57:47.866   -- File entry --
+2026-11-30 02:57:47.866   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\x64\leptonica-1.82.0.dll
+2026-11-30 02:57:47.867   Time stamp of our file: 2022-11-30T08:33:16.000Z
+2026-11-30 02:57:47.867   Dest file exists.
+2026-11-30 02:57:47.867   Time stamp of existing file: 2022-11-30T08:33:16.000Z
+2026-11-30 02:57:47.867   Installing the file.
+2026-11-30 02:57:47.960   Successfully installed the file.
+2026-11-30 02:57:47.960   -- File entry --
+2026-11-30 02:57:47.960   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\x64\tesseract50.dll
+2026-11-30 02:57:47.960   Time stamp of our file: 2022-11-30T08:33:16.000Z
+2026-11-30 02:57:47.960   Dest file exists.
+2026-11-30 02:57:47.960   Time stamp of existing file: 2022-11-30T08:33:16.000Z
+2026-11-30 02:57:47.960   Installing the file.
+2026-11-30 02:57:48.024   Successfully installed the file.
+2026-11-30 02:57:48.024   -- File entry --
+2026-11-30 02:57:48.024   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\x86\leptonica-1.82.0.dll
+2026-11-30 02:57:48.024   Time stamp of our file: 2022-11-30T08:33:16.000Z
+2026-11-30 02:57:48.024   Dest file exists.
+2026-11-30 02:57:48.024   Time stamp of existing file: 2022-11-30T08:33:16.000Z
+2026-11-30 02:57:48.024   Installing the file.
+2026-11-30 02:57:48.090   Successfully installed the file.
+2026-11-30 02:57:48.090   -- File entry --
+2026-11-30 02:57:48.090   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\x86\tesseract50.dll
+2026-11-30 02:57:48.090   Time stamp of our file: 2022-11-30T08:33:16.000Z
+2026-11-30 02:57:48.090   Dest file exists.
+2026-11-30 02:57:48.090   Time stamp of existing file: 2022-11-30T08:33:16.000Z
+2026-11-30 02:57:48.090   Installing the file.
+2026-11-30 02:57:48.141   Successfully installed the file.
+2026-11-30 02:57:48.141   -- File entry --
+2026-11-30 02:57:48.142   Dest filename: \\?\C:\Users\1\AppData\Local\Programs\ROSHIQ\README.md
+2026-11-30 02:57:48.142   Time stamp of our file: 2026-11-29T23:14:10.000Z
+2026-11-30 02:57:48.142   Dest file exists.
+2026-11-30 02:57:48.142   Time stamp of existing file: 2026-11-29T23:14:10.000Z
+2026-11-30 02:57:48.142   Installing the file.
+2026-11-30 02:57:48.143   Successfully installed the file.
+2026-11-30 02:57:48.143   -- Icon entry --
+2026-11-30 02:57:48.143   Dest filename: C:\Users\1\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\ROSHIQ\ROSHIQ.lnk
+2026-11-30 02:57:48.143   Creating the icon.
+2026-11-30 02:57:48.276   Successfully created the icon.
+2026-11-30 02:57:48.291   -- Icon entry --
+2026-11-30 02:57:48.291   Dest filename: C:\Users\1\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\ROSHIQ\Деинсталлировать ROSHIQ.lnk
+2026-11-30 02:57:48.292   Creating the icon.
+2026-11-30 02:57:48.299   Successfully created the icon.
+2026-11-30 02:57:48.330   -- Icon entry --
+2026-11-30 02:57:48.330   Dest filename: C:\Users\1\Desktop\ROSHIQ.lnk
+2026-11-30 02:57:48.331   Creating the icon.
+2026-11-30 02:57:48.337   Successfully created the icon.
+2026-11-30 02:57:48.375   Saving uninstall information.
+2026-11-30 02:57:48.375   Renaming uninstaller.
+2026-11-30 02:57:48.377   Deleting uninstall key left over from previous non administrative install.
+2026-11-30 02:57:48.377   Creating new uninstall key: HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B1C2E64-5F0A-4C61-9D3E-0D0A7A5E2B11}_is1
+2026-11-30 02:57:48.377   Writing uninstall key values.
+2026-11-30 02:57:48.377   Detected previous administrative 64-bit install? No
+2026-11-30 02:57:48.377   Detected previous administrative 32-bit install? No
+2026-11-30 02:57:48.382   Installation process succeeded.
+2026-11-30 02:57:48.392   -- Run entry --
+2026-11-30 02:57:48.392   Run as: Current user
+2026-11-30 02:57:48.392   Type: Exec
+2026-11-30 02:57:48.392   Filename: C:\Users\1\AppData\Local\Programs\ROSHIQ\Roshiq.exe
+2026-11-30 02:57:48.405   Need to restart Windows? No
+2026-11-30 02:57:48.415   Deinitializing Setup.
+2026-11-30 02:57:48.426   Log closed.

@@ -101,9 +101,9 @@ public partial class OverlaySettingsView : UserControl, IRefreshable
             Canvas.SetTop(tb, r.Y * h + 2);
             Preview.Children.Add(tb);
         }
-        AddZone(SafeZone.Minimap, Ui.Res("Panel3"), null, "MAP");
-        AddZone(SafeZone.TopBar, Ui.Res("Panel3"), null, "TOP BAR");
-        AddZone(SafeZone.BottomHud, Ui.Res("Panel3"), null, "HUD");
+        AddZone(SafeZone.Minimap, Ui.Res("Panel3"), null, Loc.T("ov_zone_map"));
+        AddZone(SafeZone.TopBar, Ui.Res("Panel3"), null, Loc.T("ov_zone_topbar"));
+        AddZone(SafeZone.BottomHud, Ui.Res("Panel3"), null, Loc.T("ov_zone_hud"));
         var o = App.Host.Settings.Current.Overlay;
         if (!o.CardNearWidget) AddZone(SafeZone.ToastArea, Ui.Res("Panel2"), Ui.Res("LineStrong"), null);
         if (o.Mode == OverlayMode.Hidden) return;

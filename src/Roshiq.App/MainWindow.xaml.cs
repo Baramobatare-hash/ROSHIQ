@@ -533,7 +533,7 @@ public partial class MainWindow : Window
         PageSubtitle.Text = L.Get("sec_" + _currentKey + "_sub");
 
         bool training = App.Host.Settings.Current.UsageContext == UsageContext.Training;
-        ContextText.Text = L.Get(training ? "ctx_training_short_chip" : "ctx_reference_short_chip").ToUpperInvariant();
+        ContextText.Text = L.Get(training ? "ctx_training_short_chip" : "ctx_reference_short_chip");
         ContextDot.Fill = (Brush)FindResource(training ? "Warning" : "Accent");
         UpdateStatus();
     }

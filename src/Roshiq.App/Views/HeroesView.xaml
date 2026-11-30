@@ -91,19 +91,23 @@
                             <TextBlock x:Name="BuildNote" DockPanel.Dock="Bottom" Style="{StaticResource MutedOptional}" />
                             <TextBlock Style="{StaticResource H2}" Text="{app:T heroes_build}" FontSize="20" Margin="0,0,0,2" />
                         </DockPanel>
+                        <!-- Список сборок отдельной строкой (не обрезается), кнопки — ниже -->
+                        <!-- колонка «по ширине доступного, но не шире 420» и прижата влево (Stretch + MaxWidth центрировал бы) -->
                         <Grid Margin="0,4,0,0">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" MinWidth="160" />
+                                <ColumnDefinition Width="*" MaxWidth="420" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <ComboBox x:Name="PersonalBuildBox" Margin="0" ToolTip="{app:T my_builds}" SelectionChanged="PersonalBuild_Changed" />
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
-                                <Button Content="{app:T my_new}" Click="NewBuild_Click" Margin="0,0,8,0" />
-                                <Button x:Name="EditBuildButton" Content="{app:T my_edit}" Click="EditBuild_Click" Margin="0,0,8,0" />
-                                <Button x:Name="DeleteBuildButton" Content="{app:T my_delete}" Style="{StaticResource GhostButton}" Click="DeleteBuild_Click" Margin="0,0,8,0" />
-                                <Button Content="{app:T my_use}" Click="SetCurrent_Click" Margin="0" />
-                            </StackPanel>
                         </Grid>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="{app:T my_new}" Click="NewBuild_Click" Margin="0,0,8,4" />
+                            <Button x:Name="EditBuildButton" Content="{app:T my_edit}" Click="EditBuild_Click" Margin="0,0,8,4" />
+                            <Button x:Name="DeleteBuildButton" Content="{app:T my_delete}" Style="{StaticResource GhostButton}" Click="DeleteBuild_Click" Margin="0,0,8,4" />
+                            <Button x:Name="UseBuildButton" Content="{app:T my_use}" Click="SetCurrent_Click" Margin="0,0,8,4" />
+                            <TextBlock x:Name="ReferenceReadonlyHint" Style="{StaticResource MutedOptional}" TextWrapping="Wrap" MaxWidth="420"
+                                       VerticalAlignment="Center" Margin="4,0,0,4" />
+                        </WrapPanel>
                         <TextBlock x:Name="PersonalBuildStatus" Style="{StaticResource MutedOptional}" Margin="0,4,0,0" />
                         <TextBlock x:Name="PersonalBuildNotes" Style="{StaticResource Value}" Margin="0,8,0,0" Visibility="Collapsed" />
                         <StackPanel x:Name="BuildPanel" Margin="0,4,0,0" />

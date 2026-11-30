@@ -330,6 +330,9 @@ public partial class UpdatesView : UserControl, IRefreshable
         StatsState.Content = Ui.State(UiState.Loading, Loc.T("state_loading_stats_title"), Loc.T("upd_stats_hint"));
         RefreshStats.IsEnabled = false;
         CancelStats.IsEnabled = true;
+        // прогресс и «Отмена» видны только во время загрузки
+        StatsProgress.Value = 0;
+        StatsProgress.Visibility = CancelStats.Visibility = Visibility.Visible;
         var ids = App.Host.Database.Heroes.Select(h => h.Id).ToList();
         int done = 0;
         bool failed = false;
@@ -362,6 +365,7 @@ public partial class UpdatesView : UserControl, IRefreshable
             _cts.Dispose();
             _cts = null;
             CancelStats.IsEnabled = false;
+            StatsProgress.Visibility = CancelStats.Visibility = Visibility.Collapsed;
             App.Host.RebuildEngines();
             Refresh();
         }

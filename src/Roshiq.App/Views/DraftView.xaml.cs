@@ -305,10 +305,10 @@ public partial class DraftView : UserControl, IRefreshable
         var ctx = App.Host.Settings.Current.UsageContext;
         bool auto = ComplianceGate.IsAllowed(Feature.AutoDraftRecognition, ctx);
         ScanButton.IsEnabled = auto;
-        ModeIcon.Brush = Ui.Res(auto ? "Warning" : "Muted");
-        ModeNote.Text = auto
-            ? Loc.Instance.Format("draft_mode_training", App.Host.Vision.Matcher.HeroCount)
-            : Loc.T("draft_mode_reference");
+        ModeIcon.Brush = Ui.Res("Muted");
+        ModeNote.Text = auto ? Loc.T("draft_mode_training") : Loc.T("draft_mode_reference");
+        // число шаблонов — справочно, в подсказке плашки
+        ModeCard.ToolTip = auto ? Loc.Instance.Format("draft_mode_training_tip", App.Host.Vision.Matcher.HeroCount) : null;
     }
 
     private static List<Hero> Selected(IEnumerable<Slot> slots) =>
