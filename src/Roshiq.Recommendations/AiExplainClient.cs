@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Roshiq.Core.Diagnostics;
 using Roshiq.Core.Models;
@@ -14,6 +15,8 @@ namespace Roshiq.Recommendations;
 public sealed class AiExplainClient
 {
     public const string Endpoint = "https://roshiq-ai.baramobatare.workers.dev/explain";
+    /// <summary>Тело запроса без \u-экранирования кириллицы: в несколько раз короче (сервер ограничивает размер).</summary>
+    private static readonly JsonSerializerOptions BodyJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly HttpClient _http;
     private readonly string _client;
 
@@ -27,8 +30,10 @@ public sealed class AiExplainClient
     /// <summary>Текст объяснения или (null, причина) — причина уже готова для показа.</summary>
     /// <param name="od">0.26.1: урезанная копия матча OpenDota (MatchSlice) — из неё сервер считает подробные факты.</param>
     /// <param name="slot">Слот игрока в матче (player_slot), если известен.</param>
+    /// <param name="coach">0.33.0: выжимка истории игрока (<see cref="CoachContext.Build"/>) — сервер разбирает матч как личный тренер.</param>
     public async Task<(string? Text, string? Error)> ExplainAsync(MatchReview review, IReadOnlyDictionary<string, object?> facts,
-        Language lang, CancellationToken ct = default, System.Text.Json.Nodes.JsonObject? od = null, int? slot = null)
+        Language lang, CancellationToken ct = default, System.Text.Json.Nodes.JsonObject? od = null, int? slot = null,
+        IReadOnlyDictionary<string, object?>? coach = null)
     {
         var payload = new System.Text.Json.Nodes.JsonObject
         {
@@ -38,7 +43,8 @@ public sealed class AiExplainClient
         };
         if (slot is int s) payload["slot"] = s;
         if (od != null) payload["od"] = od;
-        var body = payload.ToJsonString();
+        if (coach is { Count: > 0 }) payload["coach"] = JsonSerializer.SerializeToNode(coach);
+        var body = payload.ToJsonString(BodyJson);
         for (int attempt = 0; attempt < 2; attempt++)
         {
             try

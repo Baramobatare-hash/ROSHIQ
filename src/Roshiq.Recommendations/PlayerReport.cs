@@ -148,6 +148,13 @@ public static class PlayerReport
         return result.OrderByDescending(r => r.Rate).ThenByDescending(r => r.Count).Take(top).ToList();
     }
 
+    /// <summary>
+    /// 0.33.0: была ли ошибка вида <paramref name="kind"/> (как в <see cref="Recurring"/>) в матче <paramref name="m"/>.
+    /// null — по этому матчу не определить (нет данных) или вид неизвестен.
+    /// </summary>
+    public static bool? HasMistake(string kind, MatchRecord m, IReadOnlyList<MatchRecord> history) =>
+        Checks.FirstOrDefault(c => c.Kind == kind)?.Test(m, history);
+
     // ------------------------------------------------------------------ разбор матча по фазам
 
     private static int? Median(IEnumerable<int> values)

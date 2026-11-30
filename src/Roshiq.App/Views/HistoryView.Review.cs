@@ -353,7 +353,18 @@ public partial class HistoryView
                     }
                     catch (Exception ex) { Log.Warn("ИИ-объяснение: матч из OpenDota не получен: " + ex.Message); }
                 }
-                var (text, error) = await _ai.ExplainAsync(review, facts, L.Language, CancellationToken.None, od, slot);
+                // 0.33.0: история игрока — обычные цифры, повторяющиеся ошибки, цель и прошлые задания ИИ (без личных данных)
+                IReadOnlyDictionary<string, object?>? coach = null;
+                try
+                {
+                    var history = _all;
+                    var goal = App.Host.Goals.Active;
+                    string? goalItem = goal?.ItemKey is string gk ? App.Host.Database.FindItem(gk)?.Name ?? gk : null;
+                    var reviews = App.Host.Reviews;
+                    coach = await Task.Run(() => CoachContext.Build(review, history, reviews.Get, goal, _ => goalItem ?? "?"));
+                }
+                catch (Exception ex) { Log.Warn("ИИ-объяснение: история игрока не собрана: " + ex.Message); }
+                var (text, error) = await _ai.ExplainAsync(review, facts, L.Language, CancellationToken.None, od, slot, coach);
                 if (text != null)
                 {
                     review.AiText = text;
