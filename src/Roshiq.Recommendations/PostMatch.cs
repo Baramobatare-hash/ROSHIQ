@@ -208,26 +208,123 @@ public static class PostMatch
     /// <summary>One concrete next-game action tied to the observed main issue.</summary>
     public static Insight NextGoal(PostMatchSummary summary)
     {
-        var (ru, en) = summary.MainMistake?.Kind switch
-        {
-            "deaths" => ("Перед тем как идти вперёд, посчитайте врагов на мини-карте: если 2–3 не видно, не заходите дальше реки без союзников.", "Before moving forward, count enemies on the minimap: if 2–3 are missing, don't go past the river without allies."),
-            "lh10" => ("Тренируйте добивание: бейте крипа, когда у него здоровья на один ваш удар, и не тратьте удары на героя без причины. Цель — больше добиваний к 10:00, чем в этом матче.", "Practice last-hitting: hit a creep when it has one hit of HP left, and don't waste hits on the hero without a reason. Aim for more last hits by 10:00 than this match."),
-            "gpm" => ("После каждой драки выбирайте ближайший безопасный источник фарма, чтобы сократить простой.", "After each fight, choose a safe farming route to reduce idle time."),
-            "item" => ("Заранее выберите ключевой предмет и после игры сравните время его покупки с этим матчем.", "Choose a key item in advance and compare its purchase time after the next game."),
-            "no_tp" => ("Перед выходом с базы проверяйте наличие свитка телепорта.", "Check that you have a teleport scroll before leaving base."),
-            "gold_risk" => ("Перед дракой проверяйте запас золота и покупайте запланированные компоненты.", "Before fighting, check your gold and buy planned components."),
-            "ignored" => ("Если подсказка была полезна — выполняйте её сразу, как увидели; если нет — сделайте её реже в настройках.", "If a tip is useful, act on it as soon as you see it; if not, make it less frequent in settings."),
-            "farm_drop" => ("Когда драк нет, сразу идите на линию или в лес: доход не должен падать от отрезка к отрезку.", "When there is no fight, go straight to a lane or camp: income should not drop between stretches."),
-            "stall" => ("Между драками всегда есть волна или лагерь: если драки нет в ближайшие 20–30 секунд — идите фармить.", "Between fights there is always a wave or a camp: if no fight is coming in the next 20–30 seconds, go farm."),
-            "gold_hold" => ("Копите на дорогой предмет частями: каждый готовый компонент (например, Ogre Axe для BKB) покупайте и отправляйте курьером сразу — при смерти теряется только золото, а не предметы.", "Save for big items in parts: buy and courier each component as soon as you can (e.g. Ogre Axe for BKB) — on death you lose gold, not items."),
-            "death_zone" => ("Перед тем как идти туда, где умирали чаще всего, проверьте мини-карту и видимость.", "Before going where you died most, check the minimap and vision."),
-            "death_chain" => ("После смерти не возвращайтесь в драку в одиночку — дождитесь команды.", "After dying, do not rejoin the fight alone — wait for your team."),
-            "no_buyback" => ("После 30-й минуты держите золото на выкуп перед важной дракой.", "After minute 30, keep buyback gold before an important fight."),
-            "benchmark" or "lane" => ("Сравните добивания к 10:00 в следующей игре с этим матчем.", "Compare last hits at 10:00 next game with this match."),
-            _ => MissedGoal(Feedback(summary.Match).MissedKey)
-        };
+        // 0.33.2: цель — с цифрой из этого матча и одной из нескольких формулировок (выбор стабилен для матча):
+        // одинаковый текст после каждой игры перестают читать
+        var m = summary.Match;
+        var kind = summary.MainMistake?.Kind;
+        var variants = GoalVariants(kind) ?? new[] { MissedGoal(Feedback(m).MissedKey) };
+        var (ru, en) = variants[StableIndex(m.MatchId ?? m.Id, variants.Length)];
+        if (GoalTarget(kind, m) is { } t) { ru = t.Ru + " " + ru; en = t.En + " " + en; }
         return new Insight("next_goal", 0, ru, en);
     }
+
+    /// <summary>Индекс варианта по номеру матча: один и тот же матч — всегда та же формулировка, разные матчи — разные.</summary>
+    internal static int StableIndex(string key, int count)
+    {
+        if (count <= 1) return 0;
+        uint h = 2166136261;
+        foreach (char ch in key) h = (h ^ ch) * 16777619;
+        return (int)(h % (uint)count);
+    }
+
+    /// <summary>Измеримая планка из цифр этого матча (выполнимая: не «идеально», а заметно лучше).</summary>
+    private static (string Ru, string En)? GoalTarget(string? kind, MatchRecord m)
+    {
+        switch (kind)
+        {
+            case "deaths" when m.Deaths >= 4:
+            {
+                int t = Math.Max(2, (int)Math.Round(m.Deaths * 2 / 3.0));
+                return ($"Цель — не больше {t} смертей (в этом матче {m.Deaths}).", $"Goal: at most {t} deaths (this match: {m.Deaths}).");
+            }
+            case "lh10" when m.LastHitsAt(GamePhases.LaneEnd) is int lh:
+            {
+                int t = lh + Math.Max(5, lh / 5);
+                if (MatchReviewBuilder.LastHitTarget(m.Position) is int cap && lh < cap) t = Math.Min(t, cap);
+                return ($"Цель — {t}+ добиваний к 10:00 (было {lh}).", $"Goal: {t}+ last hits by 10:00 (this match: {lh}).");
+            }
+            case "gpm" when m.Gpm > 0:
+            {
+                int t = (int)Math.Ceiling(m.Gpm * 1.1 / 10) * 10;
+                return ($"Цель — {t}+ золота в минуту (было {m.Gpm}).", $"Goal: {t}+ GPM (this match: {m.Gpm}).");
+            }
+            case "no_tp" when GoalEngine.DeathsWithoutTeleport(m) is int n and >= 2:
+                return ($"Цель — не больше {n / 2} смертей без ТП (было {n}).", $"Goal: at most {n / 2} deaths without a TP (this match: {n}).");
+            case "gold_risk" when m.DeathEvents.Count(d => d.GoldAtRisk >= CoachThresholds.GoldAtRiskHigh) is int r and > 0:
+                return ($"Цель — ни одной смерти с {CoachThresholds.GoldAtRiskHigh}+ золота (было {r}).",
+                    $"Goal: zero deaths carrying {CoachThresholds.GoldAtRiskHigh}+ gold (this match: {r}).");
+            case "death_chain":
+                return ("Цель — ни одной смерти в течение минуты после своей прошлой смерти.", "Goal: no death within a minute of your previous one.");
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>Несколько способов добиться одной и той же цели — чтобы совет не повторялся слово в слово.</summary>
+    private static (string Ru, string En)[]? GoalVariants(string? kind) => kind switch
+    {
+        "deaths" => new[]
+        {
+            ("Перед тем как идти вперёд, посчитайте врагов на мини-карте: если 2–3 не видно, не заходите дальше реки без союзников.", "Before moving forward, count enemies on the minimap: if 2–3 are missing, don't go past the river without allies."),
+            ("Фармите ту часть карты, которая ближе к вашим вышкам и под вашими вардами; если на мини-карте врагов не видно — в тёмные зоны только с командой.", "Farm the part of the map near your towers and under your wards; enter dark areas only with your team."),
+            ("Каждые 5–10 секунд проверяйте на мини-карте, где враги, а когда они пропали — отходите первым, не дожидаясь, пока они появятся рядом.", "Glance at the minimap every 5–10 seconds, and when enemies disappear, back off first instead of waiting for them to show up."),
+        },
+        "lh10" => new[]
+        {
+            ("Бейте крипа, когда у него здоровья на один ваш удар, и не тратьте удары на героя без причины — так к 10:00 добиваний будет больше.", "Hit a creep when it has one hit of HP left, and don't waste hits on the hero without a reason — you'll have more last hits by 10:00."),
+            ("Держите волну у своей вышки: под ней добивать безопаснее и проще, а враг вынужден подходить ближе. Сверьте добивания к 10:00 после игры.", "Keep the wave near your tower: last-hitting is safer and easier there, and the enemy has to come closer. Check your last hits at 10:00 after the game."),
+            ("Если на линии тяжело — в паузах между волнами забирайте ближайший лагерь леса, а не стойте без дела: до 10:00 каждая минута фарма на счету.", "If the lane is hard, take the nearest jungle camp between waves instead of standing idle: every minute of farm before 10:00 counts."),
+        },
+        "gpm" => new[]
+        {
+            ("После каждой драки выбирайте ближайший безопасный источник фарма, чтобы сократить простой.", "After each fight, choose the nearest safe farm source to cut idle time."),
+            ("Планируйте маршрут: линия → лагерь → лагерь → следующая линия; ни одной пустой прогулки через карту.", "Plan a route: lane → camp → camp → next lane; no empty walks across the map."),
+            ("Пока нет драки, держите в голове одну цель фарма — ближайшую волну или лагерь — и сразу идите к ней.", "When there's no fight, always have one farm target in mind — the nearest wave or camp — and go straight to it."),
+        },
+        "item" => new[]
+        {
+            ("Заранее выберите ключевой предмет и после игры сравните время его покупки с этим матчем.", "Choose a key item in advance and compare its purchase time with this match after the game."),
+            ("Не покупайте лишнего до ключевого предмета: каждая промежуточная покупка отодвигает его.", "Skip extra purchases before your key item: every detour pushes it back."),
+            ("Отметьте минуту, к которой хотите собрать ключевой предмет, и проверяйте по ходу игры, успеваете ли.", "Pick the minute you want your key item by, and check during the game whether you're on track."),
+        },
+        "no_tp" => new[]
+        {
+            ("Перед выходом с базы проверяйте наличие свитка телепорта.", "Check that you have a teleport scroll before leaving base."),
+            ("Купите свиток телепорта сразу после того, как использовали прошлый, — пока не забыли.", "Buy a new scroll right after using the old one, before you forget."),
+            ("Держите в запасе 100 золота на свиток телепорта и не тратьте их на мелочи.", "Always keep 100 gold for a TP and don't spend it on small stuff."),
+        },
+        "gold_risk" => new[]
+        {
+            ("Перед дракой проверяйте запас золота и покупайте запланированные компоненты.", "Before fighting, check your gold and buy planned components."),
+            ("Как только золота хватает на компонент — купите его и отправьте курьером, даже если до полного предмета далеко.", "As soon as you can afford a component, buy it and courier it, even if the full item is far away."),
+            ("Идёте в опасную зону с большим запасом золота — сначала потратьте его в лавке у реки или курьером.", "Heading into danger with lots of gold? Spend it first via the side shop or courier."),
+        },
+        "ignored" => new[] { ("Если подсказка была полезна — выполняйте её сразу, как увидели; если нет — сделайте её реже в настройках.", "If a tip is useful, act on it as soon as you see it; if not, make it less frequent in settings.") },
+        "farm_drop" => new[]
+        {
+            ("Когда драк нет, сразу идите на линию или в лес: доход не должен падать от отрезка к отрезку.", "When there is no fight, go straight to a lane or camp: income should not drop between stretches."),
+            ("После каждого выигранного или проигранного эпизода первым делом найдите ближайшую волну.", "After every won or lost fight, first find the nearest wave."),
+        },
+        "stall" => new[]
+        {
+            ("Между драками всегда есть волна или лагерь: если драки нет в ближайшие 20–30 секунд — идите фармить.", "Between fights there is always a wave or a camp: if no fight is coming in the next 20–30 seconds, go farm."),
+            ("Не ждите команду на месте: стойте на волне или в лесу рядом с ней и подходите, когда драка начинается.", "Don't wait for your team standing still: farm a wave or camp nearby and join when the fight starts."),
+        },
+        "gold_hold" => new[] { ("Копите на дорогой предмет частями: каждый готовый компонент (например, Ogre Axe для BKB) покупайте и отправляйте курьером сразу — при смерти теряется только золото, а не предметы.", "Save for big items in parts: buy and courier each component as soon as you can (e.g. Ogre Axe for BKB) — on death you lose gold, not items.") },
+        "death_zone" => new[]
+        {
+            ("Перед тем как идти туда, где умирали чаще всего, проверьте мини-карту и видимость.", "Before going where you died most, check the minimap and vision."),
+            ("Поставьте или попросите вард рядом с местом, где умирали чаще всего.", "Place or ask for a ward near the spot where you died most."),
+        },
+        "death_chain" => new[]
+        {
+            ("После смерти не возвращайтесь в драку в одиночку — дождитесь команды.", "After dying, do not rejoin the fight alone — wait for your team."),
+            ("После возрождения сначала посмотрите, где враги и сколько их, и только потом решайте, куда идти.", "After respawning, first check where the enemies are and how many, then decide where to go."),
+        },
+        "no_buyback" => new[] { ("После 30-й минуты держите золото на выкуп перед важной дракой.", "After minute 30, keep buyback gold before an important fight.") },
+        "benchmark" or "lane" => new[] { ("Сравните добивания к 10:00 в следующей игре с этим матчем.", "Compare last hits at 10:00 next game with this match.") },
+        _ => null,
+    };
 
     /// <summary>Главной ошибки нет — цель берём из подсказки, которую чаще всего пропускали.</summary>
     private static (string Ru, string En) MissedGoal(string? alertKey) => alertKey switch

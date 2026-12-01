@@ -115,6 +115,17 @@ public sealed class MatchRecord
     /// <summary>0.21.2: оценка матча 0…100 против игроков на этом герое (<see cref="HeroComparison.Score"/>). null — ещё не считали или нет данных.</summary>
     public int? Score { get; set; }
 
+    /// <summary>0.33.2: когда для импортированного матча запрашивали подробную запись OpenDota (null — не запрашивали).</summary>
+    public DateTime? DetailCheckedUtc { get; set; }
+    /// <summary>0.33.2: подробная запись OpenDota получена и разобрана — добивания к 10:00 и роль уже взяты из неё.</summary>
+    public bool DetailParsed { get; set; }
+    /// <summary>0.33.2: сколько раз запрашивали подробную запись (после <see cref="MatchEnrichment.MaxAttempts"/> — больше не пробуем: повтор старых матчей OpenDota уже не разберёт).</summary>
+    public int DetailAttempts { get; set; }
+    /// <summary>0.33.2: смерти до 10:00 по записи OpenDota (только если все смерти найдены по времени).</summary>
+    public int? DeathsBefore10 { get; set; }
+    /// <summary>0.33.2: позиция, определённая по линии в записи OpenDota. Не заменяет <see cref="Position"/> (её задаёт игрок или игра).</summary>
+    public Position? PositionGuess { get; set; }
+
     /// <summary>Доля отрезка [from, to) игрового времени, покрытая данными (0…1). Конец ограничен длительностью матча.</summary>
     public double CoverageOf(int from, int to)
     {
@@ -586,6 +597,18 @@ public sealed class MatchHistoryStore
             _revision++;
         }
         return true;
+    }
+
+    /// <summary>
+    /// 0.33.2: сохранить несколько записей. notify: false — без уведомления <see cref="Changed"/> (служебные поля, которых
+    /// не видно в списке: экран истории не перестраивается посреди разбора). Возвращает, сколько записалось.
+    /// </summary>
+    public int SaveMany(IEnumerable<MatchRecord> records, bool notify = true)
+    {
+        int saved = 0;
+        foreach (var r in records) if (SaveCore(r)) saved++;
+        if (saved > 0 && notify) Changed?.Invoke(this, EventArgs.Empty);
+        return saved;
     }
 
     public void Delete(string id)

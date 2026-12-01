@@ -1387,6 +1387,8 @@ public sealed class AppHost : IDisposable
     }
 
     private string? HeroNpc(int heroId) => Database.FindHero(heroId)?.Key is string key ? "npc_dota_hero_" + key : null;
+    /// <summary>0.33.2: npc-имя героя для разбора матча OpenDota (кто кого убил в журнале убийств).</summary>
+    public string? HeroNpcName(int heroId) => HeroNpc(heroId);
 
     /// <summary>
     /// Разобрать матч: загрузить его из OpenDota, при необходимости попросить разобрать запись, посчитать нормы таймингов

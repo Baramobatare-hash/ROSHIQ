@@ -314,18 +314,20 @@ public partial class HistoryView
             body.Children.Add(Ui.Text(L.Get("ai_note"), "MutedText", 8));
         }
 
-        if (!string.IsNullOrWhiteSpace(review.AiText) && review.AiLang == L.Language)
-        {
-            ShowText(review.AiText!);
-            return panel;
-        }
-        body.Children.Add(Ui.Text(L.Get("ai_intro"), "MutedText"));
         var status = new TextBlock { Style = (Style)FindResource("MutedText"), Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap };
+        bool hasText = !string.IsNullOrWhiteSpace(review.AiText) && review.AiLang == L.Language;
+        if (hasText) ShowText(review.AiText!);
+        else body.Children.Add(Ui.Text(L.Get("ai_intro"), "MutedText"));
+
+        // 0.33.2: «Разобрать заново» — ответ ИИ больше не застывает навсегда: новый разбор с учётом свежей истории
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
         var button = new Button
         {
-            Content = L.Get("ai_run").ToUpperInvariant(), Style = (Style)FindResource("GhostButton"),
-            HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0)
+            Content = L.Get(hasText ? "ai_rerun" : "ai_run").ToUpperInvariant(), Style = (Style)FindResource("GhostButton"),
+            HorizontalAlignment = HorizontalAlignment.Left
         };
+        actions.Children.Add(button);
+        if (hasText) actions.Children.Add(new HelpTip { Text = L.Get("ai_rerun_help"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         button.Click += async (_, _) =>
         {
             if (!App.Host.Settings.Current.Data.AllowOnlineStats)
@@ -333,8 +335,8 @@ public partial class HistoryView
                 status.Text = L.Get("ai_need_network");
                 return;
             }
+            bool fresh = !string.IsNullOrWhiteSpace(review.AiText) && review.AiLang == L.Language;
             button.IsEnabled = false;
-            status.Text = L.Get("ai_wait");
             try
             {
                 _ai ??= new AiExplainClient(Services.AppUpdater.CurrentVersion.ToString(3));
@@ -353,29 +355,34 @@ public partial class HistoryView
                     }
                     catch (Exception ex) { Log.Warn("ИИ-объяснение: матч из OpenDota не получен: " + ex.Message); }
                 }
+                // 0.33.2: прошлые матчи, сыгранные без ROSHIQ, дополняются подробной записью OpenDota (линия, роль)
+                var history = await EnrichPastMatchesAsync(review, status, L);
+                status.Text = L.Get("ai_wait");
                 // 0.33.0: история игрока — обычные цифры, повторяющиеся ошибки, цель и прошлые задания ИИ (без личных данных)
                 IReadOnlyDictionary<string, object?>? coach = null;
                 try
                 {
-                    var history = _all;
                     var goal = App.Host.Goals.Active;
                     string? goalItem = goal?.ItemKey is string gk ? App.Host.Database.FindItem(gk)?.Name ?? gk : null;
                     var reviews = App.Host.Reviews;
                     coach = await Task.Run(() => CoachContext.Build(review, history, reviews.Get, goal, _ => goalItem ?? "?"));
+                    if (coach != null)
+                        Log.Info($"ИИ-тренер: выжимка истории {CoachContext.ToJson(coach).Length} символов, разделы: {string.Join(", ", coach.Keys)}");
+                    else Log.Info("ИИ-тренер: истории для сравнения нет");
                 }
                 catch (Exception ex) { Log.Warn("ИИ-объяснение: история игрока не собрана: " + ex.Message); }
-                var (text, error) = await _ai.ExplainAsync(review, facts, L.Language, CancellationToken.None, od, slot, coach);
+                var (text, error) = await _ai.ExplainAsync(review, facts, L.Language, CancellationToken.None, od, slot, coach, fresh);
                 if (text != null)
                 {
                     review.AiText = text;
                     review.AiLang = L.Language;
                     ShowText(text);
-                    button.Visibility = Visibility.Collapsed;
+                    button.Content = L.Get("ai_rerun").ToUpperInvariant();
                     status.Text = "";
                     App.Host.Reviews.Save(review);
-                    return;
+                    Log.Info($"ИИ-объяснение матча {review.MatchId}: {(fresh ? "разобран заново" : "получено")}, {text.Length} символов");
                 }
-                status.Text = error ?? "";
+                else status.Text = error ?? "";
             }
             catch (Exception ex)
             {
@@ -384,9 +391,52 @@ public partial class HistoryView
             }
             button.IsEnabled = true;
         };
-        panel.Children.Add(button);
+        panel.Children.Add(actions);
         panel.Children.Add(status);
         return panel;
+    }
+
+    /// <summary>
+    /// 0.33.2: дополнить до <see cref="MatchEnrichment.MaxPerRun"/> прошлых матчей без записи ROSHIQ подробными данными
+    /// OpenDota и вернуть обновлённую историю. Ошибки сети не мешают разбору — тогда сравнение идёт по тому, что есть.
+    /// </summary>
+    private async Task<IReadOnlyList<MatchRecord>> EnrichPastMatchesAsync(MatchReview review, TextBlock status, Loc L)
+    {
+        var history = _all;
+        if (App.Host.SteamAccount is not long account) return history;
+        var todo = MatchEnrichment.Pick(review, history, DateTime.UtcNow);
+        if (todo.Count == 0) return history;
+        status.Text = L.Format("ai_history", todo.Count);
+        var updated = new List<MatchRecord>();
+        int parsed = 0, requested = 0;
+        try
+        {
+            using var client = new Roshiq.Data.OpenDotaClient(App.Host.Settings.Current.Data.OpenDotaApiKey);
+            foreach (var m in todo)
+            {
+                if (!long.TryParse(m.MatchId, NumberStyles.None, CultureInfo.InvariantCulture, out var id)) continue;
+                try
+                {
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    var d = await client.GetMatchAsync(id, account, App.Host.HeroNpcName, cts.Token);
+                    if (d == null) continue;
+                    var rec = MatchEnrichment.Apply(m, d, DateTime.UtcNow);
+                    if (rec.DetailParsed) parsed++;
+                    else if (rec.DetailAttempts < MatchEnrichment.MaxAttempts && await client.RequestParseAsync(id, cts.Token))
+                        requested++;   // к следующему разбору запись, скорее всего, уже будет готова
+                    updated.Add(rec);
+                }
+                catch (Exception ex) { Log.Warn($"ИИ-тренер: матч {m.MatchId} из OpenDota не получен: {ex.Message}"); }
+            }
+        }
+        catch (Exception ex) { Log.Warn("ИИ-тренер: OpenDota недоступен: " + ex.Message); }
+        if (updated.Count == 0) return history;
+        int saved = App.Host.History.SaveMany(updated, notify: false);
+        Log.Info($"ИИ-тренер: прошлых матчей дополнено {saved} (подробная запись есть у {parsed} из {todo.Count}, попросили OpenDota разобрать ещё {requested})");
+        var byId = updated.ToDictionary(r => r.Id);
+        var merged = history.Select(m => byId.TryGetValue(m.Id, out var r) ? r : m).ToList();
+        if (ReferenceEquals(_all, history)) _all = merged;   // без перестройки экрана, но и без повторной загрузки тех же матчей
+        return merged;
     }
 
     private async Task ShowHeroComparisonAsync(MatchRecord m)

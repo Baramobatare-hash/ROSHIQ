@@ -1262,5 +1262,9 @@ internal static class StringsExtra
             "Written by an AI from the review numbers. It can be wrong: check it against the chart and episodes below."),
         ["ai_need_network"] = ("Объяснению нужен интернет, а загрузка из сети в ROSHIQ выключена. Включите «Разрешить загрузку с OpenDota» в «Настройки → Обновления» — этот же переключатель разрешает и ИИ.", "The explanation needs internet, and downloads are turned off in ROSHIQ. Turn on \"Allow downloading from OpenDota\" in Settings → Updates: the same switch allows the AI."),
         ["ai_err"] = ("Не получилось получить объяснение. Попробуйте ещё раз.", "Couldn't get an explanation. Try again."),
+        ["ai_rerun"] = ("Разобрать заново", "Analyze again"),
+        ["ai_rerun_help"] = ("Нейросеть напишет новый разбор этого матча с учётом свежей истории игр и текущей цели. Старый ответ заменится.",
+            "The AI writes a new review of this match using your latest games and current goal. The old answer is replaced."),
+        ["ai_history"] = ("Собираю твои прошлые матчи для сравнения ({0} из OpenDota)…", "Collecting your past matches for comparison ({0} from OpenDota)…"),
     };
 }

@@ -43,27 +43,35 @@ public static class CoachContext
     public static Dictionary<string, object?>? Build(MatchReview review, IReadOnlyList<MatchRecord> history,
         Func<string, MatchReview?>? reviewOf = null, CoachGoal? goal = null, Func<string, string>? itemName = null)
     {
+        if (reviewOf != null)
+        {
+            // разбор каждого прошлого матча нужен дважды (факты и прошлые задания) — читать с диска один раз
+            var raw = reviewOf;
+            var memo = new Dictionary<string, MatchReview?>(StringComparer.Ordinal);
+            reviewOf = id => memo.TryGetValue(id, out var v) ? v : memo[id] = raw(id);
+        }
         var cur = string.IsNullOrEmpty(review.MatchId) ? null : history.FirstOrDefault(m => m.MatchId == review.MatchId);
-        var past = history
-            .Where(m => !ReferenceEquals(m, cur) && (string.IsNullOrEmpty(review.MatchId) || m.MatchId != review.MatchId)
-                        && m.DurationSec >= PostMatch.MinDurationSec && (cur == null || m.StartedUtc < cur.StartedUtc))
-            .OrderByDescending(m => m.StartedUtc).Take(MaxMatches).ToList();
+        var past = PastMatches(review, history);
         if (past.Count == 0) return null;
 
         var now = Current.Of(review, cur);
+        // 0.33.2: факты прошлых матчей — из записи, а чего в записи нет (матч сыгран без ROSHIQ) — из сохранённого
+        // разбора и подробной записи OpenDota: добивания к 10:00, смерти до 10:00, роль
+        var facts = past.Select(m => PastFacts.Of(m, SafeReview(reviewOf, m.MatchId))).ToList();
         var c = new Dictionary<string, object?> { ["matches_considered"] = past.Count };
 
         // ---- обычные цифры игрока: на этой роли (если 3+ матча), иначе по всем
-        var rolePool = now.Position == null ? new List<MatchRecord>() : past.Where(m => m.Position == now.Position).ToList();
+        var rolePool = now.Position == null ? new List<PastFacts>() : facts.Where(f => f.Position == now.Position).ToList();
         var role = rolePool.Count >= 3
             ? Baseline(rolePool, now, "твои матчи на роли " + MatchAiFacts.RoleName(now.Position))
-            : Baseline(past, now, "все твои матчи (на этой роли меньше 3)");
+            : Baseline(facts, now, "все твои матчи (на этой роли меньше 3)");
         if (role != null) c["role_baseline"] = role;
         if (now.HeroId > 0)
         {
-            var heroPool = past.Where(m => m.HeroId == now.HeroId).ToList();
+            var heroPool = facts.Where(f => f.M.HeroId == now.HeroId).ToList();
             if (heroPool.Count >= 3 && Baseline(heroPool, now, "твои матчи на этом герое") is { } hero) c["hero_baseline"] = hero;
         }
+        if (Coverage(facts) is { } cov) c["data_coverage"] = cov;
 
         // ---- повторяющиеся ошибки (по прошлым матчам) и была ли ошибка в этом
         var recurring = PlayerReport.Recurring(past, MaxMatches, 3);
@@ -115,7 +123,7 @@ public static class CoachContext
         }
 
         // ---- тренд: последние 5 против предыдущих 5
-        if (Trend(past, now.Position) is { } trend) c["trend"] = trend;
+        if (Trend(facts, now.Position) is { } trend) c["trend"] = trend;
 
         if (c.Count <= 1) return null;   // кроме числа матчей сказать нечего
         Shrink(c);
@@ -125,9 +133,50 @@ public static class CoachContext
     /// <summary>JSON выжимки без \u-экранирования кириллицы (так её считает и сервер).</summary>
     public static string ToJson(IReadOnlyDictionary<string, object?> coach) => JsonSerializer.Serialize(coach, JsonOut);
 
+    /// <summary>Прошлые матчи для выжимки: до текущего, не короче 10 минут, новые первыми, не больше <see cref="MaxMatches"/>.</summary>
+    public static List<MatchRecord> PastMatches(MatchReview review, IReadOnlyList<MatchRecord> history)
+    {
+        var cur = string.IsNullOrEmpty(review.MatchId) ? null : history.FirstOrDefault(m => m.MatchId == review.MatchId);
+        return history
+            .Where(m => !ReferenceEquals(m, cur) && (string.IsNullOrEmpty(review.MatchId) || m.MatchId != review.MatchId)
+                        && m.DurationSec >= PostMatch.MinDurationSec && (cur == null || m.StartedUtc < cur.StartedUtc))
+            .OrderByDescending(m => m.StartedUtc).Take(MaxMatches).ToList();
+    }
+
+    private static MatchReview? SafeReview(Func<string, MatchReview?>? reviewOf, string? matchId)
+    {
+        if (reviewOf == null || string.IsNullOrEmpty(matchId)) return null;
+        try { return reviewOf(matchId); } catch { return null; }
+    }
+
+    // ------------------------------------------------------------------ прошлый матч
+
+    /// <summary>Что известно о прошлом матче: запись главнее, затем сохранённый разбор, затем подробная запись OpenDota.</summary>
+    private sealed record PastFacts(MatchRecord M, Position? Position, int? Lh10, int? Deaths10)
+    {
+        public static PastFacts Of(MatchRecord m, MatchReview? r)
+        {
+            int? d10 = CoachContext.Deaths10(m) ?? m.DeathsBefore10;
+            if (d10 == null && r is { Parsed: true } && r.Timeline.Count > 0 && r.Players.FirstOrDefault(p => p.IsYou) is { } me
+                && r.Timeline.Count(e => e.Kind == "death") == me.Deaths)   // все смерти известны по времени
+                d10 = r.Timeline.Count(e => e.Kind == "death" && e.Time < GamePhases.LaneEnd);
+            return new PastFacts(m, m.Position ?? r?.Position ?? m.PositionGuess,
+                m.LastHitsAt(GamePhases.LaneEnd) ?? r?.LastHits10, d10);
+        }
+    }
+
+    /// <summary>По скольким матчам известны линейные цифры — чтобы ИИ не делал выводов из двух игр.</summary>
+    private static string? Coverage(List<PastFacts> facts)
+    {
+        int lh = facts.Count(f => f.Lh10 != null), d10 = facts.Count(f => f.Deaths10 != null), role = facts.Count(f => f.Position != null);
+        if (lh == facts.Count && d10 == facts.Count && role == facts.Count) return null;
+        return $"из {facts.Count} матчей: роль известна в {role}, добивания к 10:00 — в {lh}, смерти до 10:00 — в {d10}";
+    }
+
     // ------------------------------------------------------------------ текущий матч
 
-    private sealed record Current(Position? Position, int HeroId, int? Lh10, int? Deaths, int? Deaths10, int? Gpm, bool? Won)
+    private sealed record Current(Position? Position, int HeroId, int? Lh10, int? Deaths, int? Deaths10, int? Gpm, bool? Won,
+        int? Xpm = null, double? Kda = null)
     {
         public static Current Of(MatchReview r, MatchRecord? m)
         {
@@ -138,8 +187,11 @@ public static class CoachContext
             int? gpm = me != null && me.Gpm > 0 ? me.Gpm : m != null && m.Gpm > 0 ? m.Gpm : null;
             bool? won = me != null && r.RadiantWin is bool rw ? rw == me.IsRadiant
                 : m != null && m.Result != MatchResult.Unknown ? m.Result == MatchResult.Win : null;
-            return new Current(r.Position ?? m?.Position, r.HeroId > 0 ? r.HeroId : m?.HeroId ?? 0,
-                r.LastHits10 ?? m?.LastHitsAt(GamePhases.LaneEnd), me?.Deaths ?? m?.Deaths, deaths10, gpm, won);
+            int? xpm = me != null && me.Xpm > 0 ? me.Xpm : m != null && m.Xpm > 0 ? m.Xpm : null;
+            double? kda = me != null ? CoachContext.Kda(me.Kills, me.Deaths, me.Assists)
+                : m != null ? CoachContext.Kda(m.Kills, m.Deaths, m.Assists) : null;
+            return new Current(r.Position ?? m?.Position ?? m?.PositionGuess, r.HeroId > 0 ? r.HeroId : m?.HeroId ?? 0,
+                r.LastHits10 ?? m?.LastHitsAt(GamePhases.LaneEnd), me?.Deaths ?? m?.Deaths, deaths10 ?? m?.DeathsBefore10, gpm, won, xpm, kda);
         }
 
         /// <summary>Ошибка в этом матче по данным разбора, когда записи матча нет.</summary>
@@ -159,20 +211,38 @@ public static class CoachContext
 
     // ------------------------------------------------------------------ базовая линия
 
-    private static Dictionary<string, object?>? Baseline(List<MatchRecord> pool, Current now, string basis)
+    private static Dictionary<string, object?>? Baseline(List<PastFacts> pool, Current now, string basis)
     {
         var d = new Dictionary<string, object?> { ["basis"] = basis, ["matches"] = pool.Count };
-        Pair(d, "last_hits_10min", Avg(pool.Select(m => m.LastHitsAt(GamePhases.LaneEnd))), now.Lh10, pool.Count, false);
-        Pair(d, "deaths", Avg(pool.Select(m => (int?)m.Deaths)), now.Deaths, pool.Count, true);
-        Pair(d, "deaths_before_10min", Avg(pool.Select(Deaths10)), now.Deaths10, pool.Count, true);
-        Pair(d, "gpm", Avg(pool.Select(m => m.Gpm > 0 ? (int?)m.Gpm : null)), now.Gpm, pool.Count, false);
-        var known = pool.Where(m => m.Result != MatchResult.Unknown).ToList();
+        Pair(d, "last_hits_10min", Avg(pool.Select(f => f.Lh10)), now.Lh10, pool.Count, false);
+        Pair(d, "deaths", Avg(pool.Select(f => (int?)f.M.Deaths)), now.Deaths, pool.Count, true);
+        Pair(d, "deaths_before_10min", Avg(pool.Select(f => f.Deaths10)), now.Deaths10, pool.Count, true);
+        Pair(d, "gpm", Avg(pool.Select(f => f.M.Gpm > 0 ? (int?)f.M.Gpm : null)), now.Gpm, pool.Count, false);
+        Pair(d, "xpm", Avg(pool.Select(f => f.M.Xpm > 0 ? (int?)f.M.Xpm : null)), now.Xpm, pool.Count, false);
+        PairD(d, "kda", AvgD(pool.Select(f => (double?)Kda(f.M.Kills, f.M.Deaths, f.M.Assists))), now.Kda, pool.Count);
+        var known = pool.Where(f => f.M.Result != MatchResult.Unknown).ToList();
         if (known.Count >= 3)
         {
-            int pct = (int)Math.Round(100.0 * known.Count(m => m.Result == MatchResult.Win) / known.Count);
+            int pct = (int)Math.Round(100.0 * known.Count(f => f.M.Result == MatchResult.Win) / known.Count);
             d["win_rate"] = $"{pct}% побед за {known.Count} матчей" + (now.Won is bool w ? (w ? ", этот матч выигран" : ", этот матч проигран") : "");
         }
         return d.Count > 2 ? d : null;
+    }
+
+    /// <summary>(Убийства + помощь) / смерти; без смертей — как за одну.</summary>
+    internal static double Kda(int k, int d, int a) => (k + a) / (double)Math.Max(1, d);
+
+    private static (double Avg, int N)? AvgD(IEnumerable<double?> values)
+    {
+        var list = values.OfType<double>().ToList();
+        return list.Count >= 3 ? (list.Average(), list.Count) : null;
+    }
+
+    private static void PairD(Dictionary<string, object?> d, string key, (double Avg, int N)? usual, double? now, int poolCount)
+    {
+        if (usual is not { } u) return;
+        var text = "обычно " + u.Avg.ToString("0.0", Inv) + (u.N < poolCount ? $" (по {u.N} матчам)" : "");
+        d[key] = now is double v ? $"{text}, сейчас {v.ToString("0.0", Inv)}" : $"{text}, в этом матче нет данных";
     }
 
     private static (double Avg, int N)? Avg(IEnumerable<int?> values)
@@ -191,16 +261,16 @@ public static class CoachContext
 
     // ------------------------------------------------------------------ тренд
 
-    private static Dictionary<string, object?>? Trend(List<MatchRecord> past, Position? pos)
+    private static Dictionary<string, object?>? Trend(List<PastFacts> past, Position? pos)
     {
         var t = new Dictionary<string, object?>();
         if (past.Count >= 8)
         {
-            double r = past.Take(5).Average(m => m.Deaths), p = past.Skip(5).Take(5).Average(m => m.Deaths);
+            double r = past.Take(5).Average(f => f.M.Deaths), p = past.Skip(5).Take(5).Average(f => f.M.Deaths);
             t["deaths_per_match"] = $"{p.ToString("0.#", Inv)} → {r.ToString("0.#", Inv)} ({Verdict(p - r, 0.8)})";
         }
         // добивания — только на той же роли (у саппорта и кора разные числа)
-        var lh = past.Where(m => pos == null || m.Position == pos).Select(m => m.LastHitsAt(GamePhases.LaneEnd)).OfType<int>().ToList();
+        var lh = past.Where(f => pos == null || f.Position == pos).Select(f => f.Lh10).OfType<int>().ToList();
         if (pos is not (Position.SoftSupport or Position.HardSupport) && lh.Count >= 8)
         {
             double r = lh.Take(5).Average(), p = lh.Skip(5).Take(5).Average();
@@ -298,7 +368,7 @@ public static class CoachContext
     /// <summary>Уложить выжимку в <see cref="MaxJsonChars"/>: сначала убрать второстепенное, потом укоротить задания.</summary>
     private static void Shrink(Dictionary<string, object?> c)
     {
-        foreach (var key in new[] { "previous_ai_mistakes", "hero_baseline", "trend" })
+        foreach (var key in new[] { "data_coverage", "previous_ai_mistakes", "hero_baseline", "trend" })
         {
             if (ToJson(c).Length <= MaxJsonChars) return;
             c.Remove(key);

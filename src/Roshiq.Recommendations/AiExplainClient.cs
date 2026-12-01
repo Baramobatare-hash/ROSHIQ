@@ -31,9 +31,10 @@ public sealed class AiExplainClient
     /// <param name="od">0.26.1: урезанная копия матча OpenDota (MatchSlice) — из неё сервер считает подробные факты.</param>
     /// <param name="slot">Слот игрока в матче (player_slot), если известен.</param>
     /// <param name="coach">0.33.0: выжимка истории игрока (<see cref="CoachContext.Build"/>) — сервер разбирает матч как личный тренер.</param>
+    /// <param name="fresh">0.33.2: «Разобрать заново» — сервер не берёт прошлый ответ из кэша и пишет новый.</param>
     public async Task<(string? Text, string? Error)> ExplainAsync(MatchReview review, IReadOnlyDictionary<string, object?> facts,
         Language lang, CancellationToken ct = default, System.Text.Json.Nodes.JsonObject? od = null, int? slot = null,
-        IReadOnlyDictionary<string, object?>? coach = null)
+        IReadOnlyDictionary<string, object?>? coach = null, bool fresh = false)
     {
         var payload = new System.Text.Json.Nodes.JsonObject
         {
@@ -44,6 +45,7 @@ public sealed class AiExplainClient
         if (slot is int s) payload["slot"] = s;
         if (od != null) payload["od"] = od;
         if (coach is { Count: > 0 }) payload["coach"] = JsonSerializer.SerializeToNode(coach);
+        if (fresh) payload["fresh"] = true;
         var body = payload.ToJsonString(BodyJson);
         for (int attempt = 0; attempt < 2; attempt++)
         {

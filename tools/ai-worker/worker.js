@@ -5,7 +5,7 @@
 // v8: программа может прислать body.coach — короткую выжимку истории игрока (обычные цифры, повторяющиеся ошибки,
 // цель, прошлые задания ИИ). Тогда разбор идёт как у личного тренера. Без coach — как v7 (старые клиенты и сайт).
 
-const PROMPT_VERSION = 'v8';
+const PROMPT_VERSION = 'v9';
 const ALLOWED_ORIGINS = ['https://baramobatare-hash.github.io'];
 const MODELS = [
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
@@ -24,7 +24,7 @@ const SYSTEM = `Ты — личный тренер по Dota 2 у одного �
 Тебе дают до трёх блоков фактов:
 - client_facts — разбор программы ROSHIQ: итог, KDA, сравнение с игроками на этом герое (перцентили), золото команды по минутам, смерти с разменом или без, тайминги предметов, выводы анализатора (analyzer_findings);
 - match_facts — посчитано по полному матчу: ранг, примерная роль (likely_role), линия до 10:00 и соперники на ней, время мёртвым, участие в драках, кто больше всего бил и убивал, крупные покупки, итоговые предметы свои и врагов;
-- coach_context — история этого же игрока (может не быть): matches_considered — сколько его прошлых матчей учтено; role_baseline и hero_baseline — его обычные цифры на этой роли и на этом герое рядом с цифрами этого матча («обычно X, сейчас Y»); recurring_mistakes — ошибки, которые повторяются в его последних матчах, и была ли ошибка в этом; current_goal — его текущая цель и прогресс; previous_ai_tasks — задания, которые ты давал ему раньше (новые первыми); previous_ai_mistakes — что ты называл главным в прошлый раз; trend — 5 последних матчей против 5 предыдущих.
+- coach_context — история этого же игрока (может не быть): matches_considered — сколько его прошлых матчей учтено; role_baseline и hero_baseline — его обычные цифры на этой роли и на этом герое рядом с цифрами этого матча («обычно X, сейчас Y»); recurring_mistakes — ошибки, которые повторяются в его последних матчах, и была ли ошибка в этом; current_goal — его текущая цель и прогресс; previous_ai_tasks — задания, которые ты давал ему раньше (новые первыми); previous_ai_mistakes — что ты называл главным в прошлый раз; trend — 5 последних матчей против 5 предыдущих; data_coverage — в скольких прошлых матчах известны роль, добивания к 10:00 и смерти до 10:00 (если «обычно X» посчитано меньше чем по 5 матчам, говори осторожно: «по нескольким играм»). В baseline также gpm, xpm и kda (обычное и в этом матче).
 Если coach_context нет — разбирай только этот матч и ничего не говори про прошлые игры.
 
 КАК ДУМАТЬ
@@ -404,7 +404,9 @@ export default {
     // кэш: один и тот же матч, игрок, язык, история и версия инструкции — один ответ на неделю
     const key = new Request('https://cache.roshiq/' + await sha(JSON.stringify([PROMPT_VERSION, body.match, body.slot, body.lang || 'ru', facts, coach])));
     const cache = caches.default;
-    const hit = await cache.match(key);
+    // v9: «Разобрать заново» (fresh) — прошлый ответ из кэша не берём, пишем новый и кладём его в кэш вместо старого
+    const fresh = body.fresh === true;
+    const hit = fresh ? null : await cache.match(key);
     if (hit) return json({ text: await hit.text(), cached: true }, 200, origin);
 
     let mf = null, mfErr = null;
@@ -418,7 +420,7 @@ export default {
     let text = null, lastErr = null, used = null, checked = [];
     for (const model of MODELS) {
       try {
-        const res = await env.AI.run(model, { messages, max_tokens: 700, temperature: 0.25 });
+        const res = await env.AI.run(model, { messages, max_tokens: 700, temperature: fresh ? 0.55 : 0.25 });
         text = (res && (res.response || res.result?.response) || '').trim();
         if (text) {
           let C = null;
@@ -435,6 +437,6 @@ export default {
       return json({ error: limit ? 'Дневной лимит ИИ исчерпан. Попробуй завтра.' : 'ИИ сейчас недоступен. Попробуй позже.' }, limit ? 429 : 502, origin);
     }
     ctx.waitUntil(cache.put(key, new Response(text, { headers: { 'Cache-Control': 'public, max-age=604800' } })));
-    return json({ text, v: PROMPT_VERSION, model: used, dropped: checked, match_facts: !!mf, match_facts_error: mfErr, coach: !!coach, diagnosis: mf ? mf.diagnosis : null }, 200, origin);
+    return json({ text, v: PROMPT_VERSION, fresh, model: used, dropped: checked, match_facts: !!mf, match_facts_error: mfErr, coach: !!coach, diagnosis: mf ? mf.diagnosis : null }, 200, origin);
   },
 };

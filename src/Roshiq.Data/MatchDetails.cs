@@ -61,6 +61,11 @@ public sealed class MatchDetails
     public int RadiantScore { get; init; }
     public int DireScore { get; init; }
     public bool? RadiantWin { get; init; }
+    /// <summary>0.33.2: позиция игрока по линии (lane_role) и добиваниям к 10:00 среди союзников на той же линии.
+    /// Только для разобранной записи; null — не определить (лес, нет данных).</summary>
+    public Roshiq.Core.Models.Position? YourPosition { get; init; }
+    /// <summary>0.33.2: все смерти игрока найдены в журналах убийств героев (иначе часть смертей — от крипов/башен, без времени).</summary>
+    public bool AllDeathsTimed => Parsed && DeathsBy.Count == Deaths;
 
     public int? LastHitsAt(int minute) => minute < LastHitsByMinute.Count ? LastHitsByMinute[minute] : null;
     public int? DeniesAt(int minute) => minute < DeniesByMinute.Count ? DeniesByMinute[minute] : null;
@@ -167,6 +172,37 @@ public sealed class MatchDetails
             RadiantScore = Int(root, "radiant_score") ?? radiantKills,
             DireScore = Int(root, "dire_score") ?? direKills,
             RadiantWin = radiantWin,
+            YourPosition = parsed ? GuessPosition(players, slot, radiant) : null,
+        };
+    }
+
+    /// <summary>
+    /// 0.33.2: позиция по lane_role OpenDota (1 — лёгкая, 2 — центр, 3 — сложная, 4 — лес). На общей линии кор — тот,
+    /// у кого больше добиваний к 10:00, остальные — поддержка. Роумер считается четвёркой.
+    /// </summary>
+    internal static Roshiq.Core.Models.Position? GuessPosition(JsonElement players, int mySlot, bool radiant)
+    {
+        var team = new List<(int Slot, int? Lane, bool Roam, int Lh10)>();
+        foreach (var p in players.EnumerateArray())
+        {
+            int ps = Int(p, "player_slot") ?? 0;
+            if ((ps < 128) != radiant) continue;
+            var lh = IntArray(p, "lh_t");
+            int lh10 = lh.Count > 10 ? lh[10] : lh.Count > 0 ? lh[^1] : Int(p, "last_hits") ?? 0;
+            bool roam = p.TryGetProperty("is_roaming", out var r) && r.ValueKind == JsonValueKind.True;
+            team.Add((ps, Int(p, "lane_role"), roam, lh10));
+        }
+        var me = team.FirstOrDefault(t => t.Slot == mySlot);
+        if (me.Lane is not int lane || team.Count == 0) return null;
+        if (me.Roam) return Roshiq.Core.Models.Position.SoftSupport;
+        var mates = team.Where(t => t.Lane == lane && !t.Roam).ToList();
+        bool top = mates.All(t => t.Slot == mySlot || t.Lh10 < me.Lh10);
+        return lane switch
+        {
+            2 => top ? Roshiq.Core.Models.Position.Mid : Roshiq.Core.Models.Position.SoftSupport,
+            1 => top ? Roshiq.Core.Models.Position.Carry : Roshiq.Core.Models.Position.HardSupport,
+            3 => top ? Roshiq.Core.Models.Position.Offlane : Roshiq.Core.Models.Position.SoftSupport,
+            _ => null,
         };
     }
 
