@@ -21,6 +21,8 @@ public sealed class AppSettings
     public bool ReduceMotion { get; set; }
     /// <summary>Мягкое свечение за курсором в цвете темы (главное окно).</summary>
     public bool CursorGlow { get; set; } = true;
+    /// <summary>0.33.3: анимированный фон главного окна: both (сетка и частицы), particles, grid, off.</summary>
+    public string AmbientFx { get; set; } = "both";
 
     public List<string> FavoriteHeroKeys { get; set; } = new();
     /// <summary>Избранные герои как личный пул: учитывать при подборе контрпиков.</summary>
@@ -63,6 +65,7 @@ public sealed class AppSettings
         if (!Enum.IsDefined(UsageContext)) UsageContext = UsageContext.Reference;
         if (Theme is not ("lime" or "crimson" or "violet" or "azure" or "teal" or "gold" or "orange")) Theme = "lime";
         if (Background is not ("standard" or "deep" or "black")) Background = "standard";
+        if (AmbientFx is not ("both" or "particles" or "grid" or "off")) AmbientFx = "both";
         UiScale = Math.Clamp(double.IsFinite(UiScale) ? UiScale : 1.0, 0.85, 1.6);
         FavoriteHeroKeys = (FavoriteHeroKeys ?? new()).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         PersonalBuilds = (PersonalBuilds ?? new()).Where(x => x != null && !string.IsNullOrWhiteSpace(x.Id)

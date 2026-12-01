@@ -63,6 +63,7 @@ public partial class MainWindow : Window
             }
         };
         SetupGlow();
+        SetupBackdrop();
         App.Host.GameLaunched += (_, _) => Dispatcher.InvokeAsync(OnGameLaunched);
         App.Host.GameClosed += (_, _) => Dispatcher.InvokeAsync(OnGameClosed);
     }
@@ -94,6 +95,24 @@ public partial class MainWindow : Window
     }
 
     // ------------------------------------------------------------------ свечение за курсором
+
+    /// <summary>
+    /// 0.33.3: анимированный фон. Стоит, когда окно свёрнуто или неактивно и когда идёт матч в Dota — чтобы не отнимать кадры у игры.
+    /// </summary>
+    private void SetupBackdrop()
+    {
+        Backdrop.Mode = App.Host.Settings.Current.AmbientFx;
+        Backdrop.Paused = () =>
+        {
+            if (WindowState == WindowState.Minimized || !IsActive || !IsVisible) return true;
+            var g = App.Host.LastGsi;
+            return g != null && g.IsInProgress && DateTime.UtcNow - g.ReceivedUtc < TimeSpan.FromSeconds(10);
+        };
+        App.Host.Settings.Changed += (_, _) => Dispatcher.InvokeAsync(() =>
+        {
+            if (Backdrop.Mode != App.Host.Settings.Current.AmbientFx) Backdrop.Mode = App.Host.Settings.Current.AmbientFx;
+        });
+    }
 
     private const double GlowSize = 220;
     private Point _glowTarget;

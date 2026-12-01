@@ -73,6 +73,7 @@ public partial class PostMatchWindow : Window
                 ScoreRow.Visibility = Visibility.Visible;
             }
             int n = 0;
+            BenchPanel.Children.Add(HistoryView.BenchmarkLegend(L));
             foreach (var b in HeroComparison.ToBenchmarks(rows).OrderBy(b => b.Pct)) BenchPanel.Children.Add(HistoryView.BenchmarkBar(b, L, n++));
             if (rows.Count > 0) BenchBlock.Visibility = Visibility.Visible;
         };

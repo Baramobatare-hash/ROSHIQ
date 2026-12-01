@@ -43,6 +43,9 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!-- 0.33.3: анимированный фон (сетка и частицы) под всеми карточками; мышь не перехватывает -->
+        <app:AmbientBackdrop x:Name="Backdrop" Grid.RowSpan="4" />
+
         <!-- ===== Верхняя панель ===== -->
         <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="32,0">
             <Grid>

@@ -69,28 +69,39 @@
                                 </WrapPanel>
                                 <StackPanel x:Name="TakeawaysPanel" Margin="0,0,0,14" />
                                 <WrapPanel x:Name="SummaryChips" Margin="0,0,0,10" />
-                                <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T bd_title, Upper=True}" />
-                                <StackPanel x:Name="BreakdownPanel" Margin="0,0,0,12" />
-                                <StackPanel x:Name="OdReviewPanel" Margin="0,0,0,12" />
-                                <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T hist_chart, Upper=True}" />
-                                <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Line}" Background="{DynamicResource Panel2}"
-                                        Height="170" Margin="0,0,0,6" ClipToBounds="True">
-                                    <Canvas x:Name="Chart" SizeChanged="Chart_SizeChanged" />
-                                </Border>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                    <Rectangle Width="14" Height="3" Fill="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                    <TextBlock Text="GPM" Style="{StaticResource MutedText}" Margin="0,0,16,0" />
-                                    <Rectangle Width="14" Height="3" Fill="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                    <TextBlock Text="XPM" Style="{StaticResource MutedText}" Margin="0,0,16,0" />
-                                    <TextBlock x:Name="ChartNote" Style="{StaticResource MutedText}" />
+                                <StackPanel x:Name="BreakdownSection">
+                                    <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T bd_title, Upper=True}" />
+                                    <StackPanel x:Name="BreakdownPanel" Margin="0,0,0,12" />
                                 </StackPanel>
-                                <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T hist_items, Upper=True}" />
-                                <TextBlock Text="{app:T hist_items_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
-                                <StackPanel x:Name="ItemsPanel" />
-                                <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T deaths_title, Upper=True}" Margin="0,12,0,0" />
-                                <StackPanel x:Name="DeathsPanel" />
-                                <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T hist_alerts, Upper=True}" Margin="0,12,0,0" />
-                                <StackPanel x:Name="AlertsPanel" />
+                                <StackPanel x:Name="OdReviewPanel" Margin="0,0,0,12" />
+                                <!-- 0.33.3: разделы по записи ROSHIQ скрываются, если данных нет (матч из OpenDota, короткая запись) -->
+                                <StackPanel x:Name="ChartSection">
+                                    <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T hist_chart, Upper=True}" />
+                                    <Border CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource Line}" Background="{DynamicResource Panel2}"
+                                            Height="170" Margin="0,0,0,6" ClipToBounds="True">
+                                        <Canvas x:Name="Chart" SizeChanged="Chart_SizeChanged" />
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <Rectangle Width="14" Height="3" Fill="{DynamicResource Accent}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <TextBlock Text="GPM" Style="{StaticResource MutedText}" Margin="0,0,16,0" />
+                                        <Rectangle Width="14" Height="3" Fill="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <TextBlock Text="XPM" Style="{StaticResource MutedText}" Margin="0,0,16,0" />
+                                        <TextBlock x:Name="ChartNote" Style="{StaticResource MutedText}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel x:Name="ItemsSection">
+                                    <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T hist_items, Upper=True}" />
+                                    <TextBlock Text="{app:T hist_items_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,6" />
+                                    <StackPanel x:Name="ItemsPanel" />
+                                </StackPanel>
+                                <StackPanel x:Name="DeathsSection">
+                                    <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T deaths_title, Upper=True}" Margin="0,12,0,0" />
+                                    <StackPanel x:Name="DeathsPanel" />
+                                </StackPanel>
+                                <StackPanel x:Name="AlertsSection">
+                                    <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T hist_alerts, Upper=True}" Margin="0,12,0,0" />
+                                    <StackPanel x:Name="AlertsPanel" />
+                                </StackPanel>
                             </StackPanel>
                         </StackPanel>
                     </Border>

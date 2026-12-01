@@ -65,6 +65,7 @@ public partial class HistoryView
             benchTitle.Children.Add(new HelpTip { Text = L.Get("help_bench"), Margin = new Thickness(6, 8, 0, 0) });
             OdReviewPanel.Children.Add(benchTitle);
             int bars = 0;
+            OdReviewPanel.Children.Add(BenchmarkLegend(L));
             foreach (var b in review.Benchmarks.OrderBy(b => b.Pct))
                 OdReviewPanel.Children.Add(BenchmarkBar(b, L, bars++));
         }
@@ -451,6 +452,7 @@ public partial class HistoryView
         panel.Children.Add(title);
         if (score is int s) panel.Children.Add(ScoreLine(s, L));
         int n = 0;
+        panel.Children.Add(BenchmarkLegend(L));
         foreach (var b in HeroComparison.ToBenchmarks(rows).OrderBy(b => b.Pct)) panel.Children.Add(BenchmarkBar(b, L, n++));
         OdReviewPanel.Children.Insert(0, panel);
     }
@@ -489,36 +491,76 @@ public partial class HistoryView
         return dock;
     }
 
-    /// <summary>Полоска «лучше, чем у N% игроков на этом герое».</summary>
+    /// <summary>
+    /// 0.33.3: полоса «от среднего игрока»: центр шкалы — средний игрок на этом герое (50%), влево — хуже, вправо — лучше,
+    /// длина — насколько. Справа отклонение от среднего (+47 / −27), точный процент и значение — во всплывающей подсказке.
+    /// </summary>
     /// <param name="index">Порядковый номер полоски: полоски вырастают по очереди (0.23.1).</param>
     internal static FrameworkElement BenchmarkBar(Roshiq.Data.Benchmark b, Loc L, int index = 0)
     {
         var (ru, en) = MatchReviewBuilder.BenchmarkNames[b.Key];
         int pct = (int)Math.Round(b.Pct * 100);
-        var grid = new Grid { Margin = new Thickness(0, 3, 0, 3) };
+        int delta = pct - 50;
+        var brush = Ui.Res(b.Pct < 0.3 ? "Red" : b.Pct < 0.5 ? "Warning" : "Accent");
+        var grid = new Grid { Margin = new Thickness(0, 4, 0, 4) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(155) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(145) });
-        grid.Children.Add(new TextBlock { Text = L.Language == Roshiq.Core.Models.Language.English ? en : ru, Foreground = Ui.Res("Muted"), VerticalAlignment = VerticalAlignment.Center });
-        var track = new Border { Height = 8, CornerRadius = new CornerRadius(4), Background = Ui.Res("Panel3"), VerticalAlignment = VerticalAlignment.Center };
-        var fill = new Border
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+        grid.Children.Add(new TextBlock
         {
-            Height = 8, CornerRadius = new CornerRadius(4), HorizontalAlignment = HorizontalAlignment.Left,
-            Background = Ui.Res(b.Pct < 0.3 ? "Red" : b.Pct < 0.5 ? "Warning" : "Accent")
+            Text = L.Language == Roshiq.Core.Models.Language.English ? en : ru, Foreground = Ui.Res("Muted"),
+            VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis
+        });
+
+        var track = new Grid { Height = 10, VerticalAlignment = VerticalAlignment.Center };
+        track.Children.Add(new Border { CornerRadius = new CornerRadius(5), Background = Ui.Res("Panel3") });
+        var fill = new Border { Height = 8, CornerRadius = new CornerRadius(4), Background = brush, HorizontalAlignment = HorizontalAlignment.Left };
+        track.Children.Add(fill);
+        // средний игрок — тонкая риска по центру, чуть выше и ниже полосы
+        var center = new Border { Width = 1, Margin = new Thickness(0, -3, 0, -3), Background = Ui.Res("Muted"), Opacity = 0.7, HorizontalAlignment = HorizontalAlignment.Left };
+        track.Children.Add(center);
+        track.SizeChanged += (_, e) =>
+        {
+            double half = e.NewSize.Width / 2, w = Math.Max(3, half * Math.Abs(delta) / 50.0);
+            center.Margin = new Thickness(half, -3, 0, -3);
+            fill.Width = w;
+            fill.Margin = new Thickness(delta >= 0 ? half : half - w, 0, 0, 0);
         };
-        track.Child = fill;
-        track.SizeChanged += (_, e) => fill.Width = Math.Max(4, e.NewSize.Width * b.Pct);
         Motion.Grow(fill, 150 + index * 90, 750);
+        if (delta < 0) fill.RenderTransformOrigin = new Point(1, 0.5);   // отрицательные растут от центра влево
         Grid.SetColumn(track, 1);
         grid.Children.Add(track);
+
         var label = new TextBlock
         {
-            Text = L.Format("review_bench_pct", pct), Foreground = Ui.Res("Text"), Margin = new Thickness(10, 0, 0, 0),
+            Text = delta > 0 ? "+" + delta.ToString(CultureInfo.InvariantCulture) : delta < 0 ? "\u2212" + (-delta).ToString(CultureInfo.InvariantCulture) : "0",
+            Foreground = brush, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center
         };
         Grid.SetColumn(label, 2);
         grid.Children.Add(label);
-        grid.ToolTip = b.Raw.ToString(b.Raw >= 100 ? "0" : "0.##", System.Globalization.CultureInfo.InvariantCulture);
+        grid.ToolTip = L.Format("review_bench_pct", pct).Replace("\n", " ") + " · "
+                       + b.Raw.ToString(b.Raw >= 100 ? "0" : "0.##", CultureInfo.InvariantCulture);
+        return grid;
+    }
+
+    /// <summary>0.33.3: подпись над полосами: «хуже ← средний игрок → лучше».</summary>
+    internal static FrameworkElement BenchmarkLegend(Loc L)
+    {
+        var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(155) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+        TextBlock T(string key, HorizontalAlignment a) => new()
+        {
+            Text = L.Get(key), Foreground = Ui.Res("Muted"), FontSize = 11, HorizontalAlignment = a
+        };
+        var scale = new Grid();
+        scale.Children.Add(T("bench_worse", HorizontalAlignment.Left));
+        scale.Children.Add(T("bench_avg", HorizontalAlignment.Center));
+        scale.Children.Add(T("bench_better", HorizontalAlignment.Right));
+        Grid.SetColumn(scale, 1);
+        grid.Children.Add(scale);
         return grid;
     }
 

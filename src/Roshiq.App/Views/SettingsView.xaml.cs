@@ -36,6 +36,11 @@ public partial class SettingsView : UserControl, IRefreshable
         BuildBackdropPanel(s.Background);
         ReduceMotionBox.IsChecked = s.ReduceMotion;
         CursorGlowBox.IsChecked = s.CursorGlow;
+        // 0.33.3: анимированный фон; подписи — на текущем языке
+        AmbientBox.Items.Clear();
+        foreach (var (key, label) in new[] { ("both", "set_ambient_both"), ("particles", "set_ambient_particles"), ("grid", "set_ambient_grid"), ("off", "set_ambient_off") })
+            AmbientBox.Items.Add(new Choice<string>(key, Loc.T(label)));
+        Ui.SelectValue(AmbientBox, s.AmbientFx);
         UiScaleSlider.Value = s.UiScale;
         UiScaleText.Text = s.UiScale.ToString("P0");
         Ui.SelectValue(LanguageBox, s.Language);
@@ -171,6 +176,12 @@ public partial class SettingsView : UserControl, IRefreshable
         var v = Math.Round(UiScaleSlider.Value, 2);
         UiScaleText.Text = v.ToString("P0");
         App.Host.Settings.Update(x => x.UiScale = v);
+    }
+
+    private void Ambient_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_ready || !Ui.TryValue<string>(AmbientBox, out var fx)) return;
+        App.Host.Settings.Update(s => s.AmbientFx = fx);
     }
 
     private void Motion_Changed(object sender, RoutedEventArgs e)

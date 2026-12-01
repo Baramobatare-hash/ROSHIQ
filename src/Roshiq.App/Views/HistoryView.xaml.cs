@@ -388,13 +388,16 @@ public partial class HistoryView : UserControl, IRefreshable
                   + " · " + Delta(at - bench.AvgSec);
             ItemsPanel.Children.Add(Ui.Numbered(i++, name, detail, (approx ? "≤ " : "") + GameTimers.Clock(at), Ui.ItemIcon(key)));
         }
-        if (i == 1) ItemsPanel.Children.Add(Ui.State(UiState.Empty, L.Get(m.FromGsi ? "hist_items_none" : "hist_items_od"), ""));
+        // нет таймингов (матч из OpenDota или запись без покупок) — раздел не показываем вовсе
+        ItemsSection.Visibility = i == 1 ? Visibility.Collapsed : Visibility.Visible;
 
         ShowDeaths(m);
 
         AlertsPanel.Children.Clear();
-        if (!m.FromGsi) AlertsPanel.Children.Add(Ui.Text(L.Get("hist_alerts_od"), "MutedText"));
-        else if (m.Alerts.Count == 0) AlertsPanel.Children.Add(Ui.Text(L.Get("hist_alerts_none"), "MutedText"));
+        // подсказки пишутся только в матчах, сыгранных с ROSHIQ: у импортированных раздел скрыт
+        AlertsSection.Visibility = m.FromGsi ? Visibility.Visible : Visibility.Collapsed;
+        if (!m.FromGsi) return;
+        if (m.Alerts.Count == 0) AlertsPanel.Children.Add(Ui.Text(L.Get("hist_alerts_none"), "MutedText"));
         else
             foreach (var (key, count) in m.Alerts.OrderByDescending(x => x.Value))
                 AlertsPanel.Children.Add(Ui.Row(AlertName(key),
@@ -413,7 +416,8 @@ public partial class HistoryView : UserControl, IRefreshable
         var L = Loc.Instance;
         BreakdownPanel.Children.Clear();
         var bd = PlayerReport.Breakdown(m, _all);
-        if (bd == null) { BreakdownPanel.Children.Add(Ui.Text(L.Get("bd_none"), "MutedText")); return; }
+        BreakdownSection.Visibility = bd == null ? Visibility.Collapsed : Visibility.Visible;   // разбора по фазам нет — раздел скрыт
+        if (bd == null) return;
         BreakdownPanel.Children.Add(new TextBlock
         {
             Text = bd.ComparisonBasis is string basis ? L.Format("bd_hint_basis", L.Get(basis), bd.Compared) : L.Get("bd_no_baseline"), Style = (Style)FindResource("MutedText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8)
@@ -570,7 +574,8 @@ public partial class HistoryView : UserControl, IRefreshable
         var L = Loc.Instance;
         DeathsPanel.Children.Clear();
         var d = DeathAnalysis.Analyze(m);
-        if (d == null) { DeathsPanel.Children.Add(Ui.Text(L.Get("deaths_od"), "MutedText")); return; }
+        DeathsSection.Visibility = d == null ? Visibility.Collapsed : Visibility.Visible;   // нет записи смертей — раздел скрыт
+        if (d == null) return;
         if (d.Total == 0)
         {
             DeathsPanel.Children.Add(Ui.Text(m.Deaths == 0 ? L.Get("deaths_none") : L.Get("deaths_not_recorded"), "MutedText"));
@@ -617,13 +622,10 @@ public partial class HistoryView : UserControl, IRefreshable
         Chart.Children.Clear();
         var m = _selected;
         double w = Chart.ActualWidth, h = Chart.ActualHeight;
-        if (m == null || w < 40 || h < 40) return;
-        var pts = m.Samples.Where(s => s.Clock >= 60 && (s.Gpm != null || s.Xpm != null)).OrderBy(s => s.Clock).ToList();
-        if (pts.Count < 2)
-        {
-            ChartNote.Text = Loc.T(m.FromGsi ? "hist_chart_short" : "hist_chart_od");
-            return;
-        }
+        var pts = m?.Samples.Where(s => s.Clock >= 60 && (s.Gpm != null || s.Xpm != null)).OrderBy(s => s.Clock).ToList();
+        // 0.33.3: графика нет (матч из OpenDota или слишком короткая запись) — раздел не показываем, а не пустую рамку
+        ChartSection.Visibility = pts is { Count: >= 2 } ? Visibility.Visible : Visibility.Collapsed;
+        if (m == null || pts is not { Count: >= 2 } || w < 40 || h < 40) return;
         ChartNote.Text = "";
         const double padL = 44, padR = 12, padT = 12, padB = 24;
         int minX = pts[0].Clock, maxX = pts[^1].Clock;

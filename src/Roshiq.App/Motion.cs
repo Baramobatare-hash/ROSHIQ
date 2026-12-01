@@ -158,7 +158,7 @@ public static class Motion
 
     public static void Enter(FrameworkElement element, double x, double y, int delay = 0)
     {
-        Reset(element);
+        SafeReset(element);
         if (!Enabled) return;
         var shift = new TranslateTransform();
         element.RenderTransform = shift;
@@ -169,6 +169,12 @@ public static class Motion
 
     private static TransformGroup ButtonTransform(FrameworkElement element)
     {
+        // 0.33.3: преобразование из стиля или шаблона заморожено — анимировать его нельзя, работаем с копией
+        if (element.RenderTransform is TransformGroup { IsFrozen: true } frozen)
+        {
+            element.RenderTransform = frozen.Clone();
+            return (TransformGroup)element.RenderTransform;
+        }
         if (element.RenderTransform is TransformGroup group) return group;
         group = new TransformGroup();
         group.Children.Add(new ScaleTransform(1, 1));
@@ -181,7 +187,7 @@ public static class Motion
     private static void Hover(object sender, MouseEventArgs e)
     {
         var element = (FrameworkElement)sender;
-        if (!Enabled || !element.IsEnabled) { Reset(element); return; }
+        if (!Enabled || !element.IsEnabled) { SafeReset(element); return; }
         var group = ButtonTransform(element);
         Animate((TranslateTransform)group.Children[1], TranslateTransform.YProperty,
             element.IsMouseOver ? -2 : 0, 160);
@@ -194,7 +200,7 @@ public static class Motion
     private static void Release(object sender, MouseEventArgs e) => Scale((FrameworkElement)sender, 1);
     private static void Scale(FrameworkElement element, double value)
     {
-        if (!Enabled) { Reset(element); return; }
+        if (!Enabled) { SafeReset(element); return; }
         var scale = (ScaleTransform)ButtonTransform(element).Children[0];
         Animate(scale, ScaleTransform.ScaleXProperty, value, 130);
         Animate(scale, ScaleTransform.ScaleYProperty, value, 130);
@@ -217,18 +223,21 @@ public static class Motion
             new CubicEase { EasingMode = EasingMode.EaseOut }));
         target.BeginAnimation(property, animation, HandoffBehavior.SnapshotAndReplace);
     }
-    private static void Unloaded(object sender, RoutedEventArgs e) => Reset((FrameworkElement)sender);
+    private static void Unloaded(object sender, RoutedEventArgs e) => SafeReset((FrameworkElement)sender);
     private static void Reset(FrameworkElement element)
     {
         element.BeginAnimation(UIElement.OpacityProperty, null);
-        if (element.RenderTransform is TranslateTransform shift)
+        // 0.33.3: преобразования из стилей и шаблонов заморожены (их анимирует сам шаблон): трогать их нельзя —
+        // иначе InvalidOperationException при «Уменьшить анимацию» на каждом наведении
+        if (element.RenderTransform is TranslateTransform { IsFrozen: false } shift)
         {
             shift.BeginAnimation(TranslateTransform.XProperty, null);
             shift.BeginAnimation(TranslateTransform.YProperty, null);
         }
-        if (element.RenderTransform is TransformGroup group)
+        if (element.RenderTransform is TransformGroup { IsFrozen: false } group)
             foreach (var transform in group.Children)
             {
+                if (transform.IsFrozen) continue;
                 if (transform is ScaleTransform scale)
                 {
                     scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
@@ -242,8 +251,15 @@ public static class Motion
     }
     public static void ResetTree(FrameworkElement root)
     {
-        Reset(root);
-        foreach (var element in Descendants(root)) Reset(element);
+        SafeReset(root);
+        foreach (var element in Descendants(root)) SafeReset(element);
+    }
+
+    /// <summary>Сброс одного элемента не должен обрывать сброс остальных (и сыпать ошибками в журнал).</summary>
+    private static void SafeReset(FrameworkElement element)
+    {
+        try { Reset(element); }
+        catch (InvalidOperationException) { }
     }
     private static IEnumerable<FrameworkElement> Descendants(DependencyObject parent)
     {
