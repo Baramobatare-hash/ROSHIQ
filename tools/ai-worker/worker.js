@@ -5,7 +5,7 @@
 // v8: программа может прислать body.coach — короткую выжимку истории игрока (обычные цифры, повторяющиеся ошибки,
 // цель, прошлые задания ИИ). Тогда разбор идёт как у личного тренера. Без coach — как v7 (старые клиенты и сайт).
 
-const PROMPT_VERSION = 'v9';
+const PROMPT_VERSION = 'v10';
 const ALLOWED_ORIGINS = ['https://baramobatare-hash.github.io'];
 const MODELS = [
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
@@ -43,7 +43,7 @@ const SYSTEM = `Ты — личный тренер по Dota 2 у одного �
 - Не путай отставание с перевесом: «отстаёт» — команда игрока беднее врагов.
 - Никаких пустых советов вроде «работай над игрой», «будь внимательнее», «улучши лайнинг» — только конкретное действие, которое можно сделать в следующем матче.
 - Не пересказывай проценты без смысла: не «хуже, чем у 78% игроков», а что это значит на деле.
-- Без английских терминов, если есть русское слово (крипы, а не creep'ы).
+- Без английских терминов и жаргона, если есть русское слово (крипы, а не creep'ы; «игра на линии», а не «лайнинг»). Перевес по ценности называй «золотом»: «впереди на 1 031 золота».
 - Саппорту не советуй байбэки и не ругай его за фарм. Не хвали за то, чего нет в good, «плюс:» или в прогрессе по coach_context.
 - Не пиши общие фразы «старайся умирать реже», «участвуй активнее» без конкретного действия.
 - Не придумывай последствия, которых нет в фактах: не пиши «из-за этого враги взяли Рошана / снесли бараки», если Рошана и строений нет в фактах. Последствие — это то, что видно в цифрах (отставание по золоту, время мёртвым, проигранная линия).
@@ -53,12 +53,12 @@ const SYSTEM = `Ты — личный тренер по Dota 2 у одного �
 ФОРМАТ (не больше 200 слов, номера пунктов в ответ не пиши)
 1. Первая строка — итог матча (match_facts.result) в одном предложении: главная причина.
 2. Строка «Прошлое задание: …» — одна строка: выполнено, частично или нет, с цифрой. Только если есть previous_ai_tasks и задание можно проверить; иначе пропусти строку целиком.
-3. Строка «Главное:» и 1–2 пункта «- …»: что случилось (минута или цифра, по возможности — против обычного у игрока) → чем это обернулось → как сделать иначе.
-4. Строка «Что получилось:» и 1 пункт «- …» — ТОЛЬКО если в match_facts.good, в «плюс:» или в прогрессе по coach_context что-то есть; иначе пропусти этот раздел целиком (не пиши «нет успехов»). KDA сам по себе не хвали.
-5. Строка «Задание на следующую игру:» и 1 пункт «- …» — одно измеримое задание с цифрой, которое можно проверить по следующему матчу (например «до 10:00 — не больше 1 смерти» или «45 добиваний к 10:00»). Если прошлое задание выполнено — дай новое, другое. Если не выполнено — цель можно оставить, но с другим приёмом.`;
+3. Строка «Главные ошибки:» и 1–2 пункта «- …» — ТОЛЬКО ошибки и слабые места (минусы): что случилось (минута или цифра, по возможности — против обычного у игрока) → чем это обернулось → как сделать иначе. Хорошее сюда НЕ пиши: ни «мало смертей», ни «выиграл линию», ни «хороший обзор».
+4. Строка «Что получилось:» и 1–2 пункта «- …» — ТОЛЬКО хорошее, ТОЛЬКО если в match_facts.good, в «плюс:» или в прогрессе по coach_context что-то есть; иначе пропусти этот раздел целиком (не пиши «нет успехов»). Каждый факт пиши ровно один раз во всём ответе: то, что уже в «Что получилось», не повторяй в «Главных ошибках», и наоборот. KDA сам по себе не хвали.
+5. Строка «Задание на следующую игру:» и 1 пункт «- …» — ОДНО измеримое задание с цифрой, которое можно проверить по следующему матчу (например «до 10:00 — не больше 1 смерти» или «45 добиваний к 10:00»). Не склеивай два задания через «и». Если прошлое задание выполнено — дай новое, другое, и не повторяй выполненное. Если не выполнено — цель можно оставить, но с другим приёмом.`;
 
 // Перевод заголовков для ответа на английском: по ним программа находит прошлое задание.
-const SYSTEM_EN = '\n\nОтвечай на английском языке. Заголовки разделов пиши так: «Previous task:», «Main points:», «What went well:», «Task for the next game:».';
+const SYSTEM_EN = '\n\nОтвечай на английском языке. Заголовки разделов пиши так: «Previous task:», «Main mistakes:», «What went well:», «Task for the next game:». In «Main mistakes» write only mistakes; never repeat the same fact in two sections.';
 
 const RANKS = ['', 'Рекрут', 'Страж', 'Рыцарь', 'Герой', 'Легенда', 'Властелин', 'Божество', 'Титан'];
 const LANE_ROLE = { 1: 'лёгкая линия', 2: 'центральная линия', 3: 'сложная линия', 4: 'лес' };
@@ -100,11 +100,11 @@ function serverFacts(m, me, C, seed) {
     const deaths10 = (me.deaths_log || []).filter(d => d.time <= 600).length
       || foes.reduce((s, p) => s + (p.kills_log || []).filter(k => k.key === C.heroes[me.hero_id]?.npc && k.time <= 600).length, 0);
     f.lane_phase_10min = {
-      you: `добивания ${at(me.lh_t, 10)}, не отдал ${at(me.dn_t, 10) ?? 0}, ценность ${nf(nw10(me) || 0)}, смертей до 10:00: ${deaths10}`,
-      allies_on_lane: allies.map(p => `${hero(p.hero_id)}: добивания ${at(p.lh_t, 10)}, ценность ${nf(nw10(p) || 0)}`),
-      enemies_on_lane: opp.map(p => `${hero(p.hero_id)}: добивания ${at(p.lh_t, 10)}, ценность ${nf(nw10(p) || 0)}`),
+      you: `добивания ${at(me.lh_t, 10)}, не отдал ${at(me.dn_t, 10) ?? 0}, золото (ценность) ${nf(nw10(me) || 0)}, смертей до 10:00: ${deaths10}`,
+      allies_on_lane: allies.map(p => `${hero(p.hero_id)}: добивания ${at(p.lh_t, 10)}, золото (ценность) ${nf(nw10(p) || 0)}`),
+      enemies_on_lane: opp.map(p => `${hero(p.hero_id)}: добивания ${at(p.lh_t, 10)}, золото (ценность) ${nf(nw10(p) || 0)}`),
       result: opp.length === 0 ? 'против тебя на линии никого не было' :
-        (side - other >= 0 ? `твоя сторона линии впереди на ${nf(side - other)} ценности` : `твоя сторона линии отстаёт на ${nf(other - side)} ценности`),
+        (side - other >= 0 ? `твоя сторона линии впереди на ${nf(side - other)} золота` : `твоя сторона линии отстаёт на ${nf(other - side)} золота`),
     };
   }
 
@@ -180,12 +180,12 @@ function serverFacts(m, me, C, seed) {
     const opp = foes.filter(p => p.lane === me.lane), allies = mine.filter(p => p.lane === me.lane);
     const diff = allies.reduce((s, p) => s + nw10(p), 0) - opp.reduce((s, p) => s + nw10(p), 0);
     const vs = opp.map(p => hero(p.hero_id)).join(' и ');
-    if (diff <= -800) bad.push([diff <= -2000 ? 8 : 6, `Линия против ${vs} проиграна: к 10:00 твоя сторона отстаёт на ${nf(-diff)} ценности. Что делать: ${pick([
+    if (diff <= -800) bad.push([diff <= -2000 ? 8 : 6, `Линия против ${vs} проиграна: к 10:00 твоя сторона отстаёт на ${nf(-diff)} золота. Что делать: ${pick([
       'если линия тяжёлая — не отдавай смертями опыт, забирай безопасные волны и лесные лагеря рядом, зови помощь от мида или саппорта',
       'на тяжёлой линии цель — не выиграть её, а не отстать сильно: стой там, где получаешь опыт, и не умирай — опыт сейчас важнее золота',
       'если к 5–6 минуте линия не идёт — меняй план: забирай лагеря рядом, переходи на другую линию или проси помощи раньше, чем отставание вырастет',
     ], seed, 2)}.`]);
-    else if (diff >= 800) good.push(`Линия против ${vs} выиграна: к 10:00 твоя сторона впереди на ${nf(diff)} ценности.`);
+    else if (diff >= 800) good.push(`Линия против ${vs} выиграна: к 10:00 твоя сторона впереди на ${nf(diff)} золота.`);
   }
   // 4. добивания на линии у кора — к норме его линии
   if (!supp && lh10 != null) {
@@ -269,25 +269,84 @@ function verify(text, facts, mf, C, coach) {
   return { text: out, dropped };
 }
 
-// Убрать раздел «Что получилось», если плюсов нет (модель иногда пишет «нет успехов»)
+// v10: порядок в ответе. Небольшая модель любит писать хорошее в «Главное» и повторять его в «Что получилось»,
+// склеивать два задания и оставлять задание без цифры. Чиним по разделам, ничего не придумывая.
+const H_PREV = /^\s*\**\s*(?:\d[.)]\s*)?\**\s*(?:Прошлое задание|Previous task)/i;
+const H_MAIN = /^\s*\**\s*(?:\d[.)]\s*)?\**\s*(?:Главные ошибки|Главное|Main mistakes|Main points|Main)(?=[\s:*]|$)/i;
+const H_GOOD = /^\s*\**\s*(?:\d[.)]\s*)?\**\s*(?:Что получилось|What went well)/i;
+const H_TASK = /^\s*\**\s*(?:\d[.)]\s*)?\**\s*(?:Задание на следующую игру|В следующей игре|Task for the next game|Next game)/i;
+const BULLET = /^\s*(?:[-•*]|\d{1,2}[.)])\s+/;
+// хорошее без минуса: «ты почти не умирал», «выиграл линию», «хороший обзор»
+const POSITIVE = /(хорош|отличн|выигр|почти не (умир|умер)|не умер|мало смертей|впереди|помог|сильн|успешн|good|great|won|ahead|few deaths)/i;
+const NEGATIVE = /(однако|но |мало |низк|ниже|хуже|отста|проигр|умер\S* \d|смерт\S* без|без размена|поздн|потер|не хватил|слаб|ошиб|however|low|behind|lost|late|fewer last)/i;
+const JARGON = [[/над лайнингом/gi, 'над игрой на линии'], [/лайнинг\S*/gi, 'игра на линии'], [/грабе?ж\S* крип\S*/gi, 'добивание крипов'], [/(\d[\d\s ]*\d|\d)\s+ценност(?:ь|и|ью)(?!\p{L})/giu, '$1 золота'], [/ценност(?:ь|и)(?=\s+к\s+\d)/giu, 'золота']];
+
+function words(t) { return new Set(t.toLowerCase().replace(/[^\p{L}\d\s]/gu, ' ').split(/\s+/).filter(w => w.length > 3)); }
+function similar(a, b) {
+  const A = words(a), B = words(b);
+  if (!A.size || !B.size) return false;
+  let both = 0; for (const w of A) if (B.has(w)) both++;
+  return both / Math.min(A.size, B.size) >= 0.6;
+}
+function bodyOf(line) { return line.replace(BULLET, '').replace(/\*\*/g, '').trim(); }
+
 function tidy(text, mf, facts, coach) {
   const plus = (mf && mf.good && mf.good.length) || (Array.isArray(facts.analyzer_findings) && facts.analyzer_findings.some(x => /^плюс:/.test(x)))
     || !!coach;   // прогресс против своих же прошлых матчей — тоже плюс
-  const lines = text.split('\n');
-  const out = [];
-  // «Прошлое задание» без прошлых заданий в фактах — выдумка: убираем строку
   const hadTasks = !!(coach && Array.isArray(coach.previous_ai_tasks) && coach.previous_ai_tasks.length);
-  for (let i = 0; i < lines.length; i++) {
-    if (!hadTasks && /^\s*\**\s*(?:\d[.)]\s*)?\**\s*(?:Прошлое задание|Previous task)/i.test(lines[i])) continue;
-    if (/^\s*\**\s*(?:\d[.)]\s*)?\**\s*(?:Что получилось|What went well)/i.test(lines[i])) {
-      let j = i + 1;
-      const block = [];
-      while (j < lines.length && !/^\s*\**\s*(?:\d[.)]\s*)?\**\s*(?:В следующей игре|Задание на следующую игру|Task for the next game|Next game)/i.test(lines[j])) block.push(lines[j++]);
-      const empty = !plus || block.every(l => !l.trim() || /нет\s+(явных|заметных|особых)?\s*(успех|плюс)/i.test(l));
-      if (empty) { i = j - 1; continue; }
-    }
-    out.push(lines[i]);
+  for (const [re, to] of JARGON) text = text.replace(re, to);
+
+  // разбор на разделы
+  const sec = { head: [], prev: [], main: [], good: [], task: [] };
+  let cur = 'head';
+  for (const line of text.split('\n')) {
+    if (H_PREV.test(line)) { cur = 'prev'; sec.prev.push(line); continue; }
+    if (H_MAIN.test(line)) { cur = 'main'; continue; }
+    if (H_GOOD.test(line)) { cur = 'good'; continue; }
+    if (H_TASK.test(line)) { cur = 'task'; continue; }
+    if (line.trim()) sec[cur].push(line);
   }
+  const en = /^\s*\**\s*(Previous task|Main|What went well|Task for)/im.test(text);
+
+  // «Прошлое задание» без прошлых заданий в фактах — выдумка
+  if (!hadTasks) sec.prev = [];
+
+  // хорошее из «Главного» переносим в «Что получилось», повторы выбрасываем
+  const main = [], good = [];
+  for (const l of sec.good) { const b = bodyOf(l); if (b && !/нет\s+(явных|заметных|особых)?\s*(успех|плюс)/i.test(b) && !good.some(g => similar(g, b))) good.push(b); }
+  for (const l of sec.main) {
+    const b = bodyOf(l);
+    if (!b) continue;
+    const positive = POSITIVE.test(b) && !NEGATIVE.test(b);
+    if (positive) { if (!good.some(g => similar(g, b))) good.push(b); continue; }
+    if (good.some(g => similar(g, b)) || main.some(m => similar(m, b))) continue;
+    const c = b.replace(/^(?:Однако|Но|However|But),?\s*/i, '');
+    main.push(c.charAt(0).toUpperCase() + c.slice(1));
+  }
+  if (!main.length && mf && mf.diagnosis && mf.diagnosis.length) main.push(...mf.diagnosis.slice(0, 2));
+  if (!main.length) main.push(en ? 'No clear mistakes in the numbers.' : 'Явных ошибок в цифрах не видно.');
+
+  // задание: одно, без повтора выполненного прошлого, с цифрой
+  let task = sec.task.map(bodyOf).filter(Boolean).join(' ');
+  const prevDone = sec.prev.some(l => /выполнен|done|completed/i.test(l) && !/не выполнен|частично|not done|partly/i.test(l));
+  const lastTask = hadTasks ? String(coach.previous_ai_tasks[0]).replace(/^[^:]*:\s*/, '') : '';
+  if (task) {
+    const parts = task.split(/,?\s+(?:и|а также|and)\s+(?=(?:не |до |к |no |by |before |\d))/i).map(x => x.trim().replace(/[.,;]+$/, '')).filter(Boolean);
+    let keep = parts.filter(p => !(prevDone && lastTask && similar(p, lastTask)));
+    if (!keep.length) keep = parts;
+    const withNum = keep.filter(p => /\d/.test(p));
+    task = (withNum[0] || keep[0]);
+    if (!/\d/.test(task) && /добива|last hit/i.test(task) && coach && coach.role_baseline && /обычно (\d+)/.test(String(coach.role_baseline.last_hits_10min || ''))) {
+      const n = +String(coach.role_baseline.last_hits_10min).match(/обычно (\d+)/)[1];
+      task = en ? `${n + 5}+ last hits by 10:00 (you usually have ${n})` : `${n + 5}+ добиваний к 10:00 (обычно у тебя ${n})`;
+    }
+    task = task.charAt(0).toUpperCase() + task.slice(1) + '.';
+  }
+
+  const out = [...sec.head, ...sec.prev];
+  out.push(en ? 'Main mistakes:' : 'Главные ошибки:', ...main.slice(0, 2).map(b => '- ' + b));
+  if (plus && good.length) out.push(en ? 'What went well:' : 'Что получилось:', ...good.slice(0, 2).map(b => '- ' + b));
+  if (task) out.push(en ? 'Task for the next game:' : 'Задание на следующую игру:', '- ' + task);
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
