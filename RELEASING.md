@@ -90,7 +90,7 @@ Settings → Secrets and variables → Actions:
 аутентификация, страница «Code signing policy» на сайте/в репозитории (шаблон — `docs/code-signing-policy.md`).
 
 Шаги:
-1. Выбрать лицензию (например MIT), положить `LICENSE`, сделать репозиторий публичным.
+1. ~~Выбрать лицензию, положить `LICENSE`~~ — готово: MIT (02.12.2026). Включить двухфакторную аутентификацию в GitHub.
 2. Подать заявку на signpath.org.
 3. После одобрения добавить в release.yml шаг `signpath/github-action-submit-signing-request`
    (подписывает собранный артефакт; параметры — organization-id, project-slug, signing-policy-slug и

@@ -1,30 +1,50 @@
 # Code signing policy
 
-> Страница для заявки в SignPath Foundation. Заполнено 12.11.2026 (ROSHIQ 0.21.5).
->
-> Перед подачей заявки владельцу репозитория осталось:
-> 1. Выбрать открытую лицензию OSI (например MIT) и положить файл `LICENSE` в корень — это решение автора, программа его не принимает за вас.
-> 2. Включить двухфакторную аутентификацию в GitHub (Settings → Password and authentication).
-> 3. Подать заявку на https://signpath.org/ (форма «Apply») со ссылкой на репозиторий и эту страницу.
-> 4. После одобрения — добавить шаг подписи в `.github/workflows/release.yml` (см. RELEASING.md, раздел SignPath).
-
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+ROSHIQ is a free, open-source (MIT) assistant for Dota 2 on Windows: in-game hints, draft and item builds,
+and a post-match review. Source code: https://github.com/Baramobatare-hash/ROSHIQ
+
+## What is signed
+
+Only binaries built by GitHub Actions from this public repository are signed:
+
+- `Roshiq.exe` and the project's own assemblies (`Roshiq.*.dll`)
+- the installer `Roshiq-Setup-<version>.exe`
+- the files inside `Roshiq-Portable-<version>.zip`
+
+Third-party libraries keep their original signatures (or none) and are not signed with this certificate.
+Every signing request is approved manually by an approver listed below.
 
 ## Team roles
 
-- Committers and reviewers: [Members team](https://github.com/Baramobatare-hash/ROSHIQ/graphs/contributors)
+- Authors and committers: [Baramobatare-hash](https://github.com/Baramobatare-hash) and [contributors](https://github.com/Baramobatare-hash/ROSHIQ/graphs/contributors)
+- Reviewers: [Baramobatare-hash](https://github.com/Baramobatare-hash)
 - Approvers: [Baramobatare-hash](https://github.com/Baramobatare-hash)
+
+All team members use multi-factor authentication for GitHub and SignPath.
 
 ## Privacy policy
 
-ROSHIQ does not send any personal data. Online features are optional and can be turned off in Settings.
-When enabled, it requests public data from OpenDota (api.opendota.com): matchups, item and skill builds from
-public and pro matches, percentiles for the post-match comparison and, if the user links a Steam account,
-that account's public match history. Item icons come from Valve's CDN and release information from GitHub.
-Linking Steam uses the official Steam OpenID sign-in page (steamcommunity.com); ROSHIQ only receives the Steam ID
-and never asks for a password. All network requests are listed in the app's network log.
-Game data comes only from Dota 2 Game State Integration (an official Valve mechanism) on the local computer.
+This program will not transfer any information to other networked systems unless specifically requested
+by the user or the person installing or operating it.
+
+- Game data comes only from Dota 2 Game State Integration (an official Valve mechanism) on the local computer.
+  The draft helper reads the hero portraits visible on the user's own screen. ROSHIQ does not read game memory,
+  inject code or press keys.
+- Online features are optional and can be turned off with one setting. When enabled, ROSHIQ requests public data
+  from OpenDota (api.opendota.com), public Steam profile data (steamcommunity.com), item icons from Valve's CDN,
+  and app and data updates from GitHub (hero builds, meta and lane statistics prepared weekly from OpenDota
+  and STRATZ by a GitHub Action in this repository).
+- Linking Steam uses the official Steam OpenID sign-in page; ROSHIQ only receives the Steam ID and never sees a password.
+- The AI match review works only when online features are enabled and the user requests a review. It sends the review numbers and a trimmed
+  copy of the public match from OpenDota, without nicknames or Steam IDs, to the ROSHIQ server
+  (Cloudflare Workers AI). The answer is stored locally with the review.
+- Match history and settings are stored on the user's computer. The diagnostics report is created only on request,
+  has Steam IDs and keys removed, and is never sent automatically.
+- Every network request is listed in the app's network log.
 
 ## Releases
 
-Signed binaries are built by GitHub Actions from this repository and published in GitHub Releases.
+Signed releases are published in [GitHub Releases](https://github.com/Baramobatare-hash/ROSHIQ/releases)
+together with `SHA256SUMS.txt`.

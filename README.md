@@ -238,3 +238,7 @@ C# 12 · .NET 8 · WPF · xUnit · GitHub Actions · Inno Setup. Сборка �
 ---
 
 <sub>ROSHIQ — фанатский проект и не связан с Valve Corporation. Dota 2 и Steam — товарные знаки Valve Corporation. Иконка ROSHIQ — фанатская стилизация, не официальный ассет Valve.</sub>
+
+## Лицензия и подпись
+
+ROSHIQ распространяется под лицензией [MIT](LICENSE). Правила подписи релизов — [Code signing policy](docs/code-signing-policy.md).
