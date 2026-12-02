@@ -11,22 +11,21 @@ m[i].l=1*new Date();
 for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
 k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
 })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114137127', 'ym');
-
 ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
 }
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114137127" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROSHIQ — бесплатный помощник для Dota 2 с разбором матча</title>
-<meta name="description" content="ROSHIQ — бесплатная программа для Dota 2 с открытым кодом. Напоминает про ТП, тайник и выкуп во время игры, подсказывает в драфте и честно разбирает матч после. Данные через Game State Integration, без чтения памяти игры.">
-<meta name="keywords" content="помощник для доты, оверлей dota 2, контрпики дота 2, разбор матча дота, подсказки дота 2, dota 2 helper">
+<title>ROSHIQ — бесплатный помощник для Dota 2: подсказки в матче и ИИ-тренер</title>
+<meta name="description" content="ROSHIQ — бесплатная программа для Dota 2 с открытым кодом. Подсказки во время игры, драфт и сборки по позициям, разбор матча от ИИ-тренера со сравнением с вашими же играми и игроками на том же герое. Данные через Game State Integration, без чтения памяти игры.">
+<meta name="keywords" content="помощник для доты, оверлей dota 2, разбор матча дота, ии тренер дота 2, контрпики дота 2, тир-лист по позициям, dota 2 helper">
 <link rel="canonical" href="https://baramobatare-hash.github.io/ROSHIQ/">
 <meta name="google-site-verification" content="aYhtsX2mCLVheOCA0Q3gJ-mr6I0mgysDNO6TRCV_06Q">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="ROSHIQ — меньше глупых смертей, больше выигранных линий">
-<meta property="og:description" content="Бесплатный помощник для Dota 2: подсказки во время игры и честный разбор после. Данные через GSI.">
+<meta property="og:title" content="ROSHIQ — подсказка в нужную минуту, разбор после матча">
+<meta property="og:description" content="Бесплатный помощник для Dota 2: подсказки во время игры и ИИ-тренер после. Открытый код, данные через GSI.">
 <meta property="og:image" content="https://baramobatare-hash.github.io/ROSHIQ/site/og.png">
 <meta property="og:url" content="https://baramobatare-hash.github.io/ROSHIQ/">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,903 +35,223 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap" rel="stylesheet">
 <script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
-<style>
-:root{--ink:#050505;--lime:#FF8A3D;--fine:rgba(5,5,5,.72);--grey:#AAA9A7;--soft:#C8C6C3;--line:#292623;--warn:#FFB547;--bad:#FF6B57}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
-body{background:var(--ink);color:#fff;font:400 18px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
-.w{max-width:1240px;margin:0 auto;padding:0 32px}
-@media (max-width:640px){.w{padding:0 20px}}
-
-/* первый экран */
-.hero{position:relative;overflow:hidden;isolation:isolate}
-.hero::before,.final::before{content:"";position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(ellipse at 24% 38%,color-mix(in srgb,var(--lime) 15%,transparent),transparent 47%),radial-gradient(ellipse at 58% 72%,color-mix(in srgb,var(--lime) 7%,transparent),transparent 40%);opacity:.85;transform:translate3d(-3%,-2%,0);animation:ambientGlow 18s ease-in-out infinite alternate}
-.final::before{animation-delay:-9s;opacity:.6}
-@keyframes ambientGlow{0%{transform:translate3d(-3%,-2%,0) scale(1);opacity:.65}50%{opacity:1}100%{transform:translate3d(5%,4%,0) scale(1.12);opacity:.8}}
-@media(prefers-reduced-motion:reduce){.hero::before,.final::before{animation:none;transform:none}}
-.stripe{position:absolute;top:0;bottom:0;right:-16vw;width:50vw;background:var(--lime);transform:skewX(-14deg);transform-origin:top}
-.hero.scroll-cut .stripe{translate:calc(var(--cut,0)*180px) 0}
-.hero.scroll-cut .main>div:first-child{translate:calc(var(--cut,0)*-54px) 0}
-.hero.scroll-cut .stickers{translate:calc(var(--cut,0)*72px) 0}
-.ghost{position:absolute;left:-2vw;bottom:-6vw;font-weight:900;font-size:30vw;letter-spacing:-.06em;line-height:.8;color:color-mix(in srgb,var(--lime) 6%,transparent);pointer-events:none;user-select:none}
-.nav{position:relative;z-index:3;display:flex;align-items:center;gap:14px;padding:26px 32px}
-.nav img{width:36px;height:36px;border-radius:9px}
-.nav .logo{font-weight:900;font-size:20px;text-decoration:none}
-.nav .sp{flex:1}
-.top-socials{display:flex;align-items:center;gap:6px}
-.top-socials a{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:36px;height:36px;border:1px solid #354338;border-radius:5px;text-decoration:none;color:#fff;transition:color .15s,background .15s,border-color .15s}
-.top-socials svg{width:20px;height:20px;fill:currentColor;flex:none}
-.top-socials span{display:none}
-.top-socials a:hover{background:var(--lime);color:var(--ink);border-color:var(--lime)}
-.top-socials .discord-nav{width:auto;padding:0 12px;border-color:var(--lime);color:var(--lime);font-size:13px;font-weight:800}
-@media(max-width:960px){.top-socials{order:9;flex-basis:100%;padding-top:10px;gap:10px}.top-socials a{width:auto;height:40px;padding:0 13px;font-size:13px;font-weight:700}.top-socials span{display:inline}}
-.nav nav{display:flex;gap:20px;font-weight:700;font-size:14px;color:#fff;background:var(--ink);padding:10px 16px;border-radius:4px}
-.nav nav a{text-decoration:none}
-.nav nav a:hover{text-decoration:underline}
-.nav .lang{background:var(--ink);color:#fff;border:0;border-radius:4px;font:700 13px Inter,sans-serif;padding:8px 12px;cursor:pointer}
-.hero .main{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;min-height:calc(100vh - 88px);max-height:900px;padding-bottom:60px}
-h1{font-weight:900;font-size:clamp(42px,4.5vw,64px);line-height:1.02;letter-spacing:-.035em;word-spacing:.04em;max-width:11em;text-wrap:balance}
-.hero p{margin-top:28px;font-size:20px;color:var(--soft);max-width:28em}
-.cta{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:36px}
-.btn{display:inline-block;background:#fff;color:var(--ink);font-weight:900;font-size:19px;text-decoration:none;padding:20px 32px;border-radius:4px;transition:transform .12s,box-shadow .12s}
-.btn:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--lime)}
-.cta small{color:var(--grey);font-size:15px;line-height:1.4}
-.eyebrow{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--grey);margin-bottom:22px}
-.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime)}
-.btn-secondary{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:800;text-decoration:none;padding:18px 0;border-bottom:1px solid var(--grey)}
-.btn-secondary::before{content:"↗";color:var(--lime);font-size:22px}
-.btn-secondary:hover{color:var(--lime)}
-.download-meta{display:block;margin-top:16px;color:var(--grey);font-size:14px;line-height:1.5}
-.proof{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:25px;color:var(--soft);font-size:13px;font-weight:600}
-.proof span::before{content:"✓";color:var(--lime);margin-right:7px}
-.menu-toggle{display:none;background:var(--ink);color:#fff;border:1px solid var(--line);border-radius:4px;padding:7px 10px;font:700 13px Inter,sans-serif;cursor:pointer}
-.mobile-share{display:none;margin-top:14px}
-.copy-link{background:transparent;color:var(--soft);border:0;border-bottom:1px solid var(--line);font:600 14px Inter,sans-serif;padding:8px 0;cursor:pointer}
-.copy-status{display:block;font-size:13px;color:var(--grey);margin-top:5px;overflow-wrap:anywhere}
-.portable-choice{margin-top:14px;color:var(--soft);font-size:14px}
-.portable-choice a{text-underline-offset:4px;font-weight:700}
-.portable-choice a:hover{color:var(--lime)}
-.start-link{display:inline-block;margin-top:16px;font-size:14px;font-weight:700;color:var(--soft);text-underline-offset:4px}
-.start-link:hover{color:var(--lime)}
-@media(max-width:960px){
-  .nav{flex-wrap:wrap;padding:20px;gap:10px}.nav .logo{font-size:18px}
-  .nav .menu-toggle{display:block}.nav nav{order:10;flex-basis:100%;display:none;padding:18px 0 4px;color:#fff;gap:16px 24px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:8px}
-  .nav nav.is-open{display:flex}.hero h1{max-width:13em}.mobile-share{display:block}
-}
-@media(max-width:420px){.nav img{width:28px;height:28px}.nav{gap:7px}.nav .logo{font-size:16px}.tp>button{padding:7px 8px}.nav .lang{padding:8px}.cta{gap:10px 20px}.btn{font-size:17px;padding:18px 24px}}
-/* счётчик скачиваний — живые цифры GitHub, без подставных значений */
-.dlc{display:flex;align-items:baseline;gap:10px;margin-top:8px;max-width:30em}
-.dlc[hidden]{display:none}
-.dlc b{font-weight:800;font-size:20px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
-.dlc span{color:var(--soft);font-size:15px;line-height:1.35}
-.dlc i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:7px;vertical-align:1px}
-@media (prefers-reduced-motion:no-preference){.dlc.bump b{animation:bump .6s ease-out}@keyframes bump{30%{color:var(--lime)}}}
-
-/* стикеры-подсказки на салатовой полосе */
-.stickers{position:relative;height:610px}
-.st{position:absolute;width:290px;background:var(--ink);color:#fff;border-radius:6px;padding:22px 22px 18px;box-shadow:12px 12px 0 rgba(10,15,11,.25)}
-.st b{display:block;font-weight:900;font-size:27px;line-height:1.02;letter-spacing:-.025em}
-.st span{display:block;margin-top:8px;font-size:15px;line-height:1.4;color:var(--grey)}
-.st em{position:absolute;top:-13px;left:18px;font-style:normal;font-weight:900;font-size:14px;background:var(--lime);color:var(--ink);padding:3px 9px;border-radius:3px}
-.st.warn em{background:var(--warn)}
-.st.bad em{background:var(--bad);color:#fff}
-.s1{left:0;top:30px;transform:rotate(-5deg)}
-.s2{right:0;top:170px;transform:rotate(4deg)}
-.s3{left:3%;top:320px;transform:rotate(-2deg)}
-.s4{right:3%;top:470px;transform:rotate(5deg);background:#fff;color:var(--ink)}
-.s4 span{color:#4C584E}
-.s4 em{background:var(--ink);color:#fff}
-.stamp{position:absolute;right:4%;top:-40px;width:126px;height:126px;border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center;text-align:center;font-weight:900;font-size:15px;line-height:1.1;color:var(--ink);transform:rotate(-14deg)}
-@media (prefers-reduced-motion:no-preference){
-  .st{animation:drop .55s cubic-bezier(.2,1.5,.4,1) both}
-  .s1{animation-delay:.2s}.s2{animation-delay:.45s}.s3{animation-delay:.7s}.s4{animation-delay:.95s}
-  @keyframes drop{from{opacity:0;translate:0 -36px}}
-}
-@media (max-width:960px){
-  .nav nav{display:none}
-  .stripe{top:auto;height:620px;bottom:0;right:-60vw;width:140vw;transform:skewY(-8deg);transform-origin:right}
-  .hero .main{grid-template-columns:1fr;min-height:0;max-height:none;padding-top:10px;padding-bottom:70px;gap:70px}
-  .stickers{height:auto;display:grid;gap:26px;padding:0 6px}
-  .st{position:relative;inset:auto;width:auto;max-width:420px}
-  .s2,.s4{justify-self:end}
-  .stamp{display:none}
-}
-@media(max-width:360px){.nav img{display:none}.nav{padding:18px 16px}.nav .logo{font-size:15px}.hero h1{font-size:34px}.eyebrow{font-size:10px}}
-
-
-/* темы — те же акценты и фоны, что в программе */
-html[data-acc=lime]{--lime:#B5FF4D} html[data-acc=crimson]{--lime:#FF4D5E} html[data-acc=violet]{--lime:#A78BFF} html[data-acc=azure]{--lime:#4DB8FF}
-html[data-acc=teal]{--lime:#3DF5D0} html[data-acc=gold]{--lime:#FFC93D} html[data-acc=orange]{--lime:#FF8A3D}
-html[data-bg=deep]{--ink:#050606;--line:#1A1E1B} html[data-bg=black]{--ink:#000;--line:#161917}
-.tp{position:relative}
-.tp>button{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:0;border-radius:4px;font:700 13px Inter,sans-serif;padding:7px 11px;cursor:pointer}
-.tp>button i{width:12px;height:12px;border-radius:50%;background:var(--lime);display:block}
-.tpp{position:absolute;right:0;top:calc(100% + 8px);z-index:10;width:272px;background:var(--ink);border:1px solid #2A352C;border-radius:6px;padding:14px;box-shadow:10px 10px 0 rgba(0,0,0,.35)}
-.tpp[hidden]{display:none}
-.tpp b{display:block;font-size:12px;font-weight:700;color:var(--grey);margin:0 0 8px}
-.tpp b+div{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.tpp div:last-child{margin-bottom:0}
-.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:var(--c);cursor:pointer;padding:0;box-shadow:0 0 0 1px #3A463C}
-.sw[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
-.bgo{flex:1;background:#1A211B;color:#fff;border:1px solid #2A352C;border-radius:4px;font:600 12.5px Inter,sans-serif;padding:7px 4px;cursor:pointer}
-.bgo[aria-pressed=true]{background:#fff;color:#0A0F0B}
-
-/* разделы */
-.block{padding:110px 0}
-.block.tight{padding-top:20px}
-h2{font-weight:900;font-size:clamp(38px,5.4vw,72px);line-height:.95;letter-spacing:-.04em}
-.rows{margin-top:56px;border-top:2px solid #fff}
-.row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px;padding:30px 0;border-bottom:1px solid var(--line);align-items:baseline}
-.row h3{font-weight:900;font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;line-height:1}
-.row p{color:var(--soft);max-width:34em}
-@media (max-width:760px){.row{grid-template-columns:1fr;gap:10px}}
-
-/* Карточки возможностей: следующая накрывает предыдущую при прокрутке. */
-.feature-stack{counter-reset:feature;display:grid;gap:24px;border-top:0;padding-bottom:20px;isolation:isolate}
-.feature-stack .row{counter-increment:feature;position:sticky;top:calc(var(--nav-height,76px) + 24px + var(--card-index)*12px);z-index:var(--card-index);min-height:280px;padding:60px 44px 42px;border:1px solid #354338;border-radius:16px;background:linear-gradient(115deg,color-mix(in srgb,var(--lime) 7%,transparent),transparent 70%),var(--ink);box-shadow:0 -12px 32px rgba(0,0,0,.18);align-content:center;align-items:center}
-.feature-stack .row::before{content:counter(feature,decimal-leading-zero) " / 03";position:absolute;top:22px;left:44px;color:var(--lime);font:800 12px/1 Inter,sans-serif;letter-spacing:.1em}
-.feature-stack .row h3{font-size:clamp(30px,3.6vw,46px);line-height:1.06;max-width:9em}
-.feature-stack .row p{font-size:20px;line-height:1.55}
-@media(max-width:760px){.feature-stack{gap:18px}.feature-stack .row{min-height:300px;padding:55px 24px 30px;top:calc(var(--nav-height,104px) + 16px + var(--card-index)*8px);gap:16px;border-radius:12px}.feature-stack .row::before{left:24px;top:23px}.feature-stack .row p{font-size:17px}.feature-stack .row h3{max-width:none}}
-@media(prefers-reduced-motion:reduce){.feature-stack .row{position:relative;top:auto}}
-
-.ban{background:var(--lime);color:var(--ink);padding:150px 0;clip-path:polygon(0 5vw,100% 0,100% calc(100% - 5vw),0 100%)}
-.ban.roll-ready{position:relative;overflow:hidden;clip-path:polygon(0 min(5vw,calc(var(--roll,1)*100%)),100% 0,100% max(0px,calc(var(--roll,1)*100% - 5vw)),0 calc(var(--roll,1)*100%))}
-.roll-edge{display:none;pointer-events:none}
-.roll-ready .roll-edge{display:block;position:absolute;z-index:2;left:-5%;width:110%;height:72px;top:calc(var(--roll,1)*100% - 2.5vw);transform:translateY(-50%) rotate(-2.86deg);background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--lime) 78%,#fff) 30%,var(--lime) 52%,color-mix(in srgb,var(--lime) 62%,#000) 84%,color-mix(in srgb,var(--lime) 28%,#000));box-shadow:0 -12px 28px rgba(0,0,0,.12);opacity:clamp(0,calc((1 - var(--roll,1))*12),1)}
-@media(max-width:960px){.hero.scroll-cut .stripe{translate:calc(var(--cut,0)*80px) 0}.hero.scroll-cut .main>div:first-child{translate:calc(var(--cut,0)*-18px) 0}.hero.scroll-cut .stickers{translate:calc(var(--cut,0)*24px) 0}.roll-ready .roll-edge{height:48px}}
-.ban .lead{margin-top:26px;font-size:21px;line-height:1.5;max-width:36em;font-weight:500}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:50px}
-.two h3{font-weight:900;font-size:26px;margin-bottom:16px}
-.two ul{list-style:none;display:grid;gap:12px}
-.two li{font-size:18px;font-weight:600;padding-left:32px;position:relative}
-.yes li::before{content:"✓";position:absolute;left:0;font-weight:900}
-.no li::before{content:"✕";position:absolute;left:0;font-weight:900}
-.ban .fine{margin-top:44px;font-size:16px;max-width:42em;color:var(--fine)}
-@media (max-width:760px){.two{grid-template-columns:1fr;gap:30px}}
-
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:56px;counter-reset:s}
-.step{counter-increment:s;border-top:2px solid #fff;padding-top:22px}
-.step::before{content:counter(s);display:block;font-weight:900;font-size:96px;line-height:.9;letter-spacing:-.05em;color:var(--lime);margin-bottom:14px}
-.step b{display:block;font-weight:900;font-size:26px;letter-spacing:-.02em;margin-bottom:8px}
-.step span{color:var(--soft)}
-kbd{font:800 .85em Inter,sans-serif;background:#fff;color:var(--ink);border-radius:3px;padding:1px 7px}
-@media (max-width:860px){.steps{grid-template-columns:1fr}}
-
-.news{margin-top:50px;border-top:2px solid #fff;list-style:none}
-.news li{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:26px 0;border-bottom:1px solid var(--line)}
-.news .v{font-weight:900;font-size:30px;letter-spacing:-.03em;color:var(--lime);line-height:1.1}
-.news b{font-weight:800;font-size:21px;display:block;margin-bottom:4px}
-.news span{color:var(--soft)}
-.all{display:inline-block;margin-top:26px;font-weight:700}
-.all:hover{color:var(--lime)}
-@media (max-width:600px){.news li{grid-template-columns:1fr;gap:6px}}
-
-.faq{margin-top:50px;border-top:2px solid #fff;max-width:920px}
-details{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;padding:24px 0;font-weight:800;font-size:clamp(20px,2.2vw,26px);letter-spacing:-.02em}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-weight:900;color:var(--lime);font-size:32px;line-height:.8}
-details[open] summary::after{content:"−"}
-summary:hover{color:var(--lime)}
-details p{color:var(--soft);padding:0 0 26px;max-width:44em}
-
-.final{position:relative;overflow:hidden;padding:120px 0 150px}
-.final .ghost{bottom:-6vw}
-.final .w{position:relative}
-.final h2{font-size:clamp(44px,7vw,100px)}
-.final .btn{margin-top:40px;background:var(--lime)}
-.final .btn:hover{box-shadow:5px 5px 0 #fff}
-footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--grey);font-size:15px}
-footer .w{display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between}
-footer nav{display:flex;flex-wrap:wrap;gap:10px;font-weight:700;color:#fff}
-footer nav a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:11px 15px;border:1px solid #354338;border-radius:6px;text-decoration:none;font-size:14px;transition:background .15s,color .15s,border-color .15s}
-footer nav a svg{width:23px;height:23px;flex:none;fill:currentColor}
-footer nav a:hover{color:var(--ink);background:var(--lime);border-color:var(--lime)}
-
-/* матч на ползунке */
-.sub{margin-top:22px;color:var(--soft);font-size:20px;max-width:34em}
-.mt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:56px;align-items:start}
-.clock{font-weight:900;font-size:clamp(84px,11vw,168px);line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.clock small{display:block;font-size:15px;letter-spacing:0;font-weight:700;color:var(--grey);margin-top:18px}
-.track{position:relative;margin-top:34px;padding-top:26px}
-.ticks{position:absolute;left:11px;right:11px;top:0;height:20px}
-.ticks button{position:absolute;top:0;width:10px;height:20px;margin-left:-5px;border:0;border-radius:2px;background:var(--c);cursor:pointer;padding:0;opacity:.55}
-.ticks button.on{opacity:1}
-.ticks button:hover{opacity:1;transform:scaleY(1.2)}
-.track input{width:100%;accent-color:var(--lime);height:22px;cursor:pointer}
-.scale{display:flex;justify-content:space-between;color:var(--grey);font-size:13px;font-weight:600;margin-top:4px;padding:0 4px}
-.play{margin-top:30px;background:var(--lime);color:var(--ink);border:0;border-radius:4px;font:900 17px Inter,sans-serif;padding:16px 26px;cursor:pointer;transition:transform .12s,box-shadow .12s}
-.play:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 #fff}
-.ovl{background:#060907;border:1px solid #2A352C;border-radius:8px;padding:22px;min-height:440px;box-shadow:14px 14px 0 color-mix(in srgb,var(--lime) 22%,transparent)}
-.ovl-h{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;color:var(--grey);padding-bottom:16px;border-bottom:1px solid var(--line)}
-.ovl-h i{width:9px;height:9px;border-radius:50%;background:var(--lime)}
-.ovl-h span{margin-left:auto;font-weight:600}
-.tip{position:relative;border-radius:6px;padding:20px 20px 18px;margin-top:22px;background:var(--ink);border-left:6px solid var(--c)}
-.tip em{font-style:normal;font-weight:900;font-size:13px;color:var(--ink);background:var(--c);border-radius:3px;padding:2px 8px}
-.tip b{display:block;font-weight:900;font-size:clamp(24px,2.4vw,32px);line-height:1.05;letter-spacing:-.025em;margin-top:12px}
-.tip span{display:block;color:var(--soft);margin-top:8px;font-size:16px}
-.tip.now{animation:tipin .35s ease-out}
-@keyframes tipin{from{opacity:0;translate:0 10px}}
-.hist{list-style:none;margin-top:20px;display:grid;gap:8px}
-.hist li{display:flex;gap:12px;color:var(--grey);font-size:15px;line-height:1.35}
-.hist li em{font-style:normal;font-weight:800;color:#fff;min-width:44px;font-variant-numeric:tabular-nums}
-.empty{color:var(--grey);margin-top:26px}
-.note{margin-top:18px;color:var(--grey);font-size:14px}
-.demo-label{display:inline-block;color:var(--lime);border:1px solid var(--line);border-radius:30px;padding:6px 12px;font-size:12px;font-weight:700;margin-bottom:24px}
-.moments{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.moment{display:flex;gap:8px;align-items:center;background:transparent;border:1px solid #354338;border-radius:5px;color:var(--soft);font:700 13px Inter,sans-serif;padding:11px 13px;cursor:pointer;min-height:44px}
-.moment small{font:600 11px ui-monospace,monospace;color:var(--grey)}
-.moment:hover{border-color:var(--lime);color:#fff}.moment[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
-.moment[aria-pressed=true] small{color:var(--ink)}
-.ovl-foot{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:24px;border-top:1px solid var(--line);padding-top:16px;color:var(--grey);font-size:12px}
-.ovl-foot kbd{font-size:10px;background:#27332a;color:#fff;padding:3px 6px;margin-right:5px}
-.demo-context{font-size:12px;color:var(--grey);letter-spacing:.04em;text-transform:uppercase;margin-top:18px}
-.ban-links{display:flex;flex-wrap:wrap;gap:14px 26px;margin-top:24px;font-size:15px;font-weight:800}
-.ban-links a{text-underline-offset:5px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (prefers-reduced-motion:reduce){.tip.now{animation:none}}
-@media (max-width:900px){
-  #match{padding:70px 0}#match h2{font-size:clamp(34px,6vw,54px)}
-  .mt{display:flex;flex-direction:column;gap:22px;margin-top:34px}
-  .mt>div:first-child{display:contents}.mt .clock{order:0;font-size:76px}
-  .mt .moments{order:1;margin-top:0}.mt .ovl{order:2;width:100%;min-height:0;box-shadow:7px 7px 0 color-mix(in srgb,var(--lime) 22%,transparent);padding:18px}
-  .mt .track{order:3;width:100%;margin-top:8px}.mt .play{order:4;margin-top:0}.mt .note{order:5;margin-top:0}
-  .mt .hist li:nth-child(n+3){display:none}
-}
-
-/* ролики */
-.vids{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:50px}
-.vid{position:relative;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:#000;border:1px solid #2A352C}
-.vid button{all:unset;cursor:pointer;position:absolute;inset:0;display:block}
-.vid img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
-.vid button:hover img{transform:scale(1.04)}
-.vid button:focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
-.vid .pl{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
-.vid .pl::before{content:"";border-left:20px solid var(--ink);border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
-.vid .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-weight:800;font-size:15px;line-height:1.25}
-.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-@media (max-width:900px){.vids{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-right:-20px}.vid{flex:0 0 62%;scroll-snap-align:start}}
-
-/* помощь */
-.help .row h3{font-size:clamp(22px,2.4vw,30px)}
-.help .row p b{color:#fff}
-.help code{font:700 .9em Inter,sans-serif;background:#1A211B;border:1px solid #2A352C;border-radius:3px;padding:1px 6px;color:#fff}
-.setup-steps .step{display:flex;flex-direction:column}
-.setup-steps .step::before{font-size:48px;margin-bottom:20px}
-.setup-steps .step>span{flex:1;font-size:16px;line-height:1.6}
-.setup-steps code{overflow-wrap:anywhere;font-size:.9em;color:#fff}
-.setup-image{display:block;margin-top:24px;border:1px solid #354338;border-radius:8px;overflow:hidden;text-decoration:none;background:#080d09}
-.setup-image img{display:block;width:100%;height:auto;aspect-ratio:746/633;object-fit:contain}
-.setup-image>span{display:block;padding:12px 14px;border-top:1px solid var(--line);color:var(--lime);font-size:12px;font-weight:700}
-.setup-image:hover{border-color:var(--lime)}
-.support-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:28px;max-width:920px;margin-top:32px;padding:30px;border:1px solid #354338;border-radius:10px;background:linear-gradient(120deg,color-mix(in srgb,var(--lime) 7%,transparent),transparent),var(--ink)}
-.support-card h3{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
-.support-card p{font-size:16px;line-height:1.65;color:var(--soft)}
-.support-actions{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
-.support-btn{font-size:15px;padding:16px 18px;background:var(--lime);max-width:280px}
-.support-fallback{color:var(--soft);font-size:13px;text-underline-offset:4px}
-@media(max-width:760px){.support-card{grid-template-columns:1fr;padding:24px}.support-actions{gap:14px}.support-btn{max-width:100%}}
-/* Навигация вне анимированного первого экрана: остаётся доступной при прокрутке. */
-html{scroll-padding-top:calc(var(--nav-height,76px) + 24px)}
-.nav.site-nav{position:sticky;top:0;z-index:50;padding:14px 32px;background:color-mix(in srgb,var(--ink) 95%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
-.header-download{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 15px;background:var(--lime);color:var(--ink);font-size:14px;font-weight:800;border:1px solid var(--lime);border-radius:5px;text-decoration:none;white-space:nowrap}
-.header-download:hover{background:#fff;border-color:#fff}
-.hero .main{min-height:calc(100svh - var(--nav-height,76px))}
-.hero .stamp{top:0}
-@media(min-width:961px) and (max-width:1200px){.nav.site-nav{gap:9px;padding:12px 20px}.site-nav nav{gap:12px;padding:8px;font-size:12px}.site-nav .logo{font-size:18px}.site-nav .top-socials a{width:32px;height:32px}}
-@media(max-width:960px){.nav.site-nav{padding:12px 20px;gap:8px}.site-nav .top-socials{order:9;flex:1;flex-basis:auto;padding-top:0}.site-nav .top-socials a{padding:0 10px;gap:7px}.site-nav .header-download{order:9}.hero .main{min-height:0}.site-nav nav.is-open{max-height:40svh;overflow-y:auto}}
-@media(max-width:360px){.nav.site-nav{padding:10px 16px}.site-nav .top-socials span{display:none}.site-nav .top-socials a{width:40px;padding:0}}
-@media(max-width:360px){.site-nav .top-socials a.discord-nav{width:auto;padding:0 8px}}
-
-/* Реальный интерфейс приложения: изображения открываются крупнее без тяжёлого плеера. */
-#screens{padding:76px 0}
-.screen-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
-.screen-tabs button{padding:13px 19px;min-height:46px;border:1px solid #354338;border-radius:6px;background:transparent;color:var(--soft);font:700 15px Inter,sans-serif;cursor:pointer}
-.screen-tabs button[aria-selected=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
-.screen-tabs button:hover{border-color:var(--lime)}
-.screen-panel{margin-top:20px;border:1px solid #354338;border-radius:12px;overflow:hidden;background:var(--ink)}
-.screen-panel[hidden]{display:none}
-.screen-panel a{display:block;text-decoration:none}
-.screen-panel img{display:block;width:100%;height:auto;aspect-ratio:1660/970;object-fit:contain;background:#050505}
-.screen-panel figcaption{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:20px 24px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
-.screen-panel figcaption .screen-zoom{color:var(--lime);font-size:13px;white-space:nowrap}
-.screens-note{margin-top:16px;font-size:13px;color:var(--grey)}
-.audience{display:grid;grid-template-columns:1fr 1.25fr;align-items:start;gap:28px;padding:26px 0;margin-bottom:56px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.audience h3{font-size:clamp(22px,2.4vw,30px);line-height:1.2;letter-spacing:-.025em;max-width:15em}
-.audience p{font-size:16px;line-height:1.65;color:var(--soft)}
-@media(max-width:760px){.audience{grid-template-columns:1fr;gap:14px;margin-bottom:38px}.block{padding:76px 0}.feature-stack .row{min-height:270px}}
-/* Свечение работает только у видимого края страницы; прокрутка не запускает постоянную перерисовку. */
-.hero::before,.final::before{animation-play-state:paused}
-.hero.motion-visible::before,.final.motion-visible::before{animation-play-state:running}
-.project-extra{border:1px solid #354338;border-radius:8px;padding:0 24px}
-.project-extra>summary{font-size:22px;padding:24px 0}
-.project-extra-content .block{padding:24px 0 42px}
-.project-extra-content .w{padding:0;max-width:none}
-.project-extra-content h2{font-size:36px}
-.project-extra-content .vids,.project-extra-content .news{margin-top:26px}
-@media(max-width:640px){.hero .stickers .s2,.hero .stickers .s4{display:none}.hero .stripe{height:350px}.hero .main{gap:48px}.project-extra{padding:0 18px}}
-@media(max-width:640px){.screen-panel{border-radius:8px}.screen-panel figcaption{padding:16px;font-size:14px}.screen-tabs button{padding:12px 14px;font-size:14px}}
-</style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ROSHIQ", "description": "Бесплатный помощник для Dota 2 с открытым кодом: подсказки во время игры, автодрафт, сборки и разбор матча.", "applicationCategory": "GameApplication", "operatingSystem": "Windows 10, Windows 11", "softwareVersion": "0.24.1", "url": "https://baramobatare-hash.github.io/ROSHIQ/", "downloadUrl": "https://github.com/Baramobatare-hash/ROSHIQ/releases/latest", "image": "https://baramobatare-hash.github.io/ROSHIQ/site/og.png", "inLanguage": ["ru", "en"], "isAccessibleForFree": true, "license": "https://github.com/Baramobatare-hash/ROSHIQ", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RUB"}, "sameAs": ["https://github.com/Baramobatare-hash/ROSHIQ", "https://vk.ru/roshiq", "https://www.youtube.com/channel/UC3xilUrjDyh56-WjvLwdOFQ", "https://www.tiktok.com/@baramobatare", "https://discord.gg/BhZTcTFwuM"]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Нужен ли интернет?", "acceptedAnswer": {"@type": "Answer", "text": "Нет. Без интернета работают драфт, сборки, таймеры, подсказки и итог матча. Интернет нужен для статистики OpenDota и обновлений, его можно выключить одной галочкой."}}, {"@type": "Question", "name": "Могут ли забанить?", "acceptedAnswer": {"@type": "Answer", "text": "Гарантий не даст никто: Valve программу не проверяла. ROSHIQ получает данные через Game State Integration — интерфейс самой Dota 2 — и смотрит на экран драфта. Он не читает память игры, не внедряет код и не нажимает клавиши."}}, {"@type": "Question", "name": "Сколько стоит?", "acceptedAnswer": {"@type": "Answer", "text": "Нисколько. Ни подписок, ни рекламы, ни платных функций. Код открыт — любой может посмотреть, что внутри."}}, {"@type": "Question", "name": "Нашёл ошибку или есть идея", "acceptedAnswer": {"@type": "Answer", "text": "Напиши в комментариях под роликами, в сообществе ВКонтакте или открой issue на GitHub."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ROSHIQ","description":"Бесплатный помощник для Dota 2 с открытым кодом: подсказки во время игры, драфт, сборки по позициям и разбор матча от ИИ-тренера.","applicationCategory":"GameApplication","operatingSystem":"Windows 10, Windows 11","url":"https://baramobatare-hash.github.io/ROSHIQ/","downloadUrl":"https://github.com/Baramobatare-hash/ROSHIQ/releases/latest","image":"https://baramobatare-hash.github.io/ROSHIQ/site/og.png","inLanguage":["ru","en"],"isAccessibleForFree":true,"license":"https://github.com/Baramobatare-hash/ROSHIQ","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"},"sameAs":["https://github.com/Baramobatare-hash/ROSHIQ","https://vk.ru/roshiq","https://t.me/ROSHIQHELP","https://www.youtube.com/channel/UC3xilUrjDyh56-WjvLwdOFQ","https://www.tiktok.com/@baramobatare","https://discord.gg/BhZTcTFwuM"]}</script>
+<link rel="stylesheet" href="site/site.css?v=0400">
 </head>
 <body>
+<a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
 
-  <div class="nav site-nav">
-    <img id="logo" src="site/logo-orange.png" alt="" width="36" height="36"><a class="logo" href="#top">ROSHIQ</a>
-    <div class="top-socials">
-      <a class="discord-nav" aria-label="Discord ROSHIQ" href="https://discord.gg/BhZTcTFwuM" data-goal="discord" target="_blank" rel="noopener noreferrer">Discord ↗</a>
-      <a aria-label="ВКонтакте" href="https://vk.ru/roshiq" data-goal="vk" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.785 17.241C6.658 17.241 3.163 13.044 3.017 6.054h3.07c.101 5.13 2.364 7.303 4.157 7.751V6.054h2.89v4.425c1.77-.19 3.63-2.207 4.258-4.425h2.89c-.482 2.733-2.499 4.75-3.933 5.58 1.434.672 3.73 2.431 4.604 5.607H17.77c-.683-2.128-2.386-3.775-4.637-3.999v3.999z"/></svg><span data-i18n="vk">ВКонтакте</span></a>
-      <a aria-label="GitHub" href="https://github.com/Baramobatare-hash/ROSHIQ" data-goal="github" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .75a11.25 11.25 0 0 0-3.558 21.924c.563.103.768-.244.768-.542 0-.267-.01-.975-.015-1.914-3.13.68-3.79-1.508-3.79-1.508-.512-1.3-1.25-1.646-1.25-1.646-1.022-.7.078-.686.078-.686 1.13.08 1.725 1.16 1.725 1.16 1.004 1.721 2.634 1.224 3.276.936.102-.728.393-1.224.714-1.506-2.499-.284-5.126-1.25-5.126-5.565 0-1.23.44-2.235 1.16-3.022-.116-.285-.503-1.43.111-2.98 0 0 .945-.303 3.094 1.155A10.8 10.8 0 0 1 12 6.177c.956.005 1.919.129 2.82.379 2.148-1.458 3.09-1.155 3.09-1.155.616 1.55.229 2.695.113 2.98.722.787 1.158 1.792 1.158 3.022 0 4.326-2.632 5.278-5.139 5.557.404.35.764 1.044.764 2.105 0 1.52-.014 2.746-.014 3.118 0 .301.203.651.774.54A11.25 11.25 0 0 0 12 .75z"/></svg><span>GitHub</span></a>
+<nav class="nav" aria-label="Главное меню">
+  <div class="w nav-in">
+    <a class="logo" href="#top" aria-label="ROSHIQ — наверх"><img class="lg" src="site/logo-orange.png" alt="" width="28" height="28"><span>ROSHIQ</span></a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks"><span data-en="Menu">Меню</span></button>
+    <div class="nav-links" id="navLinks">
+      <a href="#match" data-en="In the match">В матче</a>
+      <a href="#coach" data-en="AI coach">ИИ-тренер</a>
+      <a href="#inside" data-en="Features">Возможности</a>
+      <a href="#new" data-en="What’s new">Что нового</a>
+      <a href="help.html" data-en="Help">Помощь</a>
     </div>
-    <span class="sp"></span>
-    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="siteNav" data-i18n="menu">Меню</button>
-    <nav id="siteNav" aria-label="Разделы"><a href="#match" data-i18n="n0">Как работает</a><a href="#what" data-i18n="n1">Что внутри</a><a href="#ban" data-i18n="n2">Данные и безопасность</a><a href="#help" data-i18n="n3">Помощь</a></nav>
-    <a class="header-download" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-i18n="shortDownload">Скачать</a>
-    <div class="tp"><button type="button" id="tpBtn" aria-expanded="false" aria-controls="tpp"><i></i><span data-i18n="tp">Тема</span></button>
-      <div class="tpp" id="tpp" hidden><b data-i18n="tpa">Цвет</b><div id="tpAcc"></div><b data-i18n="tpb">Фон</b><div id="tpBg"></div></div></div>
-    <button class="lang" type="button" id="lang">EN</button>
+    <div class="nav-tools">
+      <div class="tp"><button type="button" id="tpBtn" aria-expanded="false" aria-controls="tpp"><i></i><span data-en="Theme">Тема</span></button>
+        <div class="tpp" id="tpp" hidden><b data-en="Colour">Цвет</b><div id="tpAcc"></div><b data-en="Background">Фон</b><div id="tpBg"></div></div></div>
+      <button class="lang" type="button" id="lang" aria-label="Switch to English">EN</button>
+      <a class="btn btn-s" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-en="Download">Скачать</a>
+    </div>
   </div>
+</nav>
 
+<main id="main">
 <header class="hero" id="top">
-  <div class="stripe" aria-hidden="true"></div>
-  <div class="ghost" aria-hidden="true">ROSHIQ</div>
-  <div class="w main">
-    <div>
-      <div class="eyebrow">DOTA 2 · WINDOWS · OPEN SOURCE</div>
-      <h1 data-i18n="h1">Меньше глупых смертей. Больше выигранных линий.</h1>
-      <p data-i18n="p1">Подсказки в нужный момент. Одна главная ошибка после матча. И понятная цель на следующую игру.</p>
+  <div class="w hero-in">
+    <div class="hero-copy">
+      <h1><span data-en="The right hint">Подсказка</span><br><span data-en="at the right minute.">в нужную минуту.</span><br><span class="dim" data-en="A coach after the match.">Тренер после матча.</span></h1>
+      <p class="lead" data-en="ROSHIQ watches your Dota 2 match and nudges you only when it matters: no TP, falling behind on last hits, short on buyback. After the game the AI coach finds the one mistake that cost the most and gives you a single goal for the next match.">ROSHIQ следит за матчем в Dota 2 и подсказывает, только когда это важно: нет ТП, отстаёте по добиваниям, не хватает на выкуп. После игры ИИ-тренер находит ошибку, которая стоила дороже всего, и даёт одну цель на следующий матч.</p>
       <div class="cta">
-        <a class="btn" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-i18n="dl">Скачать для Windows</a>
-        <a class="btn-secondary" href="#screens" data-i18n="see">Посмотреть программу</a>
-        <a class="btn-secondary" href="https://discord.gg/BhZTcTFwuM" data-goal="discord" data-i18n="discordJoin" target="_blank" rel="noopener noreferrer">Вступить в Discord</a>
+        <a class="btn" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download"><span data-en="Download for Windows">Скачать для Windows</span></a>
+        <a class="link" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-portable data-goal="portable" data-en="Portable .zip, no install">Портативная версия .zip</a>
       </div>
-      <small class="download-meta" data-i18n="dls">Windows 10 и 11.<br>Права администратора не нужны.</small>
-      <div class="portable-choice"><a href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-portable data-goal="portable" data-i18n="portable">Портативная версия (.zip) — без установки</a></div>
-      <a class="start-link" href="#start" data-i18n="startLink">Как запустить в первый раз ↗</a>
-      <a class="start-link" style="display:table;margin-top:10px" href="app/" data-goal="webapp" data-i18n="webappLink">Разобрать любой матч онлайн — без установки ↗</a>
-      <a class="start-link" style="display:table;margin-top:6px" href="https://t.me/RoshiqAppBot/app" target="_blank" rel="noopener" data-goal="tgbot" data-i18n="tgbotLink">Или в Telegram — @RoshiqAppBot ↗</a>
-      <div class="proof"><span data-i18n="free">Бесплатно, без подписки</span><span data-i18n="local">История хранится на ПК</span></div>
-      <div class="mobile-share"><button type="button" class="copy-link" id="copyLink" data-i18n="copy">Скопировать ссылку для ПК</button><span class="copy-status" id="copyStatus" role="status"></span></div>
+      <p class="meta" id="dlMeta" data-en="Windows 10 and 11. Free, no admin rights needed.">Windows 10 и 11. Бесплатно, права администратора не нужны.</p>
+      <ul class="facts">
+        <li data-en="Free forever">Бесплатно навсегда</li>
+        <li data-en="Open source">Открытый код</li>
+        <li data-en="No memory reading">Без чтения памяти игры</li>
+      </ul>
     </div>
-    <div class="stickers" aria-label="Примеры подсказок ROSHIQ">
-      <div class="stamp" aria-hidden="true" data-i18n="stamp">БЕСПЛАТНО<br>И ОТКРЫТО</div>
-      <div class="st warn s1"><em>4:12</em><b data-i18n="k1">Нет ТП в кармане</b><span data-i18n="k1s">напомнит, пока ты не ушёл на линию</span></div>
-      <div class="st s2"><em>10:00</em><b data-i18n="k2">Отстаёшь на 8 добиваний</b><span data-i18n="k2s">от своих же игр на этой роли — не от про-игроков</span></div>
-      <div class="st bad s3"><em>31:40</em><b data-i18n="k3">Не хватает 420 на выкуп</b><span data-i18n="k3s">предупредит, пока есть время дофармить</span></div>
-      <div class="st s4"><em data-i18n="k4e">после игры</em><b data-i18n="k4">Одна главная ошибка</b><span data-i18n="k4s">и цель на следующий матч вместо простыни советов</span></div>
-    </div>
+
+    <figure class="demo" id="match" aria-label="Демонстрация подсказок ROSHIQ во время матча">
+      <div class="screen" id="screen">
+        <div class="terrain" aria-hidden="true"></div>
+        <div class="hud-top" aria-hidden="true"><span class="clock" id="clock">0:00</span></div>
+        <div class="widget" aria-hidden="true">
+          <div class="wg-h"><img class="lg" src="site/logo-orange.png" alt="" width="14" height="14"><b>ROSHIQ</b><span class="wg-k">F8</span></div>
+          <div class="wg-row"><span id="wgItemLbl">До Power Treads</span><b id="wgItem">1 400</b></div>
+          <div class="bar"><i id="wgBar"></i></div>
+          <div class="wg-row sm"><span id="wgNextLbl" data-en="Next">Дальше</span><b id="wgNext">Руны силы 6:00</b></div>
+        </div>
+        <div class="mini" aria-hidden="true"><i class="me" style="left:30%;top:62%"></i><i style="left:18%;top:78%"></i><i style="left:44%;top:70%"></i><i class="e" style="left:62%;top:30%"></i><i class="e" style="left:76%;top:20%"></i></div>
+        <div class="hint" id="hint" role="status" aria-live="polite">
+          <span class="hint-t" id="hintT">0:30</span>
+          <b id="hintH">Тяжёлая линия</b>
+          <span id="hintP">Против этого героя линию чаще проигрывают. Играйте от вышки.</span>
+        </div>
+        <div class="done" id="done" hidden>
+          <b data-en="Match over">Матч окончен</b>
+          <span data-en="The review is ready: one main mistake and a goal for the next game.">Разбор готов: одна главная ошибка и цель на следующую игру.</span>
+          <a href="#coach" data-en="See the review">Смотреть разбор</a>
+        </div>
+      </div>
+      <div class="timeline">
+        <button type="button" class="play" id="play" aria-label="Пауза"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg></button>
+        <div class="track" id="track"><i id="trackFill"></i></div>
+      </div>
+      <figcaption data-en="A demo of how hints appear, not a recording of a real game. Situations and numbers are illustrative.">Демонстрация того, как появляются подсказки, а не запись игры. Ситуации и цифры условные.</figcaption>
+    </figure>
   </div>
 </header>
 
-<main>
-
-<section class="block" id="screens">
-  <div class="w">
-    <aside class="audience" id="for-whom">
-      <h3 data-i18n="audienceTitle">Для тех, кто хочет играть внимательнее.</h3>
-      <p data-i18n="audienceText">Если забываешь про ТП и выкуп, путаешься в сборках или не понимаешь, что исправить после матча — здесь есть помощь. Решения и управление героем остаются за тобой.</p>
-    </aside>
-    <span class="demo-label" data-i18n="screensLabel">Настоящий интерфейс ROSHIQ</span>
-    <h2 data-i18n="screensTitle">Вот что ты откроешь.</h2>
-    <p class="sub" data-i18n="screensIntro">Сборка до матча. Понятный разбор после. Посмотри программу до установки.</p>
-    <div class="screen-tabs" role="tablist" aria-label="Экраны программы" id="screenTabs">
-      <button type="button" role="tab" id="screenTab-build" aria-controls="screen-build" aria-selected="true" data-screen="build" data-i18n="screenBuild">Сборка героя</button>
-      <button type="button" role="tab" id="screenTab-review" aria-controls="screen-review" aria-selected="false" tabindex="-1" data-screen="review" data-i18n="screenReview">Разбор матча</button>
+<section class="coach" id="coach">
+  <div class="w coach-in">
+    <div class="coach-copy">
+      <h2 data-en="Not a wall of advice. One mistake and one goal.">Не простыня советов. Одна ошибка и одна цель.</h2>
+      <p data-en="After the match ROSHIQ goes through it minute by minute: lane, deaths with and without a trade, item timings, gold when you died. The AI coach explains what cost the most and what went well.">После матча ROSHIQ разбирает игру по минутам: линию, смерти с разменом и без, тайминги предметов, золото в момент смерти. ИИ-тренер объясняет, что стоило дороже всего и что получилось.</p>
+      <p data-en="Your numbers are compared with your own games on this hero and role, and with other players on the same hero. So supports aren’t scolded for last hits, and the goal is within reach.">Цифры сравниваются с вашими же играми на этом герое и роли и с другими игроками на том же герое. Поэтому саппорта не ругают за добивания, а цель — достижимая.</p>
+      <ul class="coach-links">
+        <li><a href="app/" data-goal="webapp" data-en="Review any match online, no install">Разобрать любой матч онлайн, без установки</a></li>
+        <li><a href="https://t.me/RoshiqAppBot/app" target="_blank" rel="noopener" data-goal="tgbot" data-en="Or right in Telegram: @RoshiqAppBot">Или прямо в Telegram: @RoshiqAppBot</a></li>
+      </ul>
     </div>
-    <figure class="screen-panel" role="tabpanel" id="screen-build" aria-labelledby="screenTab-build">
-      <a href="site/screens/build.webp?v=0194" target="_blank" rel="noopener noreferrer">
-        <img src="site/screens/build-480.webp?v=0194" srcset="site/screens/build-480.webp?v=0194 480w, site/screens/build-960.webp?v=0194 960w, site/screens/build.webp?v=0194 1660w" sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 1240px) calc(100vw - 64px), 1176px" width="1660" height="970" loading="lazy" decoding="async" alt="Окно ROSHIQ 0.19.4: сборка Juggernaut и предметы по этапам матча.">
-      </a>
-      <figcaption><span data-i18n="screenBuildCaption">Предметы под героя и роль — с пояснениями и этапами игры.</span><a class="screen-zoom" href="site/screens/build.webp?v=0194" target="_blank" rel="noopener noreferrer" data-i18n="screenZoom">Открыть крупнее ↗</a></figcaption>
-    </figure>
-    <figure class="screen-panel" role="tabpanel" id="screen-review" aria-labelledby="screenTab-review" hidden>
-      <a href="site/screens/review-mistake.webp?v=0194" target="_blank" rel="noopener noreferrer">
-        <img src="site/screens/review-mistake-480.webp?v=0194" srcset="site/screens/review-mistake-480.webp?v=0194 480w, site/screens/review-mistake-960.webp?v=0194 960w, site/screens/review-mistake.webp?v=0194 1660w" sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 1240px) calc(100vw - 64px), 1176px" width="1660" height="970" loading="lazy" decoding="async" alt="Окно ROSHIQ 0.19.4: история матчей Ogre Magi, выводы и цель на следующую игру. ID матча скрыт.">
-      </a>
-      <figcaption><span data-i18n="screenReviewCaption">Пример: подсказку про телепорт пропустили → цель внимательнее реагировать в следующем матче.</span><a class="screen-zoom" href="site/screens/review-mistake.webp?v=0194" target="_blank" rel="noopener noreferrer" data-i18n="screenZoom">Открыть крупнее ↗</a></figcaption>
-    </figure>
-    <p class="screens-note" data-i18n="screensNote">Скриншоты ROSHIQ 0.19.4. ID матча скрыт. Нажми на изображение, чтобы рассмотреть детали.</p>
-  </div>
-</section>
 
-<section class="block" id="match">
-  <div class="w">
-    <span class="demo-label" data-i18n="demoLabel">Интерактивный пример · без установки</span>
-    <h2 data-i18n="h2m">Одна подсказка.<br>В нужный момент.</h2>
-    <p class="sub" data-i18n="mp">Выбери ситуацию или прокрути матч. Посмотри, о чём ROSHIQ напомнит и чем это поможет.</p>
-    <div class="mt">
-      <div>
-        <div class="clock" id="mClock" aria-hidden="true">4:12</div>
-        <div class="moments" role="group" aria-label="Ситуации матча" id="mMoments">
-          <button class="moment" type="button" data-time="252" aria-pressed="true"><small>04:12</small><span data-i18n="momentTP">Телепорт</span></button>
-          <button class="moment" type="button" data-time="600" aria-pressed="false"><small>10:00</small><span data-i18n="momentFarm">Фарм</span></button>
-          <button class="moment" type="button" data-time="1445" aria-pressed="false"><small>24:05</small><span data-i18n="momentRosh">Рошан</span></button>
-          <button class="moment" type="button" data-time="1900" aria-pressed="false"><small>31:40</small><span data-i18n="momentBuy">Выкуп</span></button>
-          <button class="moment" type="button" data-time="2700" aria-pressed="false"><small>45:00</small><span data-i18n="momentAfter">После матча</span></button>
-        </div>
-        <div class="track">
-          <div class="ticks" id="mTicks"></div>
-          <input type="range" id="mRange" min="0" max="2700" step="1" value="252" aria-label="Время матча">
-          <div class="scale" aria-hidden="true"><span>0:00</span><span>15:00</span><span>30:00</span><span>45:00</span></div>
-        </div>
-        <button class="play" type="button" id="mPlay" data-i18n="mpl">Запустить матч</button>
-        <p class="note" data-i18n="demoNote">Это демонстрация подсказок, не запись игры. Ситуации и цифры условные; внешний вид панели в программе может отличаться.</p>
+    <article class="review" aria-label="Пример разбора матча">
+      <header class="rv-h">
+        <div><small data-en="Match review">Разбор матча</small><b data-en="Mid, 41:12, loss">Мид, 41:12, поражение</b></div>
+        <div class="score" aria-label="Оценка 58 из 100"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="sc" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="58 100"/></svg><span>58</span></div>
+      </header>
+      <div class="rv-block bad">
+        <small data-en="Where it went wrong">Где была ошибка</small>
+        <p data-en="Three deaths without a TP between 18:00 and 27:00. Each time the team fought without you: about 2,100 gold lost and the bottom tier-2 tower.">Три смерти без ТП с 18:00 до 27:00. Каждый раз команда дралась без вас: около 2 100 золота и нижняя вторая вышка.</p>
       </div>
-      <div class="ovl" aria-live="polite">
-        <div class="ovl-h"><i></i>ROSHIQ<span data-i18n="mov">пример подсказок</span></div>
-        <div class="demo-context" id="mContext"></div>
-        <div id="mNow"></div>
-        <ul class="hist" id="mHist"></ul>
-        <div class="ovl-foot"><span><kbd>F8</kbd><span data-i18n="hideHint">показать / скрыть</span></span><span><kbd>Ctrl + F8</kbd><span data-i18n="detailHint">подробнее в игре</span></span></div>
+      <div class="rv-block good">
+        <small data-en="What went well">Что получилось</small>
+        <p data-en="You won the lane: 11 more last hits by 10:00 than your usual on this role.">Линия выиграна: к 10:00 на 11 добиваний больше вашей обычной нормы на этой роли.</p>
+      </div>
+      <div class="bench">
+        <small data-en="Last hits by 10:00">Добивания к 10:00</small>
+        <div class="bm"><span data-en="This match">Этот матч</span><i style="--v:.82"></i><b>58</b></div>
+        <div class="bm"><span data-en="Your usual">Ваша норма</span><i style="--v:.66"></i><b>47</b></div>
+        <p class="pct" data-en="Better than 72% of players on this hero">Лучше, чем у 72% игроков на этом герое</p>
+      </div>
+      <div class="goal">
+        <small data-en="Goal for the next match">Цель на следующий матч</small>
+        <b data-en="After 5:00 always carry a TP. ROSHIQ will remind you if it’s missing.">После 5:00 ТП всегда с собой. Если его нет, ROSHIQ напомнит.</b>
+      </div>
+      <footer data-en="Example. The numbers are illustrative.">Пример. Цифры условные.</footer>
+    </article>
+  </div>
+</section>
+
+<section class="inside" id="inside">
+  <div class="w">
+    <h2 data-en="Before, during and after the match.">До матча, во время и после.</h2>
+    <div class="cols">
+      <div class="col">
+        <h3 data-en="Before">До матча</h3>
+        <ul>
+          <li data-en="Draft: reads visible picks and suggests heroes for your role, with a short reason.">Драфт: видит открытые пики и предлагает героев под вашу роль с коротким объяснением.</li>
+          <li data-en="Tier list by position for your ranks, updated weekly (STRATZ and OpenDota).">Тир-лист по позициям в ваших рангах, обновляется раз в неделю (STRATZ и OpenDota).</li>
+          <li data-en="Builds for each position and stage of the game.">Сборки для каждой позиции и стадии игры.</li>
+          <li data-en="Lane outlook against a specific hero: how often that lane is won or lost.">Итоги линии против конкретного героя: как часто её выигрывают и проигрывают.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3 data-en="During">В игре</h3>
+        <ul>
+          <li data-en="A transparent overlay: F8 hides it, clicks go through to the game.">Прозрачный оверлей: F8 прячет его, клики проходят в игру.</li>
+          <li data-en="Gold to the next item, and it knows what’s already in your stash or on the courier.">Золото до следующего предмета, и он видит, что уже лежит на складе или едет курьером.</li>
+          <li data-en="Ctrl+F9 skips an item that doesn’t fit this game.">Ctrl+F9 пропускает предмет, который не подходит в этой игре.</li>
+          <li data-en="Hints depend on the stage of the game and on your role.">Подсказки зависят от стадии игры и от вашей роли.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3 data-en="After">После матча</h3>
+        <ul>
+          <li data-en="Review with a 0–100 score, the match minute by minute and the AI coach.">Разбор с оценкой от 0 до 100, ход матча по минутам и ИИ-тренер.</li>
+          <li data-en="Profile: approximate rating even before calibration, and the trend.">Профиль: примерный рейтинг даже до калибровки и его динамика.</li>
+          <li data-en="Week summary: games, win rate, best hero, mistake of the week.">Итоги недели: игры, винрейт, лучший герой, ошибка недели.</li>
+          <li data-en="History is stored on your PC.">История хранится у вас на компьютере.</li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
-<section class="block" id="what">
-  <div class="w">
-    <h2 data-i18n="h2a">Что внутри</h2>
-    <p class="sub" data-i18n="stackIntro">От первого пика до следующего матча — помощь на каждом этапе.</p>
-    <div class="rows feature-stack">
-      <div class="row"><h3 data-i18n="r1">До матча</h3><p data-i18n="r1p">Разбери видимые пики, выбери героя под свою роль и подготовь сборку. У рекомендаций есть короткое объяснение.</p></div>
-      <div class="row"><h3 data-i18n="r2">Во время игры</h3><p data-i18n="r2p">Оставь нужные напоминания на прозрачной панели. Её можно скрыть клавишей F8, а клики проходят в игру.</p></div>
-      <div class="row"><h3 data-i18n="r3">После матча</h3><p data-i18n="r3p">Разбери главную ошибку, выбери одну цель и проверь результат в следующих играх. Сравнение — с твоими матчами на той же роли.</p></div>
+
+<section class="safe" id="safe">
+  <div class="w safe-in">
+    <div>
+      <h2 data-en="Only what the game shows you.">Только то, что игра показывает вам.</h2>
+      <p data-en="Match time, hero, gold and inventory come through Game State Integration, Dota 2’s own interface. The draft is read from the hero portraits visible on the pick screen. OpenDota statistics are optional.">Время матча, героя, золото и инвентарь ROSHIQ получает через Game State Integration — интерфейс самой Dota 2. Драфт читается по видимым портретам героев на экране выбора. Статистика OpenDota — по желанию.</p>
+      <p class="fine" data-en="ROSHIQ is an independent open-source project. Valve has not reviewed or endorsed it.">ROSHIQ — независимый проект с открытым кодом. Valve его не проверяла и не одобряла.</p>
+      <a class="link" href="https://github.com/Baramobatare-hash/ROSHIQ/tree/main/src" target="_blank" rel="noopener" data-en="Read the source code">Посмотреть исходный код</a>
+    </div>
+    <div class="dd">
+      <div><h3 data-en="Does">Делает</h3><ul>
+        <li data-en="uses data the game sends by itself">берёт данные, которые игра отправляет сама</li>
+        <li data-en="shows hints over the game and in its own window">показывает подсказки поверх игры и в своём окне</li>
+        <li data-en="keeps everything on your PC">хранит всё у вас на компьютере</li>
+        <li data-en="logs every network request so you can see it">записывает каждое обращение в сеть в журнал</li></ul></div>
+      <div class="no"><h3 data-en="Doesn’t">Не делает</h3><ul>
+        <li data-en="read game memory or inject code">не читает память игры и не внедряет код</li>
+        <li data-en="press keys or control your hero">не нажимает клавиши и не управляет героем</li>
+        <li data-en="show anything hidden from you in the game">не показывает скрытое от вас в игре</li>
+        <li data-en="ask for your Steam password">не просит пароль от Steam</li></ul></div>
     </div>
   </div>
 </section>
 
-<section class="ban" id="ban">
-  <div class="roll-edge" aria-hidden="true"></div>
+<section class="new" id="new">
   <div class="w">
-    <h2 data-i18n="h2b">Твои данные.<br>Понятные правила.</h2>
-    <p class="lead" data-i18n="bl">Время матча, героя, золото и инвентарь ROSHIQ получает через Game State Integration — интерфейс самой Dota 2. Автодрафт распознаёт видимые портреты героев на экране выбора. Публичная статистика OpenDota подключается по желанию.</p>
-    <div class="two">
-      <div class="yes"><h3 data-i18n="yh">Делает</h3><ul>
-        <li data-i18n="y1">получает данные, которые игра отправляет сама</li>
-        <li data-i18n="y2">показывает подсказки поверх игры и в своём окне</li>
-        <li data-i18n="y3">по желанию берёт публичную статистику OpenDota</li>
-        <li data-i18n="y4">хранит всё у тебя на компьютере</li></ul></div>
-      <div class="no"><h3 data-i18n="nh">Не делает</h3><ul>
-        <li data-i18n="x1">не читает память игры и не внедряет код</li>
-        <li data-i18n="x2">не нажимает клавиши и не управляет героем</li>
-        <li data-i18n="x3">не показывает то, что скрыто от тебя в игре</li>
-        <li data-i18n="x4">не просит пароль от Steam</li></ul></div>
+    <div class="new-h">
+      <h2 data-en="What’s new">Что нового</h2>
+      <p id="dlCount" class="fine"></p>
     </div>
-    <p class="fine" data-i18n="bf">ROSHIQ — независимый проект с открытым кодом. Valve его не проверяла и не одобряла. Устройство программы можно проверить в исходниках.</p>
-    <div class="ban-links"><a href="https://github.com/Baramobatare-hash/ROSHIQ/tree/main/src" data-goal="github" data-i18n="source">Посмотреть исходный код ↗</a><a href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="github" data-i18n="releaseFiles">Файлы релиза и контрольные суммы ↗</a></div>
+    <ol class="rel" id="rel">
+      <li><b>0.33</b><span data-en="A more personal AI coach, clearer hints, stash tracking, Ctrl+F9 to skip an item.">ИИ-тренер стал личнее, советы понятнее, учёт склада, пропуск предмета по Ctrl+F9.</span></li>
+      <li><b>0.32</b><span data-en="Lane outlook against a specific hero.">Итоги линии против конкретного героя.</span></li>
+      <li><b>0.30</b><span data-en="Live charts and week summary.">Живые графики и итоги недели.</span></li>
+      <li><b>0.26</b><span data-en="AI explains the mistakes of a match.">ИИ объясняет ошибки матча.</span></li>
+    </ol>
+    <a class="link" href="https://github.com/Baramobatare-hash/ROSHIQ/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-en="Full changelog">Вся история изменений</a>
   </div>
 </section>
 
-<section class="block" id="why">
-  <div class="w">
-    <h2 data-i18n="h2w">Чем ROSHIQ отличается</h2>
-    <p class="sub" data-i18n="whyIntro">Похожие помощники для Dota есть. Вот что у нас по-другому.</p>
-    <div class="rows">
-      <div class="row"><h3 data-i18n="w1">Бесплатно навсегда</h3><p data-i18n="w1p">Без подписки, пробного периода и платных функций. Не нужен ни аккаунт, ни вход — скачал и играешь.</p></div>
-      <div class="row"><h3 data-i18n="w2">Открытый код</h3><p data-i18n="w2p">Любой может проверить, что программа делает и куда ходит в сеть. Все запросы видны в журнале внутри программы.</p></div>
-      <div class="row"><h3 data-i18n="w3">Только то, что видно в игре</h3><p data-i18n="w3p">Подсказки строятся на данных, которые Dota отдаёт сама. Мы не обещаем показать врагов в тумане войны и не обещаем гарантированный рейтинг.</p></div>
-      <div class="row"><h3 data-i18n="w4">Разбор, а не стена советов</h3><p data-i18n="w4p">После матча — ход игры по минутам, смерти с разменом и без, оценка от 0 до 100 и одна главная цель на следующую игру.</p></div>
-      <div class="row"><h3 data-i18n="w5">Работает и без установки</h3><p data-i18n="w5p">Любой матч можно разобрать онлайн по ID или профилю — <a href="app/" data-goal="webapp">прямо в браузере</a>.</p></div>
+<section class="final" id="final">
+  <div class="w final-in">
+    <h2 data-en="Your next match, with ROSHIQ.">Следующий матч — уже с ним.</h2>
+    <div class="cta">
+      <a class="btn" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-en="Download for Windows">Скачать для Windows</a>
+      <a class="link" href="help.html#start" data-en="How to set it up">Как настроить в первый раз</a>
     </div>
-  </div>
-</section>
-
-<section class="block" id="start">
-  <div class="w">
-    <h2 data-i18n="h2c">Первый запуск.<br>Три простых шага.</h2>
-    <p class="sub" data-i18n="startIntro">Скачай установщик или распакуй ZIP и открой Roshiq.exe. Дальше программа проведёт по настройке. Изображения можно открыть крупнее.</p>
-    <div class="steps setup-steps">
-      <div class="step"><b data-i18n="s1">Выбери язык и роль</b><span data-i18n="s1p">В мастере первого запуска выбери язык, оформление и свою обычную роль. Всё можно изменить позже.</span><a class="setup-image" href="site/screens/setup-welcome.webp?v=0194" target="_blank" rel="noopener noreferrer"><img src="site/screens/setup-welcome-480.webp?v=0194" srcset="site/screens/setup-welcome-480.webp?v=0194 480w, site/screens/setup-welcome.webp?v=0194 746w" sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1240px) calc((100vw - 128px) / 3), 370px" width="746" height="593" loading="lazy" decoding="async" alt="Первый запуск ROSHIQ: выбор языка и оформления."><span data-i18n="screenZoom">Открыть крупнее ↗</span></a></div>
-      <div class="step"><b data-i18n="s2">Подключи Dota 2</b><span data-i18n="s2p">На шаге «Связь с игрой» нажми «Настроить связь с игрой». Затем перезапусти Dota 2. Если данные не приходят, проверь параметр запуска <code>-gamestateintegration</code>.</span><a class="setup-image" href="site/screens/setup-connect.webp?v=0194" target="_blank" rel="noopener noreferrer"><img src="site/screens/setup-connect-480.webp?v=0194" srcset="site/screens/setup-connect-480.webp?v=0194 480w, site/screens/setup-connect.webp?v=0194 746w" sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1240px) calc((100vw - 128px) / 3), 370px" width="746" height="593" loading="lazy" decoding="async" alt="Шаг связи с игрой: кнопка настройки GSI и напоминание о перезапуске Dota 2."><span data-i18n="screenZoom">Открыть крупнее ↗</span></a></div>
-      <div class="step"><b data-i18n="s3">Проверь связь</b><span data-i18n="s3p">Открой «Настройки → Диагностика» или «Что не так?» на обзоре. Если связь не работает, здесь будут причины и кнопки исправления. В Dota выбери «Окно без рамки»; панель включается <kbd>F8</kbd>.</span><a class="setup-image" href="site/screens/setup-check.webp?v=0194" target="_blank" rel="noopener noreferrer"><img src="site/screens/setup-check-480.webp?v=0194" srcset="site/screens/setup-check-480.webp?v=0194 480w, site/screens/setup-check.webp?v=0194 706w" sizes="(max-width: 860px) calc(100vw - 40px), (max-width: 1240px) calc((100vw - 128px) / 3), 370px" width="706" height="633" loading="lazy" decoding="async" alt="Пример диагностики ROSHIQ при отсутствии связи с игрой: причины и кнопки исправления."><span data-i18n="screenZoom">Открыть крупнее ↗</span></a></div>
+    <div class="community">
+      <a href="https://t.me/ROSHIQHELP" target="_blank" rel="noopener" data-goal="tg"><b>Telegram</b><span data-en="news and giveaways">новости и розыгрыши</span></a>
+      <a href="https://discord.gg/BhZTcTFwuM" target="_blank" rel="noopener" data-goal="discord"><b>Discord</b><span data-en="chat and help">общение и помощь</span></a>
+      <a href="https://vk.ru/roshiq" target="_blank" rel="noopener" data-goal="vk"><b data-en="VK">ВКонтакте</b><span data-en="community">сообщество</span></a>
+      <a href="https://www.youtube.com/channel/UC3xilUrjDyh56-WjvLwdOFQ" target="_blank" rel="noopener" data-goal="youtube"><b>YouTube</b><span data-en="videos">ролики</span></a>
+      <a href="https://github.com/Baramobatare-hash/ROSHIQ" target="_blank" rel="noopener" data-goal="github"><b>GitHub</b><span data-en="code and issues">код и ошибки</span></a>
     </div>
-    <p class="screens-note" data-i18n="setupNote">На третьем изображении — диагностика, когда всё настроено. Если что-то не так, там будут причина и кнопка исправления.</p>
-  </div>
-</section>
-
-<section class="block tight" id="project-extra">
-  <div class="w"><details class="project-extra" id="projectMore"><summary data-i18n="projectMore">Ролики и новости проекта</summary><div class="project-extra-content">
-<section class="block tight" id="video">
-  <div class="w">
-    <h2 data-i18n="h2v">Ролики</h2>
-    <div class="vids" id="vids"></div>
-    <a class="all" href="https://www.youtube.com/channel/UC3xilUrjDyh56-WjvLwdOFQ/shorts" data-goal="youtube" data-i18n="vall">Все ролики на YouTube</a>
-  </div>
-</section>
-
-<section class="block tight" id="new">
-  <div class="w">
-    <h2 data-i18n="h2d">Что нового</h2>
-    <ul class="news">
-      <li><span class="v">0.24.0</span><div><b data-i18n="v1">Новый оверлей</b><span data-i18n="v1d">Виджет: главное, золото до предмета и ближайшие события. Важные советы — крупной карточкой, а в драке обычные советы ждут. Калибровка под твой экран.</span></div></li>
-      <li><span class="v">0.23.0</span><div><b data-i18n="v2">Тир-лист по позициям</b><span data-i18n="v2d">Какие герои сейчас сильны на каждой позиции в твоих рангах, кто в мете и кем их контрить.</span></div></li>
-      <li><span class="v">0.22.1</span><div><b data-i18n="v3">Разбор любого матча</b><span data-i18n="v3d">По ID или ссылке — в программе, в браузере или в Telegram через @RoshiqAppBot.</span></div></li>
-    </ul>
-    <a class="all" href="https://github.com/Baramobatare-hash/ROSHIQ/blob/main/CHANGELOG.md" data-goal="github" data-i18n="all">Вся история изменений</a>
-  </div>
-</section>
-
-  </div></details></div>
-</section>
-
-<section class="block tight help" id="help">
-  <div class="w">
-    <h2 data-i18n="h2h">Если что-то не так</h2>
-    <div class="faq help-faq">
-      <details><summary data-i18n="h1q">Windows пишет «Компьютер защищён»</summary><p data-i18n="h1a">Нажми <b>«Подробнее»</b> → <b>«Выполнить в любом случае»</b>. У программы пока нет платной цифровой подписи, поэтому Windows её не узнаёт. Файл можно сверить с <code>SHA256SUMS.txt</code> на странице релиза.</p></details>
-      <details><summary data-i18n="h2q">Подсказки в игре не появляются</summary><p data-i18n="h2a2">Открой <b>Настройки → Диагностика</b>. Она проверит связь с игрой, порт и параметр запуска <code>-gamestateintegration</code> — рядом с проблемой будет кнопка «Исправить». Потом перезапусти Dota 2: связь включается только при запуске игры.</p></details>
-      <details><summary data-i18n="h3q">Панели не видно поверх игры</summary><p data-i18n="h3a">Переключи Dota 2 в режим <b>«Окно без рамки»</b> (Настройки → Видео). Поверх полноэкранного режима прозрачные окна не рисуются. Показать или скрыть панель — <kbd>F8</kbd>.</p></details>
-      <details><summary data-i18n="h4q">Как привязать Steam</summary><p data-i18n="h4a">Обычно ничего делать не нужно: после первого матча аккаунт привяжется из игры сам. Или <b>Настройки → Steam</b>: «Найти Steam на этом ПК» либо «Войти через Steam» — вход идёт на сайте Steam, пароль ROSHIQ не видит.</p></details>
-      <details><summary data-i18n="h5q">Матчи и статистика не подтягиваются</summary><p data-i18n="h5a">OpenDota не видит скрытую историю. В Dota 2: <b>Настройки → Параметры → Социальные</b> → включи «Общедоступная история матчей», сыграй матч и обнови профиль в ROSHIQ.</p></details>
-      <details><summary data-i18n="h6q">Ничего не помогло</summary><p data-i18n="h6a"><b>Настройки → Диагностика → «Собрать отчёт»</b> — один zip с журналами, без Steam ID и ключей. Пришли его в сообщения <a href="https://vk.ru/roshiq" data-goal="vk">группы ВКонтакте</a> и опиши, что случилось.</p></details>
-    </div>
-    <aside class="support-card" id="support">
-      <div><h3 data-i18n="supportTitle">Не нашёл решение?</h3><p data-i18n="supportText">В программе открой <b>Настройки → Диагностика → «Собрать отчёт»</b>. Приложи получившийся ZIP к сообщению и напиши, что произошло. Программа удаляет из отчёта Steam ID и ключи; сама его никуда не отправляет.</p></div>
-      <div class="support-actions"><a class="btn support-btn" href="https://vk.me/roshiq" target="_blank" rel="noopener noreferrer" data-goal="vk" data-i18n="reportProblem">Сообщить о проблеме в ВК ↗</a><a class="support-fallback" href="https://vk.ru/roshiq" target="_blank" rel="noopener noreferrer" data-goal="vk" data-i18n="supportGroup">Открыть группу ВКонтакте</a></div>
-    </aside>
-  </div>
-</section>
-
-<section class="block tight" id="faq">
-  <div class="w">
-    <h2 data-i18n="h2e">Вопросы</h2>
-    <div class="faq">
-      <details><summary data-i18n="q1">Нужен ли интернет?</summary><p data-i18n="a1">Нет. Без интернета работают драфт, сборки, таймеры, подсказки и итог матча. Интернет нужен для статистики OpenDota и обновлений, его можно выключить одной галочкой.</p></details>
-      <details><summary data-i18n="q6">Могут ли забанить?</summary><p data-i18n="a6">Гарантий не даст никто: Valve программу не проверяла. ROSHIQ получает данные через Game State Integration — интерфейс самой Dota 2 — и смотрит на экран драфта. Он не читает память игры, не внедряет код и не нажимает клавиши.</p></details>
-      <details><summary data-i18n="q4">Сколько стоит?</summary><p data-i18n="a4">Нисколько. Ни подписок, ни рекламы, ни платных функций. Код открыт — любой может посмотреть, что внутри.</p></details>
-      <details><summary data-i18n="q5">Нашёл ошибку или есть идея</summary><p data-i18n="a5">Напиши в комментариях под роликами, в сообществе ВКонтакте или открой issue на GitHub.</p></details>
-    </div>
-  </div>
-</section>
-
-<section class="final">
-  <div class="ghost" aria-hidden="true">ROSHIQ</div>
-  <div class="w">
-    <h2 data-i18n="h2f">Следующий матч — уже с ним.</h2>
-    <a class="btn" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-i18n="dl">Скачать для Windows</a>
-    <div class="portable-choice"><a href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-portable data-goal="portable" data-i18n="portable">Портативная версия (.zip) — без установки</a></div>
   </div>
 </section>
 </main>
 
-<footer>
-  <div class="w">
-    <nav aria-label="Социальные сети">
-      <a href="https://discord.gg/BhZTcTFwuM" data-goal="discord" target="_blank" rel="noopener noreferrer"><span>Discord ↗</span></a>
-      <a href="https://vk.ru/roshiq" data-goal="vk" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.785 17.241C6.658 17.241 3.163 13.044 3.017 6.054h3.07c.101 5.13 2.364 7.303 4.157 7.751V6.054h2.89v4.425c1.77-.19 3.63-2.207 4.258-4.425h2.89c-.482 2.733-2.499 4.75-3.933 5.58 1.434.672 3.73 2.431 4.604 5.607H17.77c-.683-2.128-2.386-3.775-4.637-3.999v3.999z"/></svg><span data-i18n="vk">ВКонтакте</span></a>
-      <a href="https://github.com/Baramobatare-hash/ROSHIQ" data-goal="github" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .75a11.25 11.25 0 0 0-3.558 21.924c.563.103.768-.244.768-.542 0-.267-.01-.975-.015-1.914-3.13.68-3.79-1.508-3.79-1.508-.512-1.3-1.25-1.646-1.25-1.646-1.022-.7.078-.686.078-.686 1.13.08 1.725 1.16 1.725 1.16 1.004 1.721 2.634 1.224 3.276.936.102-.728.393-1.224.714-1.506-2.499-.284-5.126-1.25-5.126-5.565 0-1.23.44-2.235 1.16-3.022-.116-.285-.503-1.43.111-2.98 0 0 .945-.303 3.094 1.155A10.8 10.8 0 0 1 12 6.177c.956.005 1.919.129 2.82.379 2.148-1.458 3.09-1.155 3.09-1.155.616 1.55.229 2.695.113 2.98.722.787 1.158 1.792 1.158 3.022 0 4.326-2.632 5.278-5.139 5.557.404.35.764 1.044.764 2.105 0 1.52-.014 2.746-.014 3.118 0 .301.203.651.774.54A11.25 11.25 0 0 0 12 .75z"/></svg><span>GitHub</span></a>
-      <a href="https://www.youtube.com/channel/UC3xilUrjDyh56-WjvLwdOFQ" data-goal="youtube" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M21.6 6.2c-.23-.86-.9-1.53-1.76-1.76C18.28 4.02 12 4.02 12 4.02s-6.28 0-7.84.42A2.5 2.5 0 0 0 2.4 6.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 5.8c.23.86.9 1.53 1.76 1.76 1.56.42 7.84.42 7.84.42s6.28 0 7.84-.42a2.5 2.5 0 0 0 1.76-1.76A26 26 0 0 0 22 12a26 26 0 0 0-.4-5.8ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg><span>YouTube</span></a>
-      <a href="https://www.tiktok.com/@baramobatare" data-goal="tiktok" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.6 2c.3 2.7 1.8 4.3 4.4 4.5v3.1a9 9 0 0 1-4.4-1.3v7.1a6.4 6.4 0 1 1-5.5-6.3v3.2a3.2 3.2 0 1 0 2.3 3.1V2h3.2Z"/></svg><span>TikTok</span></a>
-    </nav>
-    <div class="dlc" id="dlc" hidden title=""><b id="dlcN">0</b><span data-i18n="dlc">скачиваний с GitHub — включая обновления</span></div>
-    <span data-i18n="legal">ROSHIQ не связан с Valve. Dota 2 — товарный знак Valve Corporation.<br>Посещения сайта считает Яндекс Метрика (cookie).</span>
+<footer class="foot">
+  <div class="w foot-in">
+    <span>ROSHIQ</span>
+    <a href="help.html" data-en="Help and FAQ">Помощь и вопросы</a>
+    <a href="https://www.tiktok.com/@baramobatare" target="_blank" rel="noopener">TikTok</a>
+    <p data-en="ROSHIQ is not affiliated with Valve. Dota 2 is a trademark of Valve Corporation. Site visits are counted by Yandex Metrica (cookies).">ROSHIQ не связан с Valve. Dota 2 — товарный знак Valve Corporation. Посещения сайта считает Яндекс Метрика (cookie).</p>
   </div>
 </footer>
 
-<script>
-// Русский всегда по умолчанию; английский — только по кнопке EN.
-const EN={tp:"Theme",tpa:"Colour",tpb:"Background",n0:"How it works",n1:"What’s inside",n2:"Data & safety",n3:"Help",
-menu:"Menu",see:"Try the demo",free:"Free, no subscription",local:"History stays on your PC",copy:"Copy the link for your PC",
-demoLabel:"Interactive example · no installation",demoNote:"This illustrates the tips; it is not a game recording. Situations and numbers are examples; the panel in the app may look different.",
-momentTP:"Teleport",momentFarm:"Farm",momentRosh:"Roshan",momentBuy:"Buyback",momentAfter:"After the game",hideHint:"show / hide",detailHint:"details in game",
-source:"Explore the source code ↗",releaseFiles:"Release files & checksums ↗",
-h2m:"Scroll through a match",mp:"Move the slider to see what ROSHIQ tells you during a game, and when. This is an example: a carry, numbers are made up.",mpl:"Play the match",mov:"in-game panel · F8",h2v:"Videos",vall:"All videos on YouTube",h2h:"If something’s wrong",h1q:"Windows says it protected your PC",h1a:"Click <b>“More info”</b> → <b>“Run anyway”</b>. The app doesn’t have a paid code signature yet, so Windows doesn’t recognise it. You can check the file against <code>SHA256SUMS.txt</code> on the release page.",h2q:"No tips in the game",h2a2:"Open <b>Settings → Diagnostics</b>. It checks the game connection, the port and the <code>-gamestateintegration</code> launch option, with a “Fix” button next to any problem. Then restart Dota 2: the connection only starts when the game launches.",h3q:"The panel isn’t visible over the game",h3a:"Switch Dota 2 to <b>“Borderless window”</b> (Settings → Video). Transparent windows can’t be drawn over exclusive fullscreen. <kbd>F8</kbd> shows or hides the panel.",h4q:"How to link Steam",h4a:"Usually you don’t need to: after your first match the account is linked from the game. Or <b>Settings → Steam</b>: “Find Steam on this PC” or “Sign in with Steam” — you sign in on Steam’s own site, ROSHIQ never sees your password.",h5q:"Matches and stats don’t load",h5a:"OpenDota can’t see a hidden history. In Dota 2: <b>Settings → Options → Social</b> → turn on “Expose public match data”, play a match and refresh the profile in ROSHIQ.",h6q:"Nothing helped",h6a:"<b>Settings → Diagnostics → “Create report”</b> — one zip with logs, without your Steam ID or keys. Send it to the <a href=\"https://vk.ru/roshiq\" data-goal=\"vk\">VK community</a> messages and describe what happened.",
-h1:"Fewer silly deaths. More lanes won.",
-p1:"Tips at the right moment. One main mistake after the match. And a clear goal for your next game.",
-dl:"Download for Windows",dlc:"downloads from GitHub — the counter updates itself",dls:"Windows 10 and 11.<br>No admin rights needed.",stamp:"FREE<br>AND OPEN",
-k1:"No TP on you",k1s:"a reminder before you walk to lane",k2:"8 last hits behind",k2s:"your own games on this role — not pro players",
-k3:"420 short of buyback",k3s:"a warning while there’s still time to farm",k4e:"after the game",k4:"One main mistake",k4s:"and a goal for the next match instead of a wall of tips",
-h2a:"What’s inside",r1:"Draft",r1p:"Counters and partners for your role, with a short “why”. Knows which heroes you play most.",
-r2:"In-game panel",r2p:"A transparent panel over Dota: runes, Roshan, TP, stash, buyback. Clicks pass through it.",
-r3:"Match review",r3p:"What went well and one main mistake. Carries vs carries, supports vs supports — only your own games.",
-r4:"Builds and timings",r4p:"Items by game phase, what people build right now, and your own key item timings.",
-r5:"Goals",r5p:"One concrete goal for your next game — and a history that shows whether you keep it.",
-r6:"No fuss",r6p:"Hides when Dota starts, detects your role and updates with one button, no reinstall.",
-h2b:"Your data.<br>Clear rules.",bl:"ROSHIQ receives match time, hero, gold and inventory through Game State Integration, Dota 2’s own interface. Auto-draft recognises visible hero portraits on the pick screen. Public OpenDota statistics are optional.",
-yh:"Does",y1:"receives data the game sends on its own",y2:"shows tips over the game and in its window",y3:"optionally uses public OpenDota stats",y4:"keeps everything on your PC",
-nh:"Doesn’t",x1:"no memory reading, no code injection",x2:"no key presses, no hero control",x3:"shows nothing the game hides from you",x4:"never asks for your Steam password",
-bf:"ROSHIQ is an independent open-source project. Valve hasn’t reviewed or approved it. You can inspect how the app works in the source code.",
-h2c:"Three minutes and you’re in",s1:"Download",s1p:"the installer and run it. No separate .NET install needed.",s2:"Set up",s2p:"language, role and game connection — the connection is one button.",
-s3:"Play",s3p:"restart Dota 2. <kbd>F8</kbd> toggles the panel.",
-h2d:"What’s new",v1:"New overlay",v1d:"A widget with the main pick, gold to your next item and upcoming events. Important advice as a large card, and regular advice waits during fights. Calibrated to your screen.",
-v2:"Tier list by position",v2d:"Which heroes are strong right now in each position at your ranks, which are meta, and who counters them.",
-v3:"Review any match",v3d:"By ID or link: in the app, in your browser, or in Telegram via @RoshiqAppBot.",all:"Full changelog",
-h2e:"Questions",q1:"Do I need internet?",a1:"No. Draft, builds, timers, tips and the match summary work offline. Internet is for OpenDota stats and updates — one checkbox turns it off.",
-q2:"I can’t see the panel over the game",a2:"Switch Dota 2 to “Borderless window” (Settings → Video). Transparent windows can’t be drawn over exclusive fullscreen.",
-q3:"Windows says it protected my PC",a3:"Click “More info” → “Run anyway”. The app doesn’t have a paid code signature yet. You can check the file with SHA256SUMS.txt on the release page.",
-q6:"Can I get banned?",a6:"Nobody can promise that: Valve hasn’t reviewed the app. ROSHIQ gets data through Game State Integration — Dota 2’s own interface — and looks at the draft screen. It doesn’t read game memory, inject code or press keys.",
-q4:"How much is it?",a4:"Nothing. No subscriptions, ads or paid features. The code is open — anyone can see what’s inside.",
-q5:"Found a bug or have an idea",a5:"Comment under the videos, write in the VK community or open an issue on GitHub.",
-h2f:"Your next match — with it.",vk:"VK",legal:"ROSHIQ isn’t affiliated with Valve. Dota 2 is a trademark of Valve Corporation.<br>Visits are counted with Yandex Metrica (cookies)."};
-EN.h2m="One tip.<br>At the right moment.";
-EN.mp="Pick a situation or move through the match. See what ROSHIQ reminds you about, and why it helps.";
-EN.mov="example tips";
-EN.see="See the app";
-EN.shortDownload="Download";
-EN.screensLabel="The real ROSHIQ interface";
-EN.screensTitle="Here’s what you’ll open.";
-EN.screensIntro="Builds before the match. A clear review after. Explore the app before installing.";
-EN.screenBuild="Hero build";EN.screenReview="Match review";
-EN.screenBuildCaption="Items for your hero and role, with explanations and game stages.";
-EN.screenReviewCaption="A missed teleport reminder becomes a goal for the next match.";
-EN.screenZoom="Open full size ↗";
-EN.screensNote="Screenshots of ROSHIQ 0.19.4. The match ID is hidden. Click an image to see the details.";
-EN.portable="Portable version (.zip) — no installation";
-EN.webappLink="Review any match online — no install ↗";EN.tgbotLink="Or in Telegram — @RoshiqAppBot ↗";
-EN.h2w="What makes ROSHIQ different";EN.whyIntro="There are other Dota helpers. Here's what we do differently.";
-EN.w1="Free forever";EN.w1p="No subscription, trial or paid features. No account or sign-in — download and play.";
-EN.w2="Open source";EN.w2p="Anyone can check what the app does and where it connects. Every request is listed in the app's network log.";
-EN.w3="Only what the game shows";EN.w3p="Tips are built on data Dota sends on its own. We don't promise to show enemies in the fog of war or a guaranteed rating.";
-EN.w4="A review, not a wall of tips";EN.w4p="After the match: the game minute by minute, traded and untraded deaths, a 0–100 score and one main goal for your next game.";
-EN.w5="Works without installing too";EN.w5p="Review any match online by ID or profile — <a href=\"app/\" data-goal=\"webapp\">right in the browser</a>.";
-EN.startLink="First launch guide ↗";
-EN.h2c="First launch.<br>Three simple steps.";
-EN.startIntro="Download the installer or extract the ZIP and open Roshiq.exe. The app guides you through setup. Open the images to see them full size.";
-EN.s1="Choose language and role";
-EN.s1p="In the first-launch wizard, choose your language, appearance and usual role. You can change everything later.";
-EN.s2="Connect Dota 2";
-EN.s2p="At the game connection step, click “Set up game connection”. Then restart Dota 2. If data does not arrive, check the <code>-gamestateintegration</code> launch option.";
-EN.s3="Check the connection";
-EN.s3p="Open “Settings → Diagnostics” or “What’s wrong?” on the dashboard. If the connection fails, it shows the causes and fix buttons. Use Borderless window in Dota; <kbd>F8</kbd> toggles the panel.";
-EN.setupNote="The third image shows diagnostics with everything set up. If something is wrong, you will see the cause and a fix button there.";
-EN.supportTitle="Still need help?";
-EN.supportText="In the app, open <b>Settings → Diagnostics → “Create report”</b>. Attach the ZIP to your message and describe what happened. The app removes Steam IDs and keys from the report; it never sends it automatically.";
-EN.reportProblem="Report a problem on VK ↗";
-EN.discordJoin="Join the Discord";
-EN.supportGroup="Open the VK community";
-EN.audienceTitle="For players who want to pay attention.";
-EN.audienceText="If you forget TP or buyback, get lost in builds, or wonder what to improve after a match, there’s help here. Decisions and control of your hero stay with you.";
-EN.r1="Before the match";EN.r1p="Review visible picks, choose a hero for your role and prepare a build. Recommendations come with a short explanation.";
-EN.r2="During the game";EN.r2p="Keep the reminders you need on a transparent panel. F8 hides it, and clicks pass through to the game.";
-EN.r3="After the match";EN.r3p="Review the main mistake, choose one goal and check your progress in the next games. Comparisons use your own matches on the same role.";
-EN.projectMore="Project videos and updates";
-EN.stackIntro="From the first pick to your next match — help at every stage.";
-document.querySelectorAll('.feature-stack .row').forEach((card,index)=>card.style.setProperty('--card-index',index));
-const RU={};document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.dataset.i18n;if(!(k in RU))RU[k]=e.innerHTML;});
-let lang='ru';
-function setLang(l){lang=l;const d=l==='en'?EN:RU;
-  document.querySelectorAll('[data-i18n]').forEach(e=>{const v=d[e.dataset.i18n];if(v!=null)e.innerHTML=v;});
-  document.documentElement.lang=l;document.getElementById('lang').textContent=l==='en'?'RU':'EN';
-  document.getElementById('siteNav').setAttribute('aria-label',l==='en'?'Sections':'Разделы');
-  document.getElementById('mMoments').setAttribute('aria-label',l==='en'?'Match situations':'Ситуации матча');
-  document.getElementById('screenTabs').setAttribute('aria-label',l==='en'?'App screens':'Экраны программы');
-  document.querySelector('#screen-build img').alt=l==='en'?'ROSHIQ 0.19.4: Juggernaut build and items by game stage.':'Окно ROSHIQ 0.19.4: сборка Juggernaut и предметы по этапам матча.';
-  document.querySelector('#screen-review img').alt=l==='en'?'ROSHIQ 0.19.4: Ogre Magi match review and a goal for the next game; match ID hidden.':'Окно ROSHIQ 0.19.4: разбор матча Ogre Magi и цель на следующую игру; ID скрыт.';
-  try{localStorage.setItem('roshiq-site-lang',l)}catch(e){}}
-document.getElementById('lang').addEventListener('click',()=>{setLang(lang==='ru'?'en':'ru');paintThemes()});
-try{if(localStorage.getItem('roshiq-site-lang')==='en')setLang('en')}catch(e){}
-const menuToggle=document.getElementById('menuToggle'),siteNav=document.getElementById('siteNav');
-function menuOpen(open){siteNav.classList.toggle('is-open',open);menuToggle.setAttribute('aria-expanded',String(open))}
-menuToggle.addEventListener('click',()=>menuOpen(menuToggle.getAttribute('aria-expanded')!=='true'));
-siteNav.addEventListener('click',e=>{if(e.target.closest('a'))menuOpen(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuToggle.getAttribute('aria-expanded')==='true'){menuOpen(false);menuToggle.focus()}});
-const copyLink=document.getElementById('copyLink'),copyStatus=document.getElementById('copyStatus');
-copyLink.addEventListener('click',async()=>{
-  const url='https://baramobatare-hash.github.io/ROSHIQ/';
-  try{await navigator.clipboard.writeText(url);copyStatus.textContent=lang==='en'?'Link copied. Send it to your PC.':'Ссылка скопирована. Отправь её себе на ПК.'}
-  catch(_){copyStatus.textContent=(lang==='en'?'Copy this link: ':'Скопируй эту ссылку: ')+url}
-});
-document.getElementById('lang').addEventListener('click',()=>{copyStatus.textContent='';siteNav.setAttribute('aria-label',lang==='en'?'Sections':'Разделы');document.getElementById('mMoments').setAttribute('aria-label',lang==='en'?'Match situations':'Ситуации матча')});
-
-// Темы сайта: те же семь акцентов и три фона, что в программе (Настройки → Оформление).
-const ACC=[["lime","#B5FF4D","green","Лайм","Lime"],["crimson","#FF4D5E","red","Красный","Crimson"],["violet","#A78BFF","violet","Фиолетовый","Violet"],
-  ["azure","#4DB8FF","blue","Синий","Azure"],["teal","#3DF5D0","teal","Бирюзовый","Teal"],["gold","#FFC93D","gold","Золотой","Gold"],["orange","#FF8A3D","orange","Оранжевый","Orange"]];
-const BGS=[["standard","Фон: обычный","Background: standard"],["deep","Фон: глубокий","Background: deep"],["black","Фон: чёрный","Background: black"]];
-const root=document.documentElement;
-function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function paintThemes(){
-  const acc=root.dataset.acc||'orange', bg=root.dataset.bg||'standard', en=lang==='en';
-  const A=document.getElementById('tpAcc'), B=document.getElementById('tpBg'); A.innerHTML=''; B.innerHTML='';
-  ACC.forEach(([k,c,brand,ru,eng])=>{const b=document.createElement('button');b.type='button';b.className='sw';b.style.setProperty('--c',c);
-    b.title=en?eng:ru;b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',k===acc);
-    b.onclick=()=>{if(k==='orange')delete root.dataset.acc;else root.dataset.acc=k;store('roshiq-site-acc',k);paintThemes()};A.appendChild(b)});
-  BGS.forEach(([k,ru,eng],i)=>{const b=document.createElement('button');b.type='button';b.className='bgo';
-    b.textContent=(en?['Standard','Deep','Black']:['Обычный','Глубокий','Чёрный'])[i];b.title=en?eng:ru;b.setAttribute('aria-pressed',k===bg);
-    b.onclick=()=>{if(k==='standard')delete root.dataset.bg;else root.dataset.bg=k;store('roshiq-site-bg',k);paintThemes()};B.appendChild(b)});
-  document.getElementById('logo').src='site/logo-'+(ACC.find(x=>x[0]===acc)||ACC[0])[2]+'.png';
-}
-paintThemes();
-const tpBtn=document.getElementById('tpBtn'), tpp=document.getElementById('tpp');
-function tpOpen(o){tpp.hidden=!o;tpBtn.setAttribute('aria-expanded',o)}
-tpBtn.onclick=e=>{e.stopPropagation();tpOpen(tpp.hidden)};
-tpp.onclick=e=>e.stopPropagation();
-document.addEventListener('click',()=>tpOpen(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')tpOpen(false)});
-// Локальные проверки видны в консоли, но не попадают в статистику опубликованного сайта.
-const productionSite=location.hostname==='baramobatare-hash.github.io';
-function trackGoal(goal,params={}){
-  if(!productionSite){console.debug('[ROSHIQ goal] '+JSON.stringify({goal,...params}));return}
-  try{if(window.ym)window.ym(114137127,'reachGoal',goal,params)}catch(_){}
-}
-document.addEventListener('click',event=>{
-  const link=event.target.closest('a[data-goal]');if(!link)return;
-  const place=link.closest('.site-nav')?'header':link.closest('section')?.id||(link.closest('.hero')?'hero':link.closest('.final')?'final':'footer');
-  trackGoal(link.dataset.goal,{place,language:lang});
-});
-// «Скачать» и «Портативная» сразу отдают файлы последней версии — номер версии берём у GitHub, вручную ничего не правим.
-// Последний удачный ответ запоминаем: если GitHub не ответил (лимит запросов, сбой сети), берём его; если и его нет —
-// ссылки в разметке ведут на страницу последнего релиза, там всегда актуальные файлы.
-function relApply(rel){
-  if(!rel||!rel.setup)return;
-  document.querySelectorAll('a[data-goal="download"]').forEach(l=>{l.href=rel.setup;l.setAttribute('download','')});
-  if(rel.portable)document.querySelectorAll('a[data-portable]').forEach(l=>{l.href=rel.portable;l.setAttribute('download','')});
-  RU.dls=`Windows 10 и 11, ${rel.mb} МБ, версия ${rel.v}.<br>Права администратора не нужны.`;
-  EN.dls=`Windows 10 and 11, ${rel.mb} MB, version ${rel.v}.<br>No admin rights needed.`;
-  document.querySelectorAll('[data-i18n="dls"]').forEach(e=>e.innerHTML=(lang==='en'?EN:RU).dls);
-}
-let relCached=null;try{relCached=JSON.parse(localStorage.getItem('roshiq-site-rel')||'null')}catch(e){}
-fetch('https://api.github.com/repos/Baramobatare-hash/ROSHIQ/releases/latest').then(r=>r.ok?r.json():null).then(j=>{
-  const assets=(j&&j.assets)||[];
-  const setup=assets.find(x=>/^Roshiq-Setup-.*\.exe$/i.test(x.name)),portable=assets.find(x=>/^Roshiq-Portable-.*\.zip$/i.test(x.name));
-  if(!setup){relApply(relCached);return}
-  const rel={setup:setup.browser_download_url,portable:portable?portable.browser_download_url:null,
-    mb:Math.round(setup.size/1048576),v:(j.tag_name||'').replace(/^v/i,'')};
-  try{localStorage.setItem('roshiq-site-rel',JSON.stringify(rel))}catch(e){}
-  relApply(rel);
-}).catch(()=>relApply(relCached));
-// Счётчик скачиваний: сумма загрузок установщика и портативной версии по всем релизам (GitHub считает сам,
-// сюда входят и обновления из программы). Обновляется раз в 5 минут, пока страница открыта; без ответа GitHub плашка скрыта.
-const dlc=document.getElementById('dlc'),dlcN=document.getElementById('dlcN');let dlShown=0;
-function dlFmt(n){return n.toLocaleString(lang==='en'?'en-US':'ru-RU')}
-function dlShow(n){
-  if(!(n>0))return;dlc.hidden=false;
-  dlc.title=lang==='en'?'Sum of installer and portable downloads across all versions, as counted by GitHub. Includes in-app updates.'
-    :'Сумма скачиваний установщика и портативной версии по всем версиям — по данным GitHub. Обновления из программы тоже считаются.';
-  const m10=n%10,m100=n%100,w=m10===1&&m100!==11?'скачивание':m10>=2&&m10<=4&&(m100<12||m100>14)?'скачивания':'скачиваний';
-  RU.dlc=w+' с GitHub — включая обновления';EN.dlc=(n===1?'download':'downloads')+' from GitHub — including updates';
-  document.querySelectorAll('[data-i18n="dlc"]').forEach(e=>e.textContent=(lang==='en'?EN:RU).dlc);
-  const from=dlShown,to=n;dlShown=n;
-  if(!from||from===to||matchMedia('(prefers-reduced-motion: reduce)').matches){dlcN.textContent=dlFmt(to);return}
-  dlc.classList.remove('bump');void dlc.offsetWidth;dlc.classList.add('bump');
-  const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/900);dlcN.textContent=dlFmt(Math.round(from+(to-from)*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f)})(t0);
-}
-async function dlCount(){
-  let total=0;
-  for(let page=1;page<=5;page++){
-    const r=await fetch(`https://api.github.com/repos/Baramobatare-hash/ROSHIQ/releases?per_page=100&page=${page}`);if(!r.ok)throw 0;
-    const list=await r.json();
-    list.forEach(rel=>(rel.assets||[]).forEach(a=>{if(/^Roshiq-(Setup|Portable)-.*\.(exe|zip)$/i.test(a.name))total+=a.download_count||0}));
-    if(list.length<100)break;
-  }
-  return total;
-}
-function dlTick(force){
-  let c=null;try{c=JSON.parse(localStorage.getItem('roshiq-site-dl')||'null')}catch(e){}
-  if(c&&c.n>0)dlShow(Math.max(c.n,dlShown));
-  if(!force&&c&&Date.now()-c.t<5*60e3)return;
-  dlCount().then(n=>{if(n>0){store('roshiq-site-dl',JSON.stringify({n,t:Date.now()}));dlShow(n)}}).catch(()=>{});
-}
-dlTick(false);
-setInterval(()=>{if(!document.hidden)dlTick(true)},5*60e3);
-document.getElementById('lang').addEventListener('click',()=>{if(dlShown)dlShow(dlShown)});
-// «Прокрути матч»: пример подсказок по игровым часам. Тексты — те же, что в программе; цифры условные.
-const MEV=[
-  [0,'timer','Руна богатства','каждые 3 минуты — таймеры рун на панели','Bounty rune','every 3 minutes — rune timers on the panel'],
-  [252,'warn','Нет свитка телепорта — купи TP.','напомнит, пока ты не ушёл на линию','No teleport scroll — buy a TP.','a reminder before you walk to lane'],
-  [340,'timer','Руна силы через 20 с','руны, лотосы, день и ночь — всё по игровым часам','Power rune in 20 s','runes, lotuses, day and night — all on the game clock'],
-  [600,'pace','Отстаёшь на 8 добиваний','от своих же игр на этой роли, а не от про-игроков','8 last hits behind','compared with your own games on this role, not pro players'],
-  [750,'warn','Предметы в тайнике — доставь курьером.','купил и забыл — бывает с каждым','Items are in the stash — send the courier.','bought and forgot — happens to everyone'],
-  [870,'timer','Терзатель через 30 с','первое появление — на 15:00','Tormentor in 30 s','first spawn at 15:00'],
-  [1100,'warn','2 140 золота при себе: при смерти часть потеряется.','лучше потратить, пока не поймали','2,140 gold on hand: part of it is lost on death.','better spend it before you get caught'],
-  [1445,'timer','Рошан убит — аегис до 29:05','возрождение между 32:05 и 35:05','Roshan killed — Aegis until 29:05','respawns between 32:05 and 35:05'],
-  [1900,'bad','Не хватает 420 золота на байбэк.','предупредит, пока есть время дофармить','420 gold short of buyback.','a warning while there’s still time to farm'],
-  [2700,'after','Итог: одна главная ошибка','и одна цель на следующий матч — в окне программы','Summary: one main mistake','and one goal for the next match — in the app window']];
-const MCOL={timer:'#4DB8FF',warn:'#FFB547',pace:'var(--lime)',bad:'#FF6B57',after:'#fff'};
-const mR=document.getElementById('mRange'),mClock=document.getElementById('mClock'),mNow=document.getElementById('mNow'),
-  mHist=document.getElementById('mHist'),mTicks=document.getElementById('mTicks'),mPlay=document.getElementById('mPlay');
-const mMoments=[...document.querySelectorAll('.moment')],mContext=document.getElementById('mContext');
-const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-let mLast=-2,mAnim=0;
-function mRender(force){
-  const t=+mR.value,en=lang==='en';mClock.textContent=fmt(t);
-  mR.setAttribute('aria-valuetext',fmt(t));mR.setAttribute('aria-label',en?'Match time':'Время матча');
-  let idx=-1;MEV.forEach((e,i)=>{if(e[0]<=t)idx=i});
-  if(idx===mLast&&!force)return;const changed=idx!==mLast;mLast=idx;
-  const selected=mMoments.filter(b=>+b.dataset.time<=t).at(-1);
-  mMoments.forEach(b=>b.setAttribute('aria-pressed',String(b===selected)));
-  mContext.textContent=t>=2700?(en?'After the match · app window':'После матча · окно программы'):(en?'Example match · carry':'Пример матча · керри');
-  [...mTicks.children].forEach((b,i)=>b.classList.toggle('on',i<=idx));
-  if(idx<0){mNow.innerHTML='';mHist.innerHTML='';return}
-  const e=MEV[idx],tt=en?e[4]:e[2],nn=en?e[5]:e[3],lab=e[1]==='after'?(en?'after the game':'после игры'):fmt(e[0]);
-  mNow.innerHTML=`<div class="tip${changed?' now':''}" style="--c:${MCOL[e[1]]}"><em>${lab}</em><b>${tt}</b><span>${nn}</span></div>`;
-  mHist.innerHTML=MEV.slice(Math.max(0,idx-4),idx).reverse().map(x=>`<li><em>${fmt(x[0])}</em>${en?x[4]:x[2]}</li>`).join('');
-}
-MEV.forEach(e=>{const b=document.createElement('button');b.type='button';b.style.left=(e[0]/2700*100)+'%';b.style.setProperty('--c',MCOL[e[1]]);
-  b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.onclick=()=>{mStop();mR.value=e[0];mRender();trackGoal('demo',{interaction:'tick',time:e[0]})};mTicks.appendChild(b)});
-function mStop(){if(mAnim){cancelAnimationFrame(mAnim);mAnim=0}mPlay.textContent=(lang==='en'?EN:RU).mpl}
-mMoments.forEach(b=>b.addEventListener('click',()=>{mStop();mR.value=b.dataset.time;mRender();trackGoal('demo',{interaction:'moment',time:+b.dataset.time})}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)mStop()});
-mR.addEventListener('input',()=>{mStop();mRender()});
-mR.addEventListener('change',()=>trackGoal('demo',{interaction:'seek',time:+mR.value}));
-mPlay.onclick=()=>{
-  if(mAnim){mStop();return}
-  if(+mR.value>=2700)mR.value=0;
-  const start=+mR.value,t0=performance.now(),dur=(2700-start)/2700*20000;
-  mPlay.textContent=lang==='en'?'Pause':'Пауза';
-  (function f(now){const p=Math.min(1,(now-t0)/dur);mR.value=Math.round(start+(2700-start)*p);mRender();
-    if(p<1)mAnim=requestAnimationFrame(f);else{mAnim=0;mStop()}})(t0);
-  trackGoal('demo',{interaction:'play'});
-};
-mRender(true);
-
-// Ролики: превью с YouTube, сам плеер грузится только по нажатию (youtube-nocookie).
-const VIDS=[['lXIt-Keu1Kk','У ROSHIQ появился сайт','ROSHIQ now has a website'],['fBB8ht-FUa8','«Иди дерись!» — а ты без ТП?','“Go fight!” — without a TP?'],
-  ['ARZ3aLvO0KY','Советы, которым можно верить','Tips you can trust'],['-Os1SNdCHgo','Драфт, сборки, разбор матчей','Draft, builds, match reviews']];
-const vids=document.getElementById('vids');
-function vRender(){const en=lang==='en';vids.innerHTML='';
-  VIDS.forEach(([id,ru,eng])=>{const d=document.createElement('div');d.className='vid';
-    d.innerHTML=`<button type="button" aria-label="${(en?'Play: ':'Смотреть: ')+(en?eng:ru)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="pl"></span><span class="cap">${en?eng:ru}</span></button>`;
-    d.querySelector('button').onclick=()=>{d.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${en?eng:ru}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-      trackGoal('video',{video:id})};
-    vids.appendChild(d)})}
-vRender();
-document.getElementById('lang').addEventListener('click',()=>{mRender(true);if(mAnim)mPlay.textContent=lang==='en'?'Pause':'Пауза';else mStop();if(!vids.querySelector('iframe'))vRender()});
-
-// Прокрутка управляет разрезом и разворачиванием цветной секции. Без JS всё видно сразу.
-const cutHero=document.querySelector('.hero'),rollSection=document.getElementById('ban');
-const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-let scrollFrame=0,lastCut='',lastRoll='',effectsEnabled=false;
-const clamp01=n=>Math.max(0,Math.min(1,n));
-function paintScrollEffects(){
-  scrollFrame=0;
-  if(motionPreference.matches){if(effectsEnabled){cutHero.classList.remove('scroll-cut');rollSection.classList.remove('roll-ready');effectsEnabled=false}return}
-  const heroRect=cutHero.getBoundingClientRect(),rollRect=rollSection.getBoundingClientRect(),vh=window.innerHeight;
-  const cut=clamp01(-heroRect.top/(heroRect.height*.8)).toFixed(4),roll=clamp01((vh*.9-rollRect.top)/(rollRect.height+vh*.08)).toFixed(4);
-  if(cut!==lastCut){cutHero.style.setProperty('--cut',cut);lastCut=cut}
-  if(roll!==lastRoll){rollSection.style.setProperty('--roll',roll);lastRoll=roll}
-  if(!effectsEnabled){cutHero.classList.add('scroll-cut');rollSection.classList.add('roll-ready');effectsEnabled=true}
-}
-function scheduleScrollEffects(){if(!scrollFrame)scrollFrame=requestAnimationFrame(paintScrollEffects)}
-window.addEventListener('scroll',scheduleScrollEffects,{passive:true});
-window.addEventListener('resize',scheduleScrollEffects,{passive:true});
-window.addEventListener('load',scheduleScrollEffects);
-motionPreference.addEventListener('change',scheduleScrollEffects);
-new ResizeObserver(scheduleScrollEffects).observe(document.querySelector('main'));
-paintScrollEffects();
-
-const ambientSections=[cutHero,document.querySelector('.final')],ambientInView=new Set();
-function updateAmbient(){ambientSections.forEach(section=>section.classList.toggle('motion-visible',!document.hidden&&ambientInView.has(section)))}
-const ambientObserver=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{if(entry.isIntersecting)ambientInView.add(entry.target);else ambientInView.delete(entry.target)});
-  updateAmbient();
-});ambientSections.forEach(section=>ambientObserver.observe(section));
-document.addEventListener('visibilitychange',updateAmbient);
-
-function revealProjectHash(){if(['#video','#new'].includes(location.hash))document.getElementById('projectMore').open=true}
-window.addEventListener('hashchange',revealProjectHash);revealProjectHash();
-
-// Высота закреплённой шапки учитывается в якорях и наложении карточек, в том числе с открытым меню.
-const siteHeader=document.querySelector('.site-nav');
-new ResizeObserver(()=>{
-  document.documentElement.style.setProperty('--nav-height',Math.ceil(siteHeader.getBoundingClientRect().height)+'px');
-}).observe(siteHeader);
-
-// Галерея: без автопереключения; стрелки и Home/End работают с клавиатуры.
-const screenTabs=[...document.querySelectorAll('[data-screen]')];
-function chooseScreen(key,focus=false){
-  screenTabs.forEach(tab=>{
-    const active=tab.dataset.screen===key;
-    tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
-    document.getElementById('screen-'+tab.dataset.screen).hidden=!active;
-    if(active&&focus)tab.focus();
-  });
-}
-screenTabs.forEach((tab,index)=>{
-  tab.addEventListener('click',()=>chooseScreen(tab.dataset.screen));
-  tab.addEventListener('keydown',event=>{
-    let next=index;
-    if(event.key==='ArrowRight')next=(index+1)%screenTabs.length;
-    else if(event.key==='ArrowLeft')next=(index+screenTabs.length-1)%screenTabs.length;
-    else if(event.key==='Home')next=0;
-    else if(event.key==='End')next=screenTabs.length-1;
-    else return;
-    event.preventDefault();chooseScreen(screenTabs[next].dataset.screen,true);
-  });
-});
-document.getElementById('lang').addEventListener('click',()=>document.getElementById('screenTabs').setAttribute('aria-label',lang==='en'?'App screens':'Экраны программы'));
-</script>
+<script src="site/site.js?v=0400"></script>
+<script src="site/demo.js?v=0400"></script>
 </body>
 </html>

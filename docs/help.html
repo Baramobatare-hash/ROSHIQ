@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+if(location.hostname==='baramobatare-hash.github.io'){
+(function(m,e,t,r,i,k,a){
+m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114137127', 'ym');
+ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+}
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114137127" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Помощь ROSHIQ — первый запуск, проблемы и вопросы</title>
+<meta name="description" content="Как настроить ROSHIQ для Dota 2: первый запуск, связь с игрой, оверлей, привязка Steam. Что делать, если подсказки не появляются, и ответы на частые вопросы.">
+<link rel="canonical" href="https://baramobatare-hash.github.io/ROSHIQ/help.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Помощь ROSHIQ — первый запуск, проблемы и вопросы">
+<meta property="og:image" content="https://baramobatare-hash.github.io/ROSHIQ/site/og.png">
+<link rel="icon" type="image/png" href="site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap" rel="stylesheet">
+<script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Нужен ли интернет?","acceptedAnswer":{"@type":"Answer","text":"Нет. Без интернета работают драфт, сборки, таймеры, подсказки и итог матча. Интернет нужен для статистики OpenDota, ИИ-тренера и обновлений, его можно выключить одной галочкой."}},
+{"@type":"Question","name":"Могут ли забанить?","acceptedAnswer":{"@type":"Answer","text":"Гарантий не даст никто: Valve программу не проверяла. ROSHIQ получает данные через Game State Integration — интерфейс самой Dota 2 — и смотрит на экран драфта. Он не читает память игры, не внедряет код и не нажимает клавиши."}},
+{"@type":"Question","name":"Сколько стоит?","acceptedAnswer":{"@type":"Answer","text":"Нисколько. Ни подписок, ни рекламы, ни платных функций. Код открыт — любой может посмотреть, что внутри."}},
+{"@type":"Question","name":"Что ИИ-тренер отправляет на сервер?","acceptedAnswer":{"@type":"Answer","text":"Цифры разбора и урезанную копию матча из OpenDota — без ников и Steam ID. Ответ сохраняется вместе с разбором, повторно нейросеть не спрашивается."}}
+]}</script>
+<link rel="stylesheet" href="site/site.css?v=0400">
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
+<nav class="nav" aria-label="Главное меню">
+  <div class="w nav-in">
+    <a class="logo" href="./" aria-label="ROSHIQ — на главную"><img class="lg" src="site/logo-orange.png" alt="" width="28" height="28"><span>ROSHIQ</span></a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks"><span data-en="Menu">Меню</span></button>
+    <div class="nav-links" id="navLinks">
+      <a href="#start" data-en="First launch">Первый запуск</a>
+      <a href="#fix" data-en="Problems">Проблемы</a>
+      <a href="#faq" data-en="Questions">Вопросы</a>
+      <a href="./" data-en="Home">На главную</a>
+    </div>
+    <div class="nav-tools">
+      <div class="tp"><button type="button" id="tpBtn" aria-expanded="false" aria-controls="tpp"><i></i><span data-en="Theme">Тема</span></button>
+        <div class="tpp" id="tpp" hidden><b data-en="Colour">Цвет</b><div id="tpAcc"></div><b data-en="Background">Фон</b><div id="tpBg"></div></div></div>
+      <button class="lang" type="button" id="lang" aria-label="Switch to English">EN</button>
+      <a class="btn btn-s" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-en="Download">Скачать</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<header class="page-h">
+  <div class="w">
+    <h1 data-en="Help">Помощь</h1>
+    <p data-en="Setting up takes a couple of minutes. If something doesn’t work, the answer is most likely below.">Настройка занимает пару минут. Если что-то не работает, ответ, скорее всего, ниже.</p>
+    <div class="toc">
+      <a href="#start" data-en="First launch">Первый запуск</a>
+      <a href="#fix" data-en="Something’s wrong">Если что-то не так</a>
+      <a href="#report" data-en="Report a problem">Сообщить о проблеме</a>
+      <a href="#faq" data-en="Questions">Вопросы</a>
+    </div>
+  </div>
+</header>
+
+<section class="hsec" id="start">
+  <div class="w">
+    <h2 data-en="First launch in three steps.">Первый запуск в три шага.</h2>
+    <ol class="steps">
+      <li><h3 data-en="Install and open">Установи и открой</h3><p data-en="Run the installer, or unzip the portable version and open Roshiq.exe. No admin rights needed.">Запусти установщик или распакуй портативную версию и открой Roshiq.exe. Права администратора не нужны.</p></li>
+      <li><h3 data-en="Press “Set up automatically”">Нажми «Настроить автоматически»</h3><p data-en="The first-launch wizard connects Dota 2 (GSI), finds your Steam account and turns on online stats, then shows what worked. Manual setup is still there. Pick your language and usual role.">Мастер первого запуска сам подключит Dota 2 (GSI), найдёт твой аккаунт Steam и включит онлайн-статистику, а потом покажет, что получилось. Ручная настройка тоже осталась. Выбери язык и свою обычную роль.</p></li>
+      <li><h3 data-en="Restart Dota 2">Перезапусти Dota 2</h3><p data-en="The connection only turns on when the game starts. In Dota pick “Borderless window”. The overlay toggles with <kbd>F8</kbd>.">Связь с игрой включается только при запуске игры. В Dota выбери «Окно без рамки». Оверлей включается и прячется клавишей <kbd>F8</kbd>.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="hsec" id="fix">
+  <div class="w">
+    <h2 data-en="If something’s wrong">Если что-то не так</h2>
+    <div class="qa">
+      <details><summary data-en="Windows says “Windows protected your PC”">Windows пишет «Компьютер защищён»</summary>
+        <p data-en="Click “More info” → “Run anyway”. The app doesn’t have a paid code signature yet, so Windows doesn’t recognise it. You can check the file against SHA256SUMS.txt on the release page.">Нажми «Подробнее» → «Выполнить в любом случае». У программы пока нет платной цифровой подписи, поэтому Windows её не узнаёт. Файл можно сверить с SHA256SUMS.txt на странице релиза.</p></details>
+      <details><summary data-en="Hints don’t appear in the game">Подсказки в игре не появляются</summary>
+        <p data-en="Open Settings → Diagnostics. It checks the game connection, the port and the <code>-gamestateintegration</code> launch option, with a “Fix” button next to any problem. Then restart Dota 2. Also check the overlay isn’t hidden with <kbd>F8</kbd>: that lasts until the end of the current match.">Открой «Настройки → Диагностика». Она проверит связь с игрой, порт и параметр запуска <code>-gamestateintegration</code>, рядом с проблемой будет кнопка «Исправить». Потом перезапусти Dota 2. Ещё проверь, не спрятан ли оверлей клавишей <kbd>F8</kbd>: это действует до конца текущего матча.</p></details>
+      <details><summary data-en="The overlay isn’t visible over the game">Оверлея не видно поверх игры</summary>
+        <p data-en="Switch Dota 2 to “Borderless window” (Settings → Video). Transparent windows aren’t drawn over exclusive fullscreen. Show or hide the overlay with <kbd>F8</kbd>.">Переключи Dota 2 в режим «Окно без рамки» (Настройки → Видео). Поверх полноэкранного режима прозрачные окна не рисуются. Показать или скрыть оверлей — <kbd>F8</kbd>.</p></details>
+      <details><summary data-en="ROSHIQ keeps suggesting an item I don’t want">ROSHIQ советует предмет, который мне не нужен</summary>
+        <p data-en="Press <kbd>Ctrl</kbd>+<kbd>F9</kbd>: the item is skipped until the end of the match and the next one from the build is shown. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd> brings back the last skipped item. All hotkeys are in Settings → Keys.">Нажми <kbd>Ctrl</kbd>+<kbd>F9</kbd>: предмет пропустится до конца матча, и появится следующий по сборке. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd> вернёт последний пропущенный. Все горячие клавиши — в «Настройки → Клавиши».</p></details>
+      <details><summary data-en="How to link Steam">Как привязать Steam</summary>
+        <p data-en="Usually nothing to do: after the first match the account links itself from the game. Or Settings → Steam: “Find Steam on this PC” or “Sign in through Steam”. Sign-in happens on Steam’s site, ROSHIQ never sees your password.">Обычно ничего делать не нужно: после первого матча аккаунт привяжется из игры сам. Или «Настройки → Steam»: «Найти Steam на этом ПК» либо «Войти через Steam». Вход идёт на сайте Steam, пароль ROSHIQ не видит.</p></details>
+      <details><summary data-en="Matches and stats don’t load">Матчи и статистика не подтягиваются</summary>
+        <p data-en="OpenDota can’t see a hidden match history. In Dota 2: Settings → Options → Social → turn on “Expose public match data”, play a match and refresh the profile in ROSHIQ.">OpenDota не видит скрытую историю. В Dota 2: Настройки → Параметры → Социальные → включи «Общедоступная история матчей», сыграй матч и обнови профиль в ROSHIQ.</p></details>
+    </div>
+
+    <div class="report" id="report">
+      <h3 data-en="Still not working?">Ничего не помогло?</h3>
+      <p data-en="In the app open Settings → Diagnostics → “Collect report”. It’s one ZIP with the logs; Steam ID and keys are removed, and the app doesn’t send it anywhere by itself. Attach it to a message and describe what happened.">В программе открой «Настройки → Диагностика → Собрать отчёт». Это один ZIP с журналами: Steam ID и ключи из него удаляются, сама программа его никуда не отправляет. Приложи его к сообщению и опиши, что случилось.</p>
+      <div class="cta">
+        <a class="link" href="https://discord.gg/BhZTcTFwuM" target="_blank" rel="noopener" data-goal="discord" data-en="Write in Discord">Написать в Discord</a>
+        <a class="link" href="https://vk.me/roshiq" target="_blank" rel="noopener" data-goal="vk" data-en="Message us on VK">Написать во ВКонтакте</a>
+        <a class="link" href="https://github.com/Baramobatare-hash/ROSHIQ/issues" target="_blank" rel="noopener" data-goal="github" data-en="Open an issue on GitHub">Открыть issue на GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hsec" id="faq">
+  <div class="w">
+    <h2 data-en="Questions">Вопросы</h2>
+    <div class="qa">
+      <details><summary data-en="Do I need the internet?">Нужен ли интернет?</summary>
+        <p data-en="No. Draft, builds, timers, hints and the match summary work offline. The internet is needed for OpenDota stats, the AI coach and updates, and can be turned off with one checkbox.">Нет. Без интернета работают драфт, сборки, таймеры, подсказки и итог матча. Интернет нужен для статистики OpenDota, ИИ-тренера и обновлений, его можно выключить одной галочкой.</p></details>
+      <details><summary data-en="Can I get banned?">Могут ли забанить?</summary>
+        <p data-en="Nobody can guarantee it: Valve hasn’t reviewed the app. ROSHIQ gets data through Game State Integration, Dota 2’s own interface, and looks at the draft screen. It doesn’t read game memory, inject code or press keys.">Гарантий не даст никто: Valve программу не проверяла. ROSHIQ получает данные через Game State Integration — интерфейс самой Dota 2 — и смотрит на экран драфта. Он не читает память игры, не внедряет код и не нажимает клавиши.</p></details>
+      <details><summary data-en="How much does it cost?">Сколько стоит?</summary>
+        <p data-en="Nothing. No subscriptions, ads or paid features. The code is open, anyone can look inside.">Нисколько. Ни подписок, ни рекламы, ни платных функций. Код открыт — любой может посмотреть, что внутри.</p></details>
+      <details><summary data-en="What does the AI coach send to the server?">Что ИИ-тренер отправляет на сервер?</summary>
+        <p data-en="The review numbers and a trimmed copy of the match from OpenDota, without nicknames or Steam IDs. The answer is saved with the review, so the AI isn’t asked twice. Every request is in the app’s network log.">Цифры разбора и урезанную копию матча из OpenDota — без ников и Steam ID. Ответ сохраняется вместе с разбором, повторно нейросеть не спрашивается. Каждое обращение видно в журнале сетевых обращений программы.</p></details>
+      <details><summary data-en="Can I review a match without installing anything?">Можно разобрать матч без установки?</summary>
+        <p data-en="Yes: by match ID or profile <a href=&quot;app/&quot;>right in the browser</a> or in Telegram via <a href=&quot;https://t.me/RoshiqAppBot/app&quot;>@RoshiqAppBot</a>.">Да: по ID матча или профилю <a href="app/">прямо в браузере</a> или в Telegram через <a href="https://t.me/RoshiqAppBot/app">@RoshiqAppBot</a>.</p></details>
+      <details><summary data-en="Found a bug or have an idea">Нашёл ошибку или есть идея</summary>
+        <p data-en="Write in <a href=&quot;https://discord.gg/BhZTcTFwuM&quot;>Discord</a>, the <a href=&quot;https://vk.ru/roshiq&quot;>VK community</a> or open an issue on <a href=&quot;https://github.com/Baramobatare-hash/ROSHIQ/issues&quot;>GitHub</a>.">Напиши в <a href="https://discord.gg/BhZTcTFwuM">Discord</a>, <a href="https://vk.ru/roshiq">сообщество ВКонтакте</a> или открой issue на <a href="https://github.com/Baramobatare-hash/ROSHIQ/issues">GitHub</a>.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="w foot-in">
+    <span>ROSHIQ</span>
+    <a href="./" data-en="Home">На главную</a>
+    <a href="https://t.me/ROSHIQHELP" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://discord.gg/BhZTcTFwuM" target="_blank" rel="noopener">Discord</a>
+    <a href="https://vk.ru/roshiq" target="_blank" rel="noopener" data-en="VK">ВКонтакте</a>
+    <p data-en="ROSHIQ is not affiliated with Valve. Dota 2 is a trademark of Valve Corporation. Site visits are counted by Yandex Metrica (cookies).">ROSHIQ не связан с Valve. Dota 2 — товарный знак Valve Corporation. Посещения сайта считает Яндекс Метрика (cookie).</p>
+  </div>
+</footer>
+<script src="site/site.js?v=0400"></script>
+</body>
+</html>
