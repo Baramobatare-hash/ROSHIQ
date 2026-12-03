@@ -50,4 +50,18 @@ if errorlevel 1 (
   echo Готово: https://github.com/Baramobatare-hash/ROSHIQ
   echo PUSH OK >> "%LOG%"
 )
+
+rem Резервная копия на GitLab — на случай, если с аккаунтом GitHub что-то случится.
+rem Ошибка здесь не мешает GitHub: основная загрузка уже прошла.
+set MIRROR=https://gitlab.com/figi6/ROSHIQ.git
+git remote get-url gitlab >nul 2>&1 && git remote set-url gitlab %MIRROR% || git remote add gitlab %MIRROR%
+echo Копирую на GitLab (при первом запуске может открыться окно входа в GitLab)...
+git push gitlab main >> "%LOG%" 2>&1 && git push gitlab --tags >> "%LOG%" 2>&1
+if errorlevel 1 (
+  echo GitLab: копия не обновилась, подробности в github-update.log. На GitHub всё загружено.
+  echo MIRROR FAILED >> "%LOG%"
+) else (
+  echo Копия: https://gitlab.com/figi6/ROSHIQ
+  echo MIRROR OK >> "%LOG%"
+)
 pause
