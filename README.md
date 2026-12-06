@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <b>Русский</b> &nbsp;·&nbsp; <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest"><img src="https://img.shields.io/github/v/release/Baramobatare-hash/ROSHIQ?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&style=for-the-badge&labelColor=161412&color=FF8A3D" alt="Версия" /></a>
   <a href="https://github.com/Baramobatare-hash/ROSHIQ/releases"><img src="https://img.shields.io/github/downloads/Baramobatare-hash/ROSHIQ/total?label=%D1%81%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9&style=for-the-badge&labelColor=161412&color=FF8A3D" alt="Скачиваний" /></a>
   <a href="https://github.com/Baramobatare-hash/ROSHIQ/actions"><img src="https://img.shields.io/github/actions/workflow/status/Baramobatare-hash/ROSHIQ/ci.yml?branch=main&label=%D1%82%D0%B5%D1%81%D1%82%D1%8B&style=for-the-badge&labelColor=161412&color=FF8A3D" alt="Тесты" /></a>
@@ -119,6 +123,8 @@
 2. **Нажмите «Настроить автоматически»** в мастере первого запуска: он подключит Dota 2, найдёт Steam и покажет, что получилось.
 3. **Перезапустите Dota 2** в режиме «Окно без рамки» и играйте. Оверлей — <kbd>F8</kbd>, поиск по программе — <kbd>Ctrl</kbd>+<kbd>K</kbd>.
 
+Обновления ставятся сами: программа скачивает только то, что изменилось (обычно несколько мегабайт), и перезапускается за пару секунд.
+
 > Windows пишет «Компьютер защищён»? Нажмите «Подробнее» → «Выполнить в любом случае»: у программы пока нет цифровой подписи,
 > заявка на бесплатную подпись подана. Файл можно сверить с `SHA256SUMS.txt` в релизе.
 
@@ -159,7 +165,7 @@
 
 ## Для разработчиков
 
-C# 12, .NET 8, WPF, xUnit, GitHub Actions, Inno Setup. Сборка — `build.cmd`, тесты — `dotnet test tests\Roshiq.Tests`.
+C# 12, .NET 8, WPF, xUnit, GitHub Actions, Velopack. Сборка — `build.cmd`, тесты — `dotnet test tests\Roshiq.Tests`.
 Устройство проекта, данные, сетевые обращения и тесты — в [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), выпуск версий — в [RELEASING.md](RELEASING.md).
 
 ## Лицензия и подпись

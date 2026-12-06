@@ -143,7 +143,7 @@ public partial class UpdatesView : UserControl, IRefreshable
         if (!RepoBox.IsKeyboardFocusWithin) RepoBox.Text = d.UpdateRepo ?? "";
         CheckApp.IsEnabled = d.AllowOnlineStats && !string.IsNullOrWhiteSpace(d.UpdateRepo);
         var upd = h.AvailableUpdate;
-        InstallApp.IsEnabled = upd?.InstallerUrl != null && _downloadCts == null;
+        InstallApp.IsEnabled = upd != null && (AppUpdater.UsesVelopack || upd.InstallerUrl != null) && _downloadCts == null;
         OpenRelease.IsEnabled = upd != null;
         if (upd != null && _downloadCts == null) AppStatus.Text = L.Format("upd_app_available", upd.Tag);
         ShowPatchNotes();
@@ -231,7 +231,13 @@ public partial class UpdatesView : UserControl, IRefreshable
     private async void InstallApp_Click(object sender, RoutedEventArgs e)
     {
         var upd = App.Host.AvailableUpdate;
-        if (upd?.InstallerUrl == null || _downloadCts != null) return;
+        if (upd == null || _downloadCts != null) return;
+        if (AppUpdater.UsesVelopack)
+        {
+            await InstallWithVelopackAsync(upd);
+            return;
+        }
+        if (upd.InstallerUrl == null) return;
         var sizeMb = upd.InstallerSize > 0 ? (upd.InstallerSize / 1048576.0).ToString("0.0") : "?";
         bool silent = AppUpdater.CanUpdateSilently;
         if (MessageBox.Show(Loc.Instance.Format(silent ? "upd_app_update_confirm" : "upd_app_download_confirm", upd.InstallerName ?? "setup.exe", sizeMb, upd.Tag), "ROSHIQ",
@@ -252,6 +258,38 @@ public partial class UpdatesView : UserControl, IRefreshable
                 return;
             }
             AppStatus.Text = Loc.Instance.Format("upd_app_saved", path);
+        }
+        catch (Exception ex) { AppStatus.Text = Loc.Instance.Format("upd_check_error", ex.Message); }
+        finally
+        {
+            _downloadCts?.Dispose();
+            _downloadCts = null;
+            AppProgress.Visibility = Visibility.Collapsed;
+            RefreshOnline();
+        }
+    }
+
+    /// <summary>Установленная через Velopack копия: скачивается только изменённая часть, затем программа перезапускается.</summary>
+    private async Task InstallWithVelopackAsync(Roshiq.Core.Updates.ReleaseInfo upd)
+    {
+        if (MessageBox.Show(Loc.Instance.Format("upd_app_velopack_confirm", upd.Tag), "ROSHIQ",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        _downloadCts = new CancellationTokenSource();
+        InstallApp.IsEnabled = false;
+        AppProgress.Visibility = Visibility.Visible;
+        AppProgress.Value = 0;
+        try
+        {
+            bool ready = await AppUpdater.UpdateWithVelopackAsync(App.Host.Settings.Current.Data.UpdateRepo ?? "",
+                new Progress<double>(p => AppProgress.Value = p), _downloadCts.Token);
+            if (ready)
+            {
+                AppendHistory($"Скачано обновление ROSHIQ {upd.Tag} (Velopack)");
+                if (Application.Current.MainWindow is MainWindow main) main.RequestExit();
+                else Application.Current.Shutdown();
+                return;
+            }
+            AppStatus.Text = Loc.T("upd_app_velopack_none");
         }
         catch (Exception ex) { AppStatus.Text = Loc.Instance.Format("upd_check_error", ex.Message); }
         finally

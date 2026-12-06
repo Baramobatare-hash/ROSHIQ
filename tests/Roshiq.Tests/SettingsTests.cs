@@ -87,11 +87,49 @@ public class SettingsTests : IDisposable
         Assert.Equal(Position.Mid, other.Current.Position);
     }
 
+    [Theory]
+    [InlineData("ru-RU", Language.Russian)]
+    [InlineData("uk-UA", Language.Russian)]
+    [InlineData("kk-KZ", Language.Russian)]
+    [InlineData("en-US", Language.English)]
+    [InlineData("de-DE", Language.English)]
+    [InlineData("pt-BR", Language.English)]
+    public void FirstRunLanguage_FollowsWindowsLanguage(string culture, Language expected)
+    {
+        Assert.Equal(expected, LanguageDefaults.FromCulture(new System.Globalization.CultureInfo(culture)));
+    }
+
+    [Fact]
+    public void FirstRunLanguage_UnknownCultureStaysRussian()
+    {
+        Assert.Equal(Language.Russian, LanguageDefaults.FromCulture(System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(Language.Russian, LanguageDefaults.FromCulture(null));
+    }
+
+    [Fact]
+    public void FreshInstall_UsesWindowsLanguage_ExistingSettingsKeepTheirs()
+    {
+        var saved = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en-US");
+            var path = Path.Combine(_dir, "fresh.json");
+            var fresh = new SettingsService(path);
+            Assert.True(fresh.IsFreshInstall);
+            Assert.Equal(Language.English, fresh.Current.Language);
+
+            fresh.Update(s => s.Language = Language.Russian);
+            Assert.Equal(Language.Russian, new SettingsService(path).Current.Language); // уже сохранённый выбор не трогаем
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = saved; }
+    }
+
     [Fact]
     public void EnumsAreStoredAsText()
     {
         var path = Path.Combine(_dir, "settings.json");
-        new SettingsService(path).Save();
+        // язык при первом запуске зависит от языка Windows — для проверки формата задаём явно
+        new SettingsService(path).Update(s => s.Language = Language.Russian);
         var json = File.ReadAllText(path);
         Assert.Contains("\"Russian\"", json);
         Assert.Contains("\"Minimal\"", json);

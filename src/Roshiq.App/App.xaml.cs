@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Threading;
+using Velopack;
 using Roshiq.App.Services;
 using Roshiq.Core.Diagnostics;
 using Roshiq.Core.Settings;
@@ -9,6 +11,32 @@ namespace Roshiq.App;
 
 public partial class App : Application
 {
+    /// <summary>
+    /// Точка входа. Velopack обрабатывает свои служебные запуски (установка, обновление, удаление) и выходит раньше,
+    /// чем поднимется WPF; обычный запуск идёт дальше как раньше.
+    /// </summary>
+    [STAThread]
+    public static void Main(string[] args)
+    {
+        try
+        {
+            VelopackApp.Build()
+                // перед удалением программы — убрать автозапуск, чтобы Windows не искала удалённый Roshiq.exe
+                .OnBeforeUninstallFastCallback(_ => { try { Autostart.Set(false); } catch { } })
+                .Run();
+        }
+        catch (Exception ex)
+        {
+            // сбой загрузчика обновлений не должен мешать запуску программы
+            try { Log.Warn("Velopack: " + ex.Message); } catch { }
+        }
+
+        try { new SplashScreen("assets/brand/splash.jpg").Show(autoClose: true); } catch { }
+        var app = new App();
+        app.InitializeComponent();
+        app.Run();
+    }
+
     private Mutex? _singleInstance;
     private StartupState _startup = new(0, false);
     private bool _uiErrorSaved;
@@ -36,7 +64,10 @@ public partial class App : Application
         if (!created)
         {
             _secondInstance = true;   // не трогаем журнал и метку работы первой копии
-            MessageBox.Show("ROSHIQ уже запущен.", "ROSHIQ", MessageBoxButton.OK, MessageBoxImage.Information);
+            // настройки ещё не загружены — язык по системе
+            MessageBox.Show(LanguageDefaults.FromCulture(CultureInfo.CurrentUICulture) == Roshiq.Core.Models.Language.Russian
+                    ? "ROSHIQ уже запущен." : "ROSHIQ is already running.",
+                "ROSHIQ", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown();
             return;
         }
@@ -82,6 +113,9 @@ public partial class App : Application
         }
 
         Autostart.MigrateLegacy();
+        // после переезда в папку Velopack автозапуск должен вести на новый Roshiq.exe (сборки из исходников не трогают запись)
+        if (VelopackUpdater.IsInstalled) Autostart.RefreshPath();
+        LegacyInstall.CleanupLater();     // убрать старую установку Inno Setup, если программа уже переехала на Velopack
         var gsi = Host.Settings.Current.Gsi;
         GsiConfigWriter.MigrateLegacy(SteamLocator.FindDotaRoot(), gsi.Port, gsi.Token);
 

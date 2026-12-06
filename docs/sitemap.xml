@@ -1,11 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://baramobatare-hash.github.io/ROSHIQ/</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://baramobatare-hash.github.io/ROSHIQ/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://baramobatare-hash.github.io/ROSHIQ/?lang=en"/>
+  </url>
+  <url>
+    <loc>https://baramobatare-hash.github.io/ROSHIQ/?lang=en</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://baramobatare-hash.github.io/ROSHIQ/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://baramobatare-hash.github.io/ROSHIQ/?lang=en"/>
   </url>
   <url>
     <loc>https://baramobatare-hash.github.io/ROSHIQ/help.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://baramobatare-hash.github.io/ROSHIQ/help.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://baramobatare-hash.github.io/ROSHIQ/help.html?lang=en"/>
+  </url>
+  <url>
+    <loc>https://baramobatare-hash.github.io/ROSHIQ/help.html?lang=en</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://baramobatare-hash.github.io/ROSHIQ/help.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://baramobatare-hash.github.io/ROSHIQ/help.html?lang=en"/>
   </url>
 </urlset>

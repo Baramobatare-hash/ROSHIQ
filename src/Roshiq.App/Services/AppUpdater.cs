@@ -13,6 +13,9 @@ namespace Roshiq.App.Services;
 /// Установщик скачивается только по кнопке и запускается после подтверждения пользователя.
 /// Перед запуском он обязательно сверяется с SHA256SUMS.txt релиза (без сумм установка отменяется),
 /// а если сама программа подписана — проверяется подпись того же издателя.
+/// С 0.34 установленная через Velopack копия обновляется иначе — <see cref="UpdateWithVelopackAsync"/>:
+/// только изменённая часть, без установщика. Путь через Roshiq-Setup-*.exe остался для сборок из исходников
+/// и для старых версий (их Roshiq-Setup-*.exe — переходный установщик, который переносит программу на Velopack).
 /// </summary>
 public static class AppUpdater
 {
@@ -126,8 +129,26 @@ public static class AppUpdater
             throw new InvalidOperationException($"Установщик подписан другим издателем ({theirs ?? "неизвестно"}). Обновление отменено.");
     }
 
-    /// <summary>Программа установлена установщиком — обновление ставится тихо поверх и перезапускает её само.</summary>
-    public static bool CanUpdateSilently => InstallerLaunch.IsInstalledCopy(AppContext.BaseDirectory);
+    /// <summary>
+    /// Программа установлена (Velopack или старый установщик) — обновление ставится тихо и перезапускает её само.
+    /// </summary>
+    public static bool CanUpdateSilently => VelopackUpdater.IsInstalled || InstallerLaunch.IsInstalledCopy(AppContext.BaseDirectory);
+
+    /// <summary>Обновление пойдёт через Velopack: скачивается только изменённая часть.</summary>
+    public static bool UsesVelopack => VelopackUpdater.IsInstalled;
+
+    /// <summary>
+    /// Обновить через Velopack: скачать и подготовить установку после выхода. true — всё готово, программу нужно
+    /// закрыть (новая версия запустится сама); false — Velopack не нашёл обновления.
+    /// </summary>
+    public static async Task<bool> UpdateWithVelopackAsync(string repo, IProgress<double>? progress, CancellationToken ct)
+    {
+        var normalized = NormalizeRepo(repo) ?? throw new InvalidOperationException("Не указан репозиторий обновлений");
+        var pending = await VelopackUpdater.DownloadAsync(normalized, progress, ct);
+        if (pending == null) return false;
+        pending.ApplyAfterExit();
+        return true;
+    }
 
     /// <summary>
     /// Запустить проверенный установщик. Для установленной копии — тихо (без мастера, с перезапуском ROSHIQ после установки),

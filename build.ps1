@@ -1,10 +1,21 @@
 ﻿<#
-  ROSHIQ — сборка, тесты, публикация EXE и установщик.
+  ROSHIQ — сборка, тесты, публикация и установщики.
   Запуск:  powershell -ExecutionPolicy Bypass -File .\build.ps1
   Параметры:
     -SkipTests          не запускать тесты
-    -FrameworkDependent собрать EXE, требующий установленного .NET 8 Desktop Runtime (меньше размер)
+    -FrameworkDependent программа без встроенного .NET (меньше размер; установщик Velopack сам поставит .NET 8 Desktop Runtime)
     -Sign               подпись обязательна: без настроенного сертификата сборка остановится
+    -KeepReleases       не очищать dist\velopack (туда release.yml заранее скачивает прошлый релиз — для дельта-обновлений)
+
+  Что получается в dist:
+    Roshiq\                       опубликованная программа (папка, не single-file — так дельты Velopack маленькие)
+    velopack\                     пакеты Velopack: *-full.nupkg, *-delta.nupkg, releases.win.json, Setup и Portable
+    Roshiq-Setup-<версия>.exe      переходный установщик (installer\Roshiq.iss): ставит Velopack и убирает старую установку
+    Roshiq-Portable-<версия>.zip   переносная версия (Velopack Portable — тоже умеет обновляться)
+    SHA256SUMS.txt                 контрольные суммы двух файлов выше
+
+  Нужен vpk (Velopack CLI) той же версии, что пакет Velopack в Roshiq.App.csproj:
+    dotnet tool install -g vpk --version 1.2.161
 
   Подпись (Authenticode) включается сама, если задана одна из переменных окружения:
     ROSHIQ_SIGN_THUMBPRINT     отпечаток сертификата в хранилище Windows (в т.ч. на USB-токене)
@@ -16,8 +27,12 @@
 param(
     [switch]$SkipTests,
     [switch]$FrameworkDependent,
-    [switch]$Sign
+    [switch]$Sign,
+    [switch]$KeepReleases
 )
+
+# Версия vpk должна совпадать с пакетом Velopack в src\Roshiq.App\Roshiq.App.csproj
+$vpkVersion = '1.2.161'
 
 $ErrorActionPreference = 'Continue'  # ошибки отслеживаются по $LASTEXITCODE
 Set-Location -Path $PSScriptRoot
@@ -123,28 +138,62 @@ if (-not $SkipTests) {
 $dist = Join-Path $PSScriptRoot 'dist\Roshiq'
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
 
+# Обычная папка, а не single-file: Velopack сам упакует её в один пакет, а дельта-обновление
+# скачивает только изменившиеся файлы (у single-file меняется весь exe целиком).
 if ($FrameworkDependent) {
-    Step "Публикация EXE (нужен .NET 8 Desktop Runtime)" {
-        dotnet publish src/Roshiq.App/Roshiq.App.csproj -c Release -r win-x64 --self-contained false `
-            -p:PublishSingleFile=true -o $dist
+    Step "Публикация (нужен .NET 8 Desktop Runtime — его поставит установщик)" {
+        dotnet publish src/Roshiq.App/Roshiq.App.csproj -c Release -r win-x64 --self-contained false -o $dist
     }
 } else {
-    Step "Публикация автономного EXE (win-x64)" {
-        dotnet publish src/Roshiq.App/Roshiq.App.csproj -c Release -r win-x64 --self-contained true `
-            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $dist
+    Step "Публикация (win-x64, .NET внутри)" {
+        dotnet publish src/Roshiq.App/Roshiq.App.csproj -c Release -r win-x64 --self-contained true -o $dist
     }
 }
-Write-Host "EXE: $dist\Roshiq.exe" -ForegroundColor Green
-if ($signArgs) { Step "Подпись Roshiq.exe" { Sign-File (Join-Path $dist 'Roshiq.exe') } }
+Write-Host "Программа: $dist\Roshiq.exe" -ForegroundColor Green
 
-# Переносная версия (zip без установки)
+# ---------- Velopack ----------
 $distRoot = Join-Path $PSScriptRoot 'dist'
+$releases = Join-Path $distRoot 'velopack'
+if (-not $KeepReleases -and (Test-Path $releases)) { Remove-Item $releases -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $releases | Out-Null
+
+$vpk = Get-Command vpk -ErrorAction SilentlyContinue
+if (-not $vpk) {
+    Write-Host "vpk не найден — устанавливаю Velopack CLI $vpkVersion" -ForegroundColor Yellow
+    & dotnet tool install -g vpk --version $vpkVersion 2>&1 | Tee-Object -FilePath $log -Append
+    $env:PATH = "$env:PATH;$env:USERPROFILE\.dotnet\tools"
+    $vpk = Get-Command vpk -ErrorAction SilentlyContinue
+}
+if (-not $vpk) {
+    Write-Host "vpk не установился. Установите вручную: dotnet tool install -g vpk --version $vpkVersion" -ForegroundColor Red
+    Write-Host "Можно запускать dist\Roshiq\Roshiq.exe без установки." -ForegroundColor Yellow
+    exit 1
+}
+
+$packArgs = @('pack', '--packId', 'Roshiq', '--packVersion', $version, '--packDir', $dist, '--mainExe', 'Roshiq.exe',
+    '--packTitle', 'ROSHIQ', '--packAuthors', 'ROSHIQ', '--icon', (Join-Path $PSScriptRoot 'src\Roshiq.App\Assets\roshiq.ico'),
+    '--outputDir', $releases)
+if ($FrameworkDependent) { $packArgs += @('--framework', 'net8.0-x64-desktop') }
+if ($signArgs) {
+    # Velopack подписывает Roshiq.exe, свои файлы и установщик тем же сертификатом
+    $quotedSign = ($signArgs | ForEach-Object { if ($_ -match '[\s"]') { '"' + $_ + '"' } else { $_ } }) -join ' '
+    $packArgs += @('--signParams', "/fd sha256 /tr $timestamp /td sha256 /d ROSHIQ $quotedSign")
+}
+Step "Пакет Velopack $version" { & vpk @packArgs }
+
+$veloSetup = Get-ChildItem $releases -Filter '*-Setup.exe' | Select-Object -First 1
+$veloPortable = Get-ChildItem $releases -Filter '*-Portable.zip' | Select-Object -First 1
+if (-not $veloSetup -or -not $veloPortable) {
+    Write-Host "В $releases нет Setup.exe или Portable.zip от Velopack" -ForegroundColor Red
+    exit 1
+}
+
+# Переносная версия под прежним именем (сайт и README ссылаются на Roshiq-Portable-*.zip)
 $portable = Join-Path $distRoot "Roshiq-Portable-$version.zip"
-if (Test-Path $portable) { Remove-Item $portable -Force }
-Compress-Archive -Path (Join-Path $dist '*') -DestinationPath $portable
+Copy-Item $veloPortable.FullName $portable -Force
 Write-Host "Переносная версия: $portable" -ForegroundColor Green
 
-# Установщик (Inno Setup 6, если установлен)
+# Переходный установщик (Inno Setup): старые версии ROSHIQ обновляются именно им
 function Find-Iscc {
     $cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
@@ -173,19 +222,20 @@ if ($iscc) { Write-Host "Inno Setup: $iscc" }
 
 $setup = Join-Path $distRoot "Roshiq-Setup-$version.exe"
 if ($iscc) {
-    $isccArgs = @("/DAppVersion=$version")
+    $isccArgs = @("/DAppVersion=$version", "/DVeloSetup=$($veloSetup.FullName)")
     if ($signArgs) {
-        # Inno Setup сам подписывает установщик и деинсталлятор этой командой ($f — файл, $q — кавычка)
+        # Inno Setup сам подписывает установщик этой командой ($f — файл, $q — кавычка)
         $quoted = ($signArgs | ForEach-Object { if ($_ -match '[\s"]') { '$q' + $_ + '$q' } else { $_ } }) -join ' '
         $isccArgs += @('/DSign', "/Sroshiq=`$q$signtool`$q sign /fd sha256 /tr $timestamp /td sha256 /d `$qROSHIQ`$q $quoted `$f")
     }
     if (Test-Path $setup) { Remove-Item $setup -Force }
-    Step "Установщик (Inno Setup)" { & $iscc @isccArgs "installer\Roshiq.iss" }
+    Step "Переходный установщик (Inno Setup)" { & $iscc @isccArgs "installer\Roshiq.iss" }
     if ($signArgs) { Step "Проверка подписи установщика" { & $signtool verify /pa /q $setup } }
     Write-Host "Установщик: $setup" -ForegroundColor Green
 } else {
-    Write-Host "Inno Setup 6 не найден — установщик пропущен. Скачать: https://jrsoftware.org/isdl.php" -ForegroundColor Yellow
-    Write-Host "Можно запускать dist\Roshiq\Roshiq.exe без установки." -ForegroundColor Yellow
+    # без Inno Setup установщиком служит сам Setup.exe от Velopack (старые версии ROSHIQ им обновиться не смогут)
+    Copy-Item $veloSetup.FullName $setup -Force
+    Write-Host "Inno Setup не найден — Roshiq-Setup-$version.exe = установщик Velopack без перехода со старых версий. Скачать Inno Setup: https://jrsoftware.org/isdl.php" -ForegroundColor Yellow
 }
 
 # Контрольные суммы: программа сверяет с ними скачанное обновление

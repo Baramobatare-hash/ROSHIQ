@@ -1,4 +1,4 @@
-// ROSHIQ site 0.40 — общий скрипт главной и «Помощи».
+// ROSHIQ site 0.41 — общий скрипт главной и «Помощи».
 (function(){
 'use strict';
 var REPO='Baramobatare-hash/ROSHIQ';
@@ -21,19 +21,56 @@ document.addEventListener('click',function(e){
   trackGoal(a.dataset.goal,{place:sec?(sec.id||sec.className.split(' ')[0]||sec.tagName.toLowerCase()):'page',language:window.siteLang});
 });
 
-// --- Язык: русский по умолчанию, английский по кнопке ---
+// --- Язык ---
+// Порядок: ?lang=en|ru в адресе → выбор, сохранённый на этом устройстве → язык браузера
+// (русский для русского и соседних языков, английский для остальных) → русский.
+// Поисковым роботам язык браузера не подставляем: русская страница остаётся русской, английская — по ?lang=en.
 var langBtn=document.getElementById('lang');
-function applyLang(l){
+var RU_LANGS=/^(ru|uk|be|kk|ky|tg|uz|tk|hy|az|ka|mn)\b/i;
+var BOT=/bot|crawl|spider|slurp|yandex|google|bing|lighthouse|headless/i.test(navigator.userAgent||'');
+var SITE='https://baramobatare-hash.github.io/ROSHIQ/';
+function storedLang(){try{return localStorage.getItem('roshiq-site-lang')}catch(_){return null}}
+function browserLang(){
+  if(BOT)return null;
+  var ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']);
+  for(var i=0;i<ls.length;i++){if(RU_LANGS.test(ls[i]))return 'ru'}
+  return ls[0]?'en':null;
+}
+function withLang(href,l){
+  // внутренние ссылки сайта несут язык дальше: help.html?lang=en, ./?lang=en
+  var hash='',i=href.indexOf('#');if(i>=0){hash=href.slice(i);href=href.slice(0,i)}
+  href=href.replace(/([?&])lang=(en|ru)&?/,'$1').replace(/[?&]$/,'');
+  if(l==='en')href+=(href.indexOf('?')>=0?'&':'?')+'lang=en';
+  return href+hash;
+}
+function applyLang(l,save){
   window.siteLang=l;root.lang=l;
   document.querySelectorAll('[data-en]').forEach(function(el){
+    if(el.tagName==='META'){
+      if(el.dataset.ru===undefined)el.dataset.ru=el.getAttribute('content');
+      el.setAttribute('content',l==='en'?el.dataset.en:el.dataset.ru);return;
+    }
     if(el.dataset.ru===undefined)el.dataset.ru=el.innerHTML;
     el.innerHTML=l==='en'?el.dataset.en:el.dataset.ru;
   });
   if(langBtn){langBtn.textContent=l==='en'?'RU':'EN';langBtn.setAttribute('aria-label',l==='en'?'Переключить на русский':'Switch to English')}
+  document.querySelectorAll('a[href]').forEach(function(a){
+    var h=a.getAttribute('href');
+    if(/^(\.\/|index\.html|help\.html|app\/|\.\.\/)/.test(h)||h==='./')a.setAttribute('href',withLang(h,l));
+  });
+  var og=document.querySelector('meta[property="og:locale"]');if(og)og.setAttribute('content',l==='en'?'en_US':'ru_RU');
+  var can=document.querySelector('link[rel="canonical"]');
+  if(can){if(can.dataset.ru===undefined)can.dataset.ru=can.getAttribute('href');can.setAttribute('href',l==='en'?withLang(can.dataset.ru,'en'):can.dataset.ru)}
+  if(save){
+    try{localStorage.setItem('roshiq-site-lang',l)}catch(_){}
+    try{history.replaceState(null,'',withLang(location.pathname+location.search+location.hash,l))}catch(_){}
+  }
   document.dispatchEvent(new CustomEvent('langchange',{detail:l}));
 }
-if(langBtn)langBtn.addEventListener('click',function(){applyLang(window.siteLang==='en'?'ru':'en')});
-if(/[?&]lang=en\b/.test(location.search))applyLang('en');
+if(langBtn)langBtn.addEventListener('click',function(){applyLang(window.siteLang==='en'?'ru':'en',true)});
+var urlLang=(location.search.match(/[?&]lang=(en|ru)\b/)||[])[1];
+var startLang=urlLang||storedLang()||browserLang()||'ru';
+// применяется в конце скрипта — когда созданы все элементы с data-en (например, кнопки фона)
 
 // --- Мобильное меню ---
 var menuBtn=document.getElementById('menuBtn'),links=document.getElementById('navLinks');
@@ -99,17 +136,28 @@ if(meta||relList||dlCount){
   }).catch(function(){});
 }
 
-// --- «Что нового»: заголовки последних версий из CHANGELOG.md, даты — из релизов ---
-var changes=null;
+// --- «Что нового»: заголовки последних версий из CHANGELOG.md (по-английски — первая фраза из whatsnew.txt),
+// даты — из релизов ---
+var changes=null,changesEn={};
+function firstSentence(s){var m=s.match(/^.*?[.!?](\s|$)/);return (m?m[0]:s).trim()}
 function fillChangelog(){
   if(!relList||!changes)return;
+  var en=window.siteLang==='en';
   var dates={};(window.__roshiqReleases||[]).forEach(function(x){dates[(x.tag_name||'').replace(/^v/i,'')]=x.published_at});
   var html=changes.slice(0,4).map(function(c){
     var d=dates[c.v]?new Date(dates[c.v]):null;
-    var ds=d?d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
-    return '<li><b>'+c.v+'</b>'+(ds?'<time datetime="'+dates[c.v]+'">'+ds+'</time>':'')+'<span>'+c.t.replace(/</g,'&lt;')+'</span></li>';
+    var ds=d?d.toLocaleDateString(en?'en-GB':'ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
+    var title=en&&changesEn[c.v]?firstSentence(changesEn[c.v]):c.t;
+    return '<li><b>'+c.v+'</b>'+(ds?'<time datetime="'+dates[c.v]+'">'+ds+'</time>':'')+'<span>'+title.replace(/</g,'&lt;')+'</span></li>';
   }).join('');
   relList.innerHTML=html;
+}
+document.addEventListener('langchange',fillChangelog);
+if(relList){
+  fetch('https://raw.githubusercontent.com/'+REPO+'/main/src/Roshiq.App/Assets/whatsnew.txt').then(function(r){return r.ok?r.text():''}).then(function(txt){
+    txt.split(/\r?\n/).forEach(function(line){var p=line.split('|');if(p.length>=3&&/^\d/.test(p[0]))changesEn[p[0]]=p[2]});
+    fillChangelog();
+  }).catch(function(){});
 }
 if(relList){
   fetch('https://raw.githubusercontent.com/'+REPO+'/main/CHANGELOG.md').then(function(r){return r.ok?r.text():''}).then(function(md){
@@ -118,4 +166,5 @@ if(relList){
     if(out.length){changes=out;fillChangelog()}
   }).catch(function(){});
 }
+if(startLang==='en')applyLang('en',false);
 })();

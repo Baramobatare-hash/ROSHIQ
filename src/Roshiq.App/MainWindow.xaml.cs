@@ -301,6 +301,12 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (AppUpdater.UsesVelopack)
+        {
+            await UpdateWithVelopackAsync(upd, d.UpdateRepo);
+            return;
+        }
+
         if (upd.InstallerUrl == null) { AppUpdater.OpenPage(upd.PageUrl); return; }
         var sizeMb = upd.InstallerSize > 0 ? (upd.InstallerSize / 1048576.0).ToString("0.0") : "?";
         bool silent = AppUpdater.CanUpdateSilently;
@@ -325,6 +331,39 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             Log.Warn("Обновление ROSHIQ: " + ex.Message);
+            MessageBox.Show(this, L.Format("upd_check_error", ex.Message), "ROSHIQ", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            _updateBusy = false;
+            UpdateButton.IsEnabled = true;
+            RefreshUpdateButton();
+        }
+    }
+
+    /// <summary>Обновление установленной через Velopack копии: скачать изменённую часть, закрыться, новая версия запустится сама.</summary>
+    private async Task UpdateWithVelopackAsync(Roshiq.Core.Updates.ReleaseInfo upd, string? repo)
+    {
+        var L = Loc.Instance;
+        if (MessageBox.Show(this, L.Format("upd_app_velopack_confirm", upd.Tag), "ROSHIQ", MessageBoxButton.YesNo, MessageBoxImage.Question)
+            != MessageBoxResult.Yes) return;
+        _updateBusy = true;
+        UpdateButton.IsEnabled = false;
+        UpdateText.Visibility = Visibility.Visible;
+        try
+        {
+            bool ready = await AppUpdater.UpdateWithVelopackAsync(repo ?? "",
+                new Progress<double>(p => UpdateText.Text = L.Format("top_update_progress", (int)Math.Round(p * 100))), CancellationToken.None);
+            if (ready)
+            {
+                RequestExit();
+                return;
+            }
+            MessageBox.Show(this, L.Get("upd_app_velopack_none"), "ROSHIQ", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Обновление ROSHIQ (Velopack): " + ex.Message);
             MessageBox.Show(this, L.Format("upd_check_error", ex.Message), "ROSHIQ", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally

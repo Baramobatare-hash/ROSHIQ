@@ -1,6 +1,8 @@
 # Выпуск версии: push тега вида v0.7.0 (версия должна совпадать с <Version> в Directory.Build.props).
-# Собирает установщик, переносной zip и SHA256SUMS.txt и публикует их в GitHub Releases —
-# оттуда программа берёт обновления (вкладка «Обновления»).
+# Собирает программу, пакеты Velopack, переходный установщик, переносной zip и SHA256SUMS.txt и публикует всё
+# в GitHub Releases — оттуда программа берёт обновления:
+#   * установленные через Velopack (0.34+) — releases.win.json и *.nupkg (скачивается только разница);
+#   * старые (до 0.34) — Roshiq-Setup-<версия>.exe, который переносит их на Velopack.
 #
 # Подпись (необязательно): секреты репозитория SIGN_PFX_BASE64 (сертификат .pfx в base64)
 # и SIGN_PFX_PASSWORD. Без них релиз выходит неподписанным. Подробности — RELEASING.md.
@@ -42,6 +44,19 @@ jobs:
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
 
+      - name: Velopack CLI
+        shell: pwsh
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
+
+      # Прошлый релиз Velopack нужен, чтобы собрать дельта-пакет (обновление скачивает только разницу).
+      # Для самого первого релиза на Velopack скачивать нечего — шаг просто ничего не найдёт.
+      - name: Прошлый релиз Velopack
+        continue-on-error: true
+        shell: pwsh
+        run: vpk download github --repoUrl "https://github.com/${{ github.repository }}" --outputDir dist/velopack --token "${{ secrets.GITHUB_TOKEN }}"
+
       - name: Сертификат подписи
         if: env.SIGN_PFX_BASE64 != ''
         shell: pwsh
@@ -51,28 +66,40 @@ jobs:
           "ROSHIQ_SIGN_PFX=$pfx" >> $env:GITHUB_ENV
           "ROSHIQ_SIGN_PFX_PASSWORD=$env:SIGN_PFX_PASSWORD" >> $env:GITHUB_ENV
 
-      - name: Сборка, тесты, установщик
+      - name: Сборка, тесты, установщики
         shell: pwsh
-        run: ./build.ps1
+        run: ./build.ps1 -KeepReleases
 
       - name: Удалить сертификат
         if: always()
         shell: pwsh
         run: Remove-Item (Join-Path $env:RUNNER_TEMP 'roshiq-sign.pfx') -ErrorAction SilentlyContinue
 
-      - name: Описание релиза из README
+      # Описание релиза: раздел версии из CHANGELOG.md (по-русски) и строка из «Что нового» (по-английски)
+      - name: Описание релиза
         shell: pwsh
         run: |
           $v = '${{ steps.ver.outputs.version }}'
-          $lines = Get-Content README.md -Encoding utf8
+          $lines = Get-Content CHANGELOG.md -Encoding utf8
+          $body = @()
           $start = ($lines | Select-String -Pattern "^## Версия $([regex]::Escape($v))\b" | Select-Object -First 1).LineNumber
           if ($start) {
-            $body = $lines[$start..($lines.Count - 1)]
-            $end = ($body | Select-String -Pattern '^## ' | Select-Object -First 1).LineNumber
-            if ($end) { $body = $body[0..($end - 2)] }
-          } else { $body = @("ROSHIQ $v") }
+            $rest = $lines[$start..($lines.Count - 1)]
+            $end = ($rest | Select-String -Pattern '^## ' | Select-Object -First 1).LineNumber
+            if ($end) { $rest = $rest[0..($end - 2)] }
+            $body += $rest
+          } else { $body += "ROSHIQ $v" }
+          $en = Get-Content src/Roshiq.App/Assets/whatsnew.txt -Encoding utf8 | Where-Object { $_ -like "$v|*" } | Select-Object -First 1
+          if ($en) {
+            $body += ''
+            $body += '---'
+            $body += ''
+            $body += '**English.** ' + ($en -split '\|')[2]
+          }
           $body += ''
-          $body += 'Проверка файлов: `Get-FileHash <файл> -Algorithm SHA256` и сравнение с SHA256SUMS.txt.'
+          $body += '**Скачать / Download:** `Roshiq-Setup-' + $v + '.exe` — установщик / installer, `Roshiq-Portable-' + $v + '.zip` — без установки / portable.'
+          $body += ''
+          $body += 'Проверка файлов / Verify: `Get-FileHash <файл> -Algorithm SHA256` и сравнение с / compare with SHA256SUMS.txt.'
           $body | Out-File notes.md -Encoding utf8
 
       - uses: actions/upload-artifact@v4
@@ -82,6 +109,11 @@ jobs:
             dist/Roshiq-Setup-*.exe
             dist/Roshiq-Portable-*.zip
             dist/SHA256SUMS.txt
+            dist/velopack/*.nupkg
+            dist/velopack/releases.*.json
+            dist/velopack/assets.*.json
+            dist/velopack/RELEASES*
+            notes.md
             build.log
 
       - name: GitHub Release
@@ -90,7 +122,15 @@ jobs:
         with:
           name: ROSHIQ ${{ steps.ver.outputs.version }}
           body_path: notes.md
+          # Setup.exe и Portable.zip от Velopack не выкладываем под их именами: они уже есть как
+          # Roshiq-Setup-*.exe (внутри переходного установщика) и Roshiq-Portable-*.zip. В релизе должен быть
+          # ровно один .exe со словом setup — его ищут старые версии ROSHIQ.
+          # Из скачанного прошлого релиза здесь лежит и его полный пакет — выкладываем только пакеты этой версии.
           files: |
             dist/Roshiq-Setup-*.exe
             dist/Roshiq-Portable-*.zip
             dist/SHA256SUMS.txt
+            dist/velopack/Roshiq-${{ steps.ver.outputs.version }}-*.nupkg
+            dist/velopack/releases.win.json
+            dist/velopack/assets.win.json
+            dist/velopack/RELEASES

@@ -5,16 +5,23 @@
 ## Сборка из исходников
 
 1. Установите **.NET 8 SDK** (или новее): https://dotnet.microsoft.com/download/dotnet/8.0
-2. (Необязательно) **Inno Setup 6 или 7** для установщика: https://jrsoftware.org/isdl.php
-3. Дважды щёлкните `build.cmd` (или `powershell -ExecutionPolicy Bypass -File .\build.ps1`).
+2. **Velopack CLI** для установщика и обновлений: `dotnet tool install -g vpk --version 1.2.161`
+   (build.ps1 попробует поставить его сам).
+3. (Необязательно) **Inno Setup 6 или 7** для переходного установщика со старых версий: https://jrsoftware.org/isdl.php
+4. Дважды щёлкните `build.cmd` (или `powershell -ExecutionPolicy Bypass -File .\build.ps1`).
    Скрипт восстановит пакеты, соберёт решение, прогонит тесты и опубликует:
-   * `dist\Roshiq\Roshiq.exe` — автономный EXE (runtime внутри);
-   * `dist\Roshiq-Setup-<версия>.exe` — установщик, если есть Inno Setup.
-4. Запустите `Roshiq.exe`.
+   * `dist\Roshiq\Roshiq.exe` — программа (папка с runtime внутри);
+   * `dist\velopack\` — пакеты Velopack (`*.nupkg`, `releases.win.json`);
+   * `dist\Roshiq-Setup-<версия>.exe` и `dist\Roshiq-Portable-<версия>.zip` — установщик и переносная версия.
+5. Запустите `Roshiq.exe`.
 
 Открыть в Visual Studio 2022 (17.8+): `Roshiq.sln`, стартовый проект — `Roshiq.App`.
 
-Параметры скрипта: `-SkipTests`, `-FrameworkDependent` (маленький EXE, нужен установленный .NET 8 Desktop Runtime).
+Параметры скрипта: `-SkipTests`, `-FrameworkDependent` (без встроенного .NET; установщик Velopack поставит .NET 8 Desktop Runtime сам),
+`-KeepReleases` (не очищать `dist\velopack` — для дельта-пакетов). Подробнее о выпуске — [RELEASING.md](../RELEASING.md).
+
+Точка входа — `App.Main` в `App.xaml.cs` (не сгенерированная WPF): первым делом там вызывается `VelopackApp.Build().Run()`,
+который обрабатывает служебные запуски установщика. Обновление установленной копии — `Services/VelopackUpdater.cs`.
 
 ---
 
@@ -91,14 +98,14 @@
 | Статистика, мета, разбор матча (если разрешено) | `api.opendota.com/api/…`: `heroes/{id}/matchups`, `heroes/{id}/itemPopularity`, `constants/*`, `players/{id}`, `players/{id}/heroes`, `players/{id}/recentMatches`, `matches/{id}`, `request/{id}`, `scenarios/itemTimings` | публичная статистика по героям и вашим публичным матчам |
 | ИИ-объяснение матча (по кнопке «Объяснить ошибки», если разрешена загрузка с OpenDota) | `roshiq-ai.baramobatare.workers.dev/explain` — POST | цифры разбора и урезанная копия матча из OpenDota (линия, время мёртвым, предметы) — без ников и Steam ID; нейросеть Cloudflare Workers AI отвечает текстом, на компьютер ничего не ставится. Исходник сервера — `tools/ai-worker/` |
 | Иконки предметов (если разрешено) | `cdn.akamai.steamstatic.com/apps/dota2/images/dota_react/items/` | картинки предметов, кешируются |
-| Обновления программы (если разрешено) | `api.github.com/repos/…/releases/latest`, файлы релиза | новая версия и проверка контрольной суммы |
+| Обновления программы (если разрешено) | `api.github.com/repos/…/releases/latest`, `api.github.com/repos/…/releases` и файлы релиза (`releases.win.json`, `*.nupkg`) | новая версия; Velopack скачивает только разницу и сверяет контрольные суммы пакетов |
 | Обновления данных (если разрешено, раз в сутки) | `raw.githubusercontent.com/…/main/src/Roshiq.Data/Resources/` | герои, предметы, таймеры без переустановки |
 | Вход через Steam (по кнопке) | `steamcommunity.com/openid/login` в вашем браузере | узнать ваш публичный Steam ID; пароль ROSHIQ не видит |
 | Диагностика (по кнопке) | `api.opendota.com/api/constants/patch`, `raw.githubusercontent.com/…/data_version.txt` | проверить, отвечают ли сервисы |
 
 ### Где хранятся данные
 
-`%AppData%\Roshiq\`: `settings.json`, `templates\` (ваши шаблоны портретов), `cache\matchups.json`, `data\` (переопределения), `logs\`. Пароли, Steam-токены и прочие секреты не собираются. Токен GSI — случайная строка, которой Dota подписывает пакеты для ROSHIQ.
+Программа (Velopack): `%LocalAppData%\Roshiq\current\`. Данные — `%AppData%\Roshiq\`: `settings.json`, `templates\` (ваши шаблоны портретов), `cache\matchups.json`, `data\` (переопределения), `logs\`. Пароли, Steam-токены и прочие секреты не собираются. Токен GSI — случайная строка, которой Dota подписывает пакеты для ROSHIQ.
 
 ---
 
@@ -106,7 +113,7 @@
 
 * Окно игры опрашивается раз в 500 мс, процессы — не чаще раза в 2 с.
 * Захват экрана — только верхняя полоса, только в тренировочном режиме, только во время выбора героев (по GSI) или по кнопке, не чаще чем раз в 1–10 с (настраивается), в фоновом потоке, без наложения запусков.
-* Нейросети нет; сопоставление шаблонов — миллисекунды.
+* Распознавание драфта — собственное сопоставление шаблонов, миллисекунды; нейросеть (ИИ-тренер) работает на сервере и только по кнопке.
 * Любая ошибка модулей логируется и не роняет приложение. «Обзор» показывает CPU/RAM самого ROSHIQ.
 
 ---
@@ -125,7 +132,7 @@ src/
   Roshiq.Overlay         окна оверлея, горячие клавиши, захват экрана (WPF, Windows)
   Roshiq.App             главное приложение (WPF)
 tests/Roshiq.Tests       xUnit
-installer/Roshiq.iss     Inno Setup
+installer/Roshiq.iss     переходный установщик (Inno Setup) со старых версий на Velopack
 build.ps1 / build.cmd       сборка
 ```
 

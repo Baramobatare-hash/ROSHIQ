@@ -7,9 +7,13 @@
     <RootNamespace>Roshiq.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\roshiq.ico</ApplicationIcon>
+    <!-- Свой Main (App.xaml.cs): Velopack должен отработать раньше, чем поднимется WPF -->
+    <StartupObject>Roshiq.App.App</StartupObject>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Tesseract" Version="5.2.0" />
+    <!-- Установка и обновления (вместо Inno Setup). Версия должна совпадать с vpk в release.yml и build.ps1 -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <ProjectReference Include="..\Roshiq.Core\Roshiq.Core.csproj" />
     <ProjectReference Include="..\Roshiq.Data\Roshiq.Data.csproj" />
     <ProjectReference Include="..\Roshiq.Draft\Roshiq.Draft.csproj" />
@@ -17,6 +21,11 @@
     <ProjectReference Include="..\Roshiq.Vision\Roshiq.Vision.csproj" />
     <ProjectReference Include="..\Roshiq.GSI\Roshiq.GSI.csproj" />
     <ProjectReference Include="..\Roshiq.Overlay\Roshiq.Overlay.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- App.xaml — обычная страница: Main написан вручную (Velopack), а не сгенерирован WPF -->
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\roshiq.ico" />
@@ -31,7 +40,8 @@
     <EmbeddedResource Include="Assets\whatsnew.txt" LogicalName="Roshiq.App.Assets.whatsnew.txt" />
     <!-- Иконки предметов: собирает tools\fetch-item-icons.ps1 (вызывается из build.ps1) -->
     <EmbeddedResource Include="Assets\ItemIcons.zip" Condition="Exists('Assets\ItemIcons.zip')" />
-    <SplashScreen Include="Assets\Brand\splash.jpg" />
+    <!-- Заставку показывает свой Main (App.xaml.cs), поэтому это обычный ресурс, а не SplashScreen -->
+    <Resource Include="Assets\Brand\splash.jpg" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Assets\Tessdata\*.traineddata" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="tessdata\%(Filename)%(Extension)" />

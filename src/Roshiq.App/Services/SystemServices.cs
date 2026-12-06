@@ -68,6 +68,29 @@ public static class Autostart
         }
     }
 
+    /// <summary>
+    /// Автозапуск включён, но ведёт не на этот Roshiq.exe (программа переехала: например, со старого установщика
+    /// в папку Velopack) — переписать запись на текущий путь. Выключенный автозапуск не трогаем.
+    /// </summary>
+    public static void RefreshPath()
+    {
+        try
+        {
+            var exe = Environment.ProcessPath;
+            if (exe == null) return;
+            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
+            if (key?.GetValue(ValueName) is not string current) return;
+            if (current.Contains(exe, StringComparison.OrdinalIgnoreCase)) return;
+            Log.Info("Автозапуск: запись вела на другой Roshiq.exe (" + current + ") — обновляю");
+            key.Close();
+            Set(true);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Автозапуск: не удалось обновить путь: " + ex.Message);
+        }
+    }
+
     public static bool IsEnabled()
     {
         try

@@ -50,7 +50,10 @@ public sealed class SettingsService
             Log.Warn($"Не удалось прочитать настройки, используются значения по умолчанию: {ex.Message}");
             TryBackupBroken();
         }
-        return new AppSettings().Normalize();
+        var fresh = new AppSettings();
+        // первый запуск: язык — по языку Windows (англоязычным игрокам сразу английский интерфейс)
+        if (IsFreshInstall) fresh.Language = LanguageDefaults.FromCulture(System.Globalization.CultureInfo.CurrentUICulture);
+        return fresh.Normalize();
     }
 
     public void Save()
