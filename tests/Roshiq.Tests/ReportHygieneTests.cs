@@ -99,12 +99,24 @@ public class InstallerLaunchTests : IDisposable
         Assert.Equal("", Roshiq.Core.Updates.InstallerLaunch.Arguments(false));
     }
 
+    /// <summary>
+    /// С 0.34 Roshiq-Setup-*.exe — переходный установщик на Velopack. Старые версии запускают его тихо (/VERYSILENT),
+    /// поэтому он сам закрывает старую копию, ставит Velopack-версию без вопросов, убирает старую установку
+    /// и следит, чтобы программа после этого была запущена.
+    /// </summary>
     [Fact]
-    public void InstallerScript_RelaunchesAppOnlyAfterSilentUpdate()
+    public void InstallerScript_MovesOldInstallToVelopack()
     {
         var iss = File.ReadAllText(Path.Combine(RepoRoot(), "installer", "Roshiq.iss"));
-        Assert.Contains("Flags: nowait skipifnotsilent", iss);
-        Assert.Contains("Flags: nowait postinstall skipifsilent", iss);
+        Assert.Contains("AppId={{7B1C2E64-5F0A-4C61-9D3E-0D0A7A5E2B11}", iss);   // тот же AppId — узнаёт старую установку
+        Assert.Contains("Uninstallable=no", iss);                                // удалять программу будет Velopack
+        Assert.Contains("'--silent'", iss);                                      // Velopack ставится без окон
+        Assert.Contains("CloseOldCopy();", iss);
+        Assert.Contains("RemoveOldInstall();", iss);
+        Assert.Contains("unins000.exe", iss);                                    // удаляется только папка старого установщика
+        Assert.Contains(@"{localappdata}\Roshiq\current\Roshiq.exe", iss);     // программа запущена после перехода
+        Assert.True(iss.IndexOf("CloseOldCopy();", StringComparison.Ordinal) < iss.IndexOf("'--silent'", StringComparison.Ordinal),
+            "старая копия закрывается до установки новой");
     }
 
     private static string RepoRoot([System.Runtime.CompilerServices.CallerFilePath] string self = "") =>
