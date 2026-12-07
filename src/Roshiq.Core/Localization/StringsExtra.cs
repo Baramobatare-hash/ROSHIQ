@@ -492,6 +492,8 @@ internal static class StringsExtra
         ["ov_edit_hint"] = ("Перетащите панель мышью, размер — за угол. Готово — {0} или кнопка в настройках.", "Drag the panel, resize from the corner. Done: {0} or the button in settings."),
         ["ov_edit_res"] = ("сохранится для {0}", "saved for {0}"),
         ["ov_snap"] = ("Прилипать к краям экрана и интерфейса Dota при перетаскивании", "Snap to screen and Dota HUD edges while dragging"),
+        ["ov_follow_hud"] = ("Подстраиваться под интерфейс Dota (миникарта справа, большая миникарта)", "Follow the Dota HUD layout (minimap on the right, extra-large minimap)"),
+        ["ov_follow_hud_hint"] = ("ROSHIQ читает настройки Dota (dota_hud_flip, dota_hud_extra_large_minimap) и сдвигает оверлей, чтобы он не закрывал миникарту и нижнюю панель.", "ROSHIQ reads your Dota settings (dota_hud_flip, dota_hud_extra_large_minimap) and moves the overlay so it never covers the minimap or the bottom panel."),
         ["ov_layouts"] = ("Положение запомнено для разрешений: {0}. При смене разрешения подставится своё.", "Position saved for: {0}. Switching resolution picks the matching one."),
         ["ov_layouts_none"] = ("Положение запомнится для каждого разрешения окна игры, как только Dota 2 будет запущена.", "The position will be saved per game resolution once Dota 2 is running."),
         ["ov_layouts_reset"] = ("Забыть другие разрешения", "Forget other resolutions"),

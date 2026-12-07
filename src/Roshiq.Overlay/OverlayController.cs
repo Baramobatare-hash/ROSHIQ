@@ -276,6 +276,27 @@ public sealed class OverlayController : IDisposable
         else if (!o.Layouts.ContainsKey(key)) o.Layouts[key] = o.Panel;
     }
 
+    /// <summary>
+    /// 0.36: интерфейс Dota у игрока изменился (миникарта справа, увеличенная миникарта) — запретные зоны берутся
+    /// под него, а панель, если теперь перекрывает миникарту или панель героя, сдвигается на ближайшее свободное место.
+    /// </summary>
+    public void ApplyHud(HudLayout hud)
+    {
+        if (SafeZone.Hud == hud) return;
+        SafeZone.Hud = hud;
+        var o = _settings.Current.Overlay;
+        var moved = SafeZone.Clamp(o.Panel, hud);
+        Log.Info($"Оверлей: интерфейс Dota — миникарта {(hud.Flipped ? "справа" : "слева")}{(hud.LargeMinimap ? ", увеличенная" : "")}");
+        if (moved != o.Panel)
+        {
+            o.Panel = moved;
+            if (_layoutKey != null) o.Layouts[_layoutKey] = moved;
+            _settings.Save();
+            Log.Info("Оверлей: панель сдвинута, чтобы не закрывать миникарту и панель героя");
+        }
+        Update();
+    }
+
     /// <summary>Забыть сохранённые положения для всех разрешений (кроме текущего).</summary>
     public void ResetLayouts()
     {

@@ -34,31 +34,58 @@ public readonly record struct PixelRect(int X, int Y, int Width, int Height)
 }
 
 /// <summary>
-/// Зоны интерфейса Dota 2, которые оверлей не должен перекрывать (в долях экрана 16:9, стандартный HUD).
-/// Мини-карта — слева снизу, верхняя панель с портретами и часами — по центру сверху,
-/// панель способностей/предметов — снизу по центру-справа.
+/// 0.36: как настроен интерфейс Dota 2 у игрока — из её собственных настроек (user_convars.vcfg):
+/// миникарта справа (dota_hud_flip) и увеличенная миникарта (dota_hud_extra_large_minimap).
+/// </summary>
+public sealed record HudLayout(bool Flipped = false, bool LargeMinimap = false)
+{
+    public static readonly HudLayout Default = new();
+}
+
+/// <summary>
+/// Зоны интерфейса Dota 2, которые оверлей не должен перекрывать (в долях экрана 16:9).
+/// Мини-карта — снизу слева (справа при «перевёрнутом» интерфейсе), верхняя панель с портретами и часами — по центру сверху,
+/// панель способностей/предметов — снизу по центру. С 0.36 зоны учитывают настройки интерфейса игрока (<see cref="Hud"/>).
 /// </summary>
 public static class SafeZone
 {
-    public static readonly RelRect Minimap = new(0.0, 0.70, 0.16, 0.30);
-    public static readonly RelRect TopBar = new(0.27, 0.0, 0.46, 0.075);
-    public static readonly RelRect BottomHud = new(0.25, 0.80, 0.55, 0.20);
-    public static readonly IReadOnlyList<RelRect> Forbidden = new[] { Minimap, TopBar, BottomHud };
+    /// <summary>Интерфейс Dota у этого игрока. Задаётся приложением по настройкам игры; по умолчанию — стандартный.</summary>
+    public static HudLayout Hud { get; set; } = HudLayout.Default;
 
-    /// <summary>Ограничить размер, удержать в окне и вытолкнуть из запретных зон.</summary>
-    public static RelRect Clamp(RelRect r)
+    public static RelRect MinimapFor(HudLayout hud)
     {
+        var m = hud.LargeMinimap ? new RelRect(0.0, 0.64, 0.20, 0.36) : new RelRect(0.0, 0.70, 0.16, 0.30);
+        return hud.Flipped ? m with { X = 1.0 - m.W } : m;
+    }
+
+    public static RelRect BottomHudFor(HudLayout hud) =>
+        hud.Flipped ? new RelRect(0.20, 0.80, 0.55, 0.20) : new RelRect(0.25, 0.80, 0.55, 0.20);
+
+    public static IReadOnlyList<RelRect> ForbiddenFor(HudLayout hud) => new[] { MinimapFor(hud), TopBar, BottomHudFor(hud) };
+
+    public static RelRect Minimap => MinimapFor(Hud);
+    public static readonly RelRect TopBar = new(0.27, 0.0, 0.46, 0.075);
+    public static RelRect BottomHud => BottomHudFor(Hud);
+    public static IReadOnlyList<RelRect> Forbidden => ForbiddenFor(Hud);
+
+    /// <summary>Ограничить размер, удержать в окне и вытолкнуть из запретных зон текущего интерфейса.</summary>
+    public static RelRect Clamp(RelRect r) => Clamp(r, Hud);
+
+    /// <summary>Ограничить размер, удержать в окне и вытолкнуть из запретных зон интерфейса <paramref name="hud"/>.</summary>
+    public static RelRect Clamp(RelRect r, HudLayout hud)
+    {
+        var forbidden = ForbiddenFor(hud);
         double w = Math.Clamp(Finite(r.W, 0.19), 0.08, 0.45);
         double h = Math.Clamp(Finite(r.H, 0.30), 0.05, 0.70);
         double x = Math.Clamp(Finite(r.X, 0.78), 0.0, 1.0 - w);
         double y = Math.Clamp(Finite(r.Y, 0.22), 0.0, 1.0 - h);
         var rect = new RelRect(x, y, w, h);
-        if (!Forbidden.Any(rect.Intersects)) return rect;
+        if (!forbidden.Any(rect.Intersects)) return rect;
 
         // Ищем ближайшее положение того же размера, не пересекающее ни одну запретную зону.
         var xs = new HashSet<double> { x, 0, 1 - w };
         var ys = new HashSet<double> { y, 0, 1 - h };
-        foreach (var z in Forbidden)
+        foreach (var z in forbidden)
         {
             xs.Add(z.Right); xs.Add(z.X - w);
             ys.Add(z.Bottom); ys.Add(z.Y - h);
@@ -70,7 +97,7 @@ public static class SafeZone
             {
                 if (cx < 0 || cy < 0 || cx + w > 1 + 1e-9 || cy + h > 1 + 1e-9) continue;
                 var c = new RelRect(cx, cy, w, h);
-                if (Forbidden.Any(c.Intersects)) continue;
+                if (forbidden.Any(c.Intersects)) continue;
                 double d = Math.Abs(cx - x) + Math.Abs(cy - y);
                 if (d < bestDist) { bestDist = d; best = c; }
             }

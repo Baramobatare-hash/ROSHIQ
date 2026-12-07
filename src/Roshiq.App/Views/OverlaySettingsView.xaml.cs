@@ -6,6 +6,7 @@ using Roshiq.Core.Diagnostics;
 using Roshiq.Core.Layout;
 using Roshiq.Core.Localization;
 using Roshiq.Core.Models;
+using Roshiq.GSI;
 using Roshiq.Overlay;
 
 namespace Roshiq.App.Views;
@@ -37,6 +38,7 @@ public partial class OverlaySettingsView : UserControl, IRefreshable
         BuildProfiles();
         HideUnfocused.IsChecked = o.HideWhenGameNotFocused;
         SnapBox.IsChecked = o.SnapToEdges;
+        HudBox.IsChecked = o.FollowDotaHud;
         AutoScaleBox.IsChecked = o.AutoScale;
         UpdateLayoutsText();
         ProcessName.Text = o.TargetProcess;
@@ -164,6 +166,16 @@ public partial class OverlaySettingsView : UserControl, IRefreshable
         if (!_ready) return;
         bool on = SnapBox.IsChecked == true;
         App.Host.Settings.Update(s => s.Overlay.SnapToEdges = on);
+    }
+
+    private void Hud_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        bool on = HudBox.IsChecked == true;
+        App.Host.Settings.Update(s => s.Overlay.FollowDotaHud = on);
+        // применить сразу, не дожидаясь проверки раз в 30 секунд
+        App.Host.Overlay.ApplyHud(on ? DotaHudSettings.Read(App.Host.SteamAccount) ?? HudLayout.Default : HudLayout.Default);
+        Refresh();
     }
 
     private void ResetLayouts_Click(object sender, RoutedEventArgs e)

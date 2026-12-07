@@ -440,6 +440,7 @@ public sealed class AppHost : IDisposable
         try
         {
             Monitor.Sample();
+            TickHudLayout();
             WatchGame();
             var gsiFresh = LastGsi != null && DateTime.UtcNow - LastGsi.ReceivedUtc < TimeSpan.FromSeconds(10);
 
@@ -1811,6 +1812,11 @@ public sealed class AppHost : IDisposable
         string kind = "event", int ttlSec = 30, bool inGame = false, Func<bool>? stillValid = null, object? tag = null, string? key = null,
         bool allowWhenDead = false)
     {
+        if (Database.IsTipOff(kind, key))
+        {
+            if (_tipsOffLogged.Add(key ?? kind)) Log.Info($"Совет выключен данными (tipsOff): {kind} {key}");
+            return false;
+        }
         var tip = new Tip
         {
             Kind = kind, Key = key, Header = header, Text = text, Warning = warning, Priority = priority,
@@ -1828,6 +1834,9 @@ public sealed class AppHost : IDisposable
         PumpTips();
         return true;
     }
+
+    /// <summary>0.36: какие выключенные данными советы уже записаны в журнал (чтобы не спамить).</summary>
+    private readonly HashSet<string> _tipsOffLogged = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Перенести в запись матча советы, отложенные до её появления.</summary>
     private void FlushDeferred(MatchRecord record)
@@ -2296,6 +2305,24 @@ public sealed class AppHost : IDisposable
 
     /// <summary>Начался новый матч: подготовить сравнение с обычным темпом и напомнить цель.</summary>
     private int _deathCardsSeen;
+
+    // ------------------------------------------------------------------ интерфейс Dota (0.36)
+
+    private DateTime _hudCheckedUtc = DateTime.MinValue;
+
+    /// <summary>
+    /// Раз в 30 секунд — настройки интерфейса Dota (сторона и размер миникарты), чтобы оверлей её не закрывал.
+    /// Читается небольшой файл настроек самой игры; если чтение выключено или файл не найден — стандартный интерфейс.
+    /// </summary>
+    private void TickHudLayout()
+    {
+        if (DateTime.UtcNow - _hudCheckedUtc < TimeSpan.FromSeconds(30)) return;
+        _hudCheckedUtc = DateTime.UtcNow;
+        var hud = Settings.Current.Overlay.FollowDotaHud
+            ? DotaHudSettings.Read(SteamAccount) ?? Roshiq.Core.Layout.HudLayout.Default
+            : Roshiq.Core.Layout.HudLayout.Default;
+        Overlay.ApplyHud(hud);
+    }
 
     // ------------------------------------------------------------------ цель на игру по ходу матча
 

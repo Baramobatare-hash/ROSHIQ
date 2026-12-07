@@ -89,4 +89,33 @@ public class DataTests
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    [Fact]
+    public void TipsOff_ParsedFromDataVersion_AndMatchesKindKeyAndPrefix()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "dp_tipsoff_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "data_version.txt"), "dataVersion=test-off\ntipsOff=pace_lh, skip_item ;rosh:aegis\n");
+            var db = Roshiq.Data.GameDatabase.Load(dir);
+            Assert.Equal(3, db.TipsOff.Count);
+            Assert.True(db.IsTipOff("pace_lh"));
+            Assert.True(db.IsTipOff("PACE_LH"));
+            Assert.True(db.IsTipOff("event", "skip_item:bkb"));
+            Assert.True(db.IsTipOff("rosh", "rosh:aegis"));
+            Assert.False(db.IsTipOff("rosh", "rosh:respawn"));
+            Assert.False(db.IsTipOff("death"));
+            Assert.False(db.IsTipOff(null, null));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void TipsOff_EmptyByDefault()
+    {
+        Assert.Empty(TestData.Db.TipsOff);
+        Assert.False(TestData.Db.IsTipOff("death", "death:1"));
+        Assert.Empty(Roshiq.Data.GameDatabase.ParseTipsOff("  "));
+    }
 }

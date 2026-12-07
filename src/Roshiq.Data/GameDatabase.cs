@@ -101,6 +101,34 @@ public sealed class GameDatabase
     public string DataVersion => VersionInfo.TryGetValue("dataVersion", out var v) ? v : "?";
     public string PatchBaseline => VersionInfo.TryGetValue("patchBaseline", out var v) ? v : "?";
 
+    /// <summary>
+    /// 0.36: выключатели советов без выпуска программы. Строка tipsOff=kind1, kind2:key в data_version.txt
+    /// (приезжает с обновлением данных). Совет молчит, если в списке его вид, ключ или часть ключа до ':'.
+    /// </summary>
+    public IReadOnlySet<string> TipsOff { get; private set; } = new HashSet<string>();
+
+    /// <summary>Выключен ли совет данного вида/ключа через tipsOff.</summary>
+    public bool IsTipOff(string? kind, string? key = null) => IsTipOff(TipsOff, kind, key);
+
+    public static bool IsTipOff(IReadOnlySet<string> off, string? kind, string? key = null)
+    {
+        if (off.Count == 0) return false;
+        if (!string.IsNullOrEmpty(kind) && off.Contains(kind)) return true;
+        if (string.IsNullOrEmpty(key)) return false;
+        if (off.Contains(key)) return true;
+        var colon = key.IndexOf(':');
+        return colon > 0 && off.Contains(key[..colon]);
+    }
+
+    public static HashSet<string> ParseTipsOff(string? value)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(value)) return set;
+        foreach (var part in value.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            set.Add(part.Trim());
+        return set;
+    }
+
     private GameDatabase() { }
 
     /// <summary>
@@ -340,6 +368,8 @@ public sealed class GameDatabase
             if (idx > 0) version[line[..idx].Trim()] = line[(idx + 1)..].Trim();
         }
         VersionInfo = version;
+        TipsOff = ParseTipsOff(version.TryGetValue("tipsOff", out var off) ? off : null);
+        if (TipsOff.Count > 0) Log.Info("Советы выключены данными (tipsOff): " + string.Join(", ", TipsOff));
 
         Warnings = warnings;
         foreach (var w in warnings) Log.Warn("DATA " + w);
