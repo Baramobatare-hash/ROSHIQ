@@ -12,7 +12,9 @@ namespace Roshiq.App.Views;
 
 /// <summary>
 /// 0.35: карточка матча, чтобы отправить друзьям в Discord или Telegram: герой, итог, цифры, оценка, главная ошибка
-/// и цель на следующую игру. Без ника, Steam ID и номера матча — только то, что не выдаёт игрока.
+/// и цель на следующую игру. Своего ника, Steam ID и номера матча на карточке нет.
+/// 0.36: если разбор OpenDota уже загружен — «руинер матча»: союзник, сыгравший хуже всех по цифрам (<see cref="RuinerPick"/>),
+/// с его ником из OpenDota (кроме скрытых профилей и режима для стримеров).
 /// Картинка 1200×630 (пропорции превью ссылок), рисуется в двойном разрешении для чёткости.
 /// </summary>
 public static class ShareCard
@@ -43,7 +45,54 @@ public static class ShareCard
         string? ScoreVerdict,
         string? Good,
         string? Mistake,
-        string? Goal);
+        string? Goal,
+        RuinerLine? Ruiner = null);
+
+    /// <summary>0.36: строка «руинер матча» — ник (если открыт), герой, У/С/П и причины.</summary>
+    public sealed record RuinerLine(string Name, string HeroName, ImageSource? Portrait, string Kda, IReadOnlyList<string> Reasons);
+
+    /// <summary>Руинер матча по разбору OpenDota или null (разбора нет, матч короткий, явного худшего нет).</summary>
+    public static RuinerLine? RuinerFor(MatchRecord m)
+    {
+        try
+        {
+            if (m.MatchId == null || !m.MatchId.All(char.IsDigit)) return null;
+            if (App.Host.Reviews.Get(m.MatchId) is not { Players.Count: 10 } review) return null;
+            if (RuinerPick.Pick(review.Players, review.Duration > 0 ? review.Duration : m.DurationSec) is not { } pick) return null;
+            var L = Loc.Instance;
+            var hero = App.Host.Database.FindHero(pick.Ally.HeroId);
+            string heroName = hero?.DisplayName(L.Language) ?? "?";
+            string name = App.Host.HideIdentity || string.IsNullOrWhiteSpace(pick.Ally.Name) ? L.Get("share_ruiner_anon") : pick.Ally.Name!.Trim();
+            if (name.Length > 24) name = name[..23] + "…";
+            var reasons = pick.Reasons.Select(r => ReasonText(r, L)).Where(t => t.Length > 0).ToList();
+            return new RuinerLine(name, heroName, hero != null ? Services.HeroArt.Portrait(hero.Key) : null,
+                $"{pick.Ally.Kills} / {pick.Ally.Deaths} / {pick.Ally.Assists}", reasons);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Карточка матча: руинер не определён: " + ex.Message);
+            return null;
+        }
+    }
+
+    private static string ReasonText(RuinerReason r, Loc L)
+    {
+        string K(double v) => v >= 1000 ? (v / 1000).ToString("0.#", CultureInfo.InvariantCulture) + "k" : Math.Round(v).ToString(CultureInfo.InvariantCulture);
+        return r.Metric switch
+        {
+            "deaths" => L.Format("share_ruiner_deaths", (int)r.Value),
+            "kda" => L.Format("share_ruiner_kda", r.Value.ToString("0.0", CultureInfo.InvariantCulture)),
+            "kp" => L.Format("share_ruiner_kp", (int)Math.Round(r.Value * 100)),
+            "damage" => L.Format("share_ruiner_damage", K(r.Value)),
+            "gpm" => L.Format("share_ruiner_gpm", (int)r.Value),
+            "xpm" => L.Format("share_ruiner_xpm", (int)r.Value),
+            "lh" => L.Format("share_ruiner_lh", r.Value.ToString("0.0", CultureInfo.InvariantCulture)),
+            "tower" => L.Format("share_ruiner_tower", K(r.Value)),
+            "assists" => L.Format("share_ruiner_assists", (int)r.Value),
+            "heal" => L.Format("share_ruiner_heal", K(r.Value)),
+            _ => ""
+        };
+    }
 
     /// <summary>Собрать данные карточки по матчу из истории.</summary>
     public static Data From(MatchRecord m, IReadOnlyList<MatchRecord> history)
@@ -86,7 +135,7 @@ public static class ShareCard
         bool? win = m.Result switch { MatchResult.Win => true, MatchResult.Loss => false, _ => null };
         string? verdict = m.Score is int s ? L.Get(HeroComparison.ScoreVerdictKey(s)) : null;
         return new Data(heroName, hero != null ? Services.HeroArt.Portrait(hero.Key) : null, string.Join(" · ", parts),
-            result, win, stats, m.Score, verdict, good, mistake, goal);
+            result, win, stats, m.Score, verdict, good, mistake, goal, RuinerFor(m));
     }
 
     /// <summary>Нарисовать карточку. Вызывать в UI-потоке.</summary>
@@ -109,6 +158,8 @@ public static class ShareCard
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        bool withRuiner = d.Ruiner != null;
         root.Children.Add(layout);
 
         // ---- шапка: портрет, герой, итог, оценка
@@ -117,7 +168,7 @@ public static class ShareCard
         {
             var portrait = new Border
             {
-                Width = 168, Height = 168, CornerRadius = new CornerRadius(18), ClipToBounds = true, Margin = new Thickness(0, 0, 32, 0),
+                Width = withRuiner ? 140 : 168, Height = withRuiner ? 140 : 168, CornerRadius = new CornerRadius(18), ClipToBounds = true, Margin = new Thickness(0, 0, 32, 0),
                 BorderBrush = new SolidColorBrush(Line), BorderThickness = new Thickness(2),
                 Background = new ImageBrush(d.Portrait) { Stretch = Stretch.UniformToFill }
             };
@@ -161,7 +212,7 @@ public static class ShareCard
         layout.Children.Add(head);
 
         // ---- середина: цифры и выводы
-        var middle = new Grid { Margin = new Thickness(0, 28, 0, 20) };
+        var middle = new Grid { Margin = withRuiner ? new Thickness(0, 20, 0, 14) : new Thickness(0, 28, 0, 20) };
         middle.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(300) });
         middle.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
         middle.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -195,7 +246,7 @@ public static class ShareCard
             block.Children.Add(new TextBlock
             {
                 Text = text, FontFamily = body, FontSize = 23, Foreground = new SolidColorBrush(Text), TextWrapping = TextWrapping.Wrap,
-                MaxHeight = 92, TextTrimming = TextTrimming.WordEllipsis, LineHeight = 30
+                MaxHeight = withRuiner ? 62 : 92, TextTrimming = TextTrimming.WordEllipsis, LineHeight = 30
             });
             notes.Children.Add(new Border
             {
@@ -213,6 +264,50 @@ public static class ShareCard
         Grid.SetRow(middle, 1);
         layout.Children.Add(middle);
 
+        // ---- 0.36: руинер матча — союзник, сыгравший хуже всех по цифрам OpenDota
+        if (d.Ruiner is { } ru)
+        {
+            var strip = new DockPanel { LastChildFill = true };
+            if (ru.Portrait != null)
+            {
+                var pic = new Border
+                {
+                    Width = 58, Height = 58, CornerRadius = new CornerRadius(10), ClipToBounds = true, Margin = new Thickness(0, 0, 18, 0),
+                    Background = new ImageBrush(ru.Portrait) { Stretch = Stretch.UniformToFill }
+                };
+                DockPanel.SetDock(pic, Dock.Left);
+                strip.Children.Add(pic);
+            }
+            var kda = new TextBlock
+            {
+                Text = ru.Kda, FontFamily = headline, FontSize = 30, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Bad),
+                VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0)
+            };
+            DockPanel.SetDock(kda, Dock.Right);
+            strip.Children.Add(kda);
+            var who = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var first = new TextBlock { FontFamily = body, TextTrimming = TextTrimming.CharacterEllipsis };
+            first.Inlines.Add(new System.Windows.Documents.Run(L.Get("share_ruiner_title").ToUpperInvariant() + "   ")
+            { FontSize = 17, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Bad) });
+            first.Inlines.Add(new System.Windows.Documents.Run(ru.Name) { FontSize = 26, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Text) });
+            first.Inlines.Add(new System.Windows.Documents.Run("  ·  " + ru.HeroName) { FontSize = 22, Foreground = new SolidColorBrush(Muted) });
+            who.Children.Add(first);
+            if (ru.Reasons.Count > 0)
+                who.Children.Add(new TextBlock
+                {
+                    Text = string.Join("  ·  ", ru.Reasons), FontFamily = body, FontSize = 19, Foreground = new SolidColorBrush(Muted),
+                    TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0)
+                });
+            strip.Children.Add(who);
+            var ruBox = new Border
+            {
+                Background = new SolidColorBrush(PanelBg), CornerRadius = new CornerRadius(14), Padding = new Thickness(14, 10, 22, 10),
+                BorderBrush = new SolidColorBrush(Bad), BorderThickness = new Thickness(4, 0, 0, 0), Margin = new Thickness(0, 0, 0, 16), Child = strip
+            };
+            Grid.SetRow(ruBox, 2);
+            layout.Children.Add(ruBox);
+        }
+
         // ---- подвал: логотип и адрес
         var foot = new DockPanel();
         var brand = new StackPanel { Orientation = Orientation.Horizontal };
@@ -229,7 +324,7 @@ public static class ShareCard
             Text = SiteUrl, FontFamily = body, FontSize = 19, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Accent),
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center
         });
-        Grid.SetRow(foot, 2);
+        Grid.SetRow(foot, 3);
         layout.Children.Add(foot);
 
         root.Measure(new Size(Width, Height));
