@@ -1,0 +1,291 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Roshiq.Core.Diagnostics;
+using Roshiq.Core.Localization;
+using Roshiq.Core.Models;
+using Roshiq.Recommendations;
+
+namespace Roshiq.App.Views;
+
+/// <summary>
+/// 0.35: карточка матча, чтобы отправить друзьям в Discord или Telegram: герой, итог, цифры, оценка, главная ошибка
+/// и цель на следующую игру. Без ника, Steam ID и номера матча — только то, что не выдаёт игрока.
+/// Картинка 1200×630 (пропорции превью ссылок), рисуется в двойном разрешении для чёткости.
+/// </summary>
+public static class ShareCard
+{
+    public const int Width = 1200;
+    public const int Height = 630;
+    private const double Scale = 2.0;
+    public const string SiteUrl = "baramobatare-hash.github.io/ROSHIQ";
+
+    private static readonly Color Bg = Color.FromRgb(0x16, 0x14, 0x12);
+    private static readonly Color PanelBg = Color.FromRgb(0x22, 0x1F, 0x1C);
+    private static readonly Color Line = Color.FromRgb(0x33, 0x2E, 0x29);
+    private static readonly Color Accent = Color.FromRgb(0xFF, 0x8A, 0x3D);
+    private static readonly Color Text = Color.FromRgb(0xF4, 0xEF, 0xE9);
+    private static readonly Color Muted = Color.FromRgb(0xA0, 0x98, 0x8F);
+    private static readonly Color Good = Color.FromRgb(0x6F, 0xCF, 0x8B);
+    private static readonly Color Bad = Color.FromRgb(0xF0, 0x6A, 0x5A);
+
+    /// <summary>Что попадёт на карточку. Тексты — уже на языке интерфейса.</summary>
+    public sealed record Data(
+        string HeroName,
+        ImageSource? Portrait,
+        string Subtitle,
+        string Result,
+        bool? Win,
+        IReadOnlyList<(string Label, string Value)> Stats,
+        int? Score,
+        string? ScoreVerdict,
+        string? Good,
+        string? Mistake,
+        string? Goal);
+
+    /// <summary>Собрать данные карточки по матчу из истории.</summary>
+    public static Data From(MatchRecord m, IReadOnlyList<MatchRecord> history)
+    {
+        var L = Loc.Instance;
+        var hero = App.Host.Database.FindHero(m.HeroId) ?? App.Host.Database.FindHero(m.HeroKey);
+        string heroName = hero?.DisplayName(L.Language) ?? m.HeroKey ?? "?";
+        var parts = new List<string>();
+        if (m.Position is Position p) parts.Add(L.PositionName(p));
+        if (m.DurationSec > 0) parts.Add(L.Format("hist_duration", GameTimers.Clock(m.DurationSec)));
+        parts.Add(m.StartedUtc.ToLocalTime().ToString("d MMMM yyyy", L.Language == Language.English ? CultureInfo.GetCultureInfo("en-GB") : CultureInfo.GetCultureInfo("ru-RU")));
+
+        static string N(int v) => v > 0 ? v.ToString(CultureInfo.InvariantCulture) : "—";
+        var stats = new List<(string, string)>
+        {
+            ("K / D / A", $"{m.Kills} / {m.Deaths} / {m.Assists}"),
+            ("GPM", N(m.Gpm)),
+            ("XPM", N(m.Xpm)),
+            ("LH", N(m.LastHits))
+        };
+
+        string? good = null, mistake = null, goal = null;
+        if (m.DurationSec >= PostMatch.MinDurationSec)
+        {
+            try
+            {
+                var summary = PostMatch.Build(m, history, k => App.Host.Database.FindItem(k)?.Name);
+                good = summary.Good.FirstOrDefault()?.Text(L.Language);
+                mistake = summary.MainMistake?.Text(L.Language);
+                var next = PostMatch.NextGoal(summary);
+                // общая заготовка «выберите одну цель» на карточке ничего не говорит — её не показываем
+                if (!next.En.StartsWith("Choose one goal before the game", StringComparison.Ordinal)) goal = next.Text(L.Language);
+            }
+            catch (Exception ex) { Log.Warn("Карточка матча: выводы не собраны: " + ex.Message); }
+        }
+        // цель, которую ROSHIQ ведёт по этому матчу, — короче и с цифрой
+        if (App.Host.Goals.Active is CoachGoal active && active.FromMatchId == (m.MatchId ?? m.Id)) goal = App.Host.GoalText(active);
+
+        string result = L.Get(m.Result switch { MatchResult.Win => "hist_win", MatchResult.Loss => "hist_loss", _ => "hist_unknown" });
+        bool? win = m.Result switch { MatchResult.Win => true, MatchResult.Loss => false, _ => null };
+        string? verdict = m.Score is int s ? L.Get(HeroComparison.ScoreVerdictKey(s)) : null;
+        return new Data(heroName, hero != null ? Services.HeroArt.Portrait(hero.Key) : null, string.Join(" · ", parts),
+            result, win, stats, m.Score, verdict, good, mistake, goal);
+    }
+
+    /// <summary>Нарисовать карточку. Вызывать в UI-потоке.</summary>
+    public static BitmapSource Render(Data d)
+    {
+        var L = Loc.Instance;
+        var headline = Font("HeadlineFont");
+        var body = Font("DisplayFont");
+
+        var root = new Grid { Width = Width, Height = Height, Background = new SolidColorBrush(Bg) };
+        // тонкая полоса акцента сверху и мягкое свечение слева — узнаваемый стиль ROSHIQ
+        root.Children.Add(new Border
+        {
+            Background = new RadialGradientBrush(Color.FromArgb(0x38, Accent.R, Accent.G, Accent.B), Colors.Transparent)
+            { Center = new Point(0.1, 0.2), GradientOrigin = new Point(0.1, 0.2), RadiusX = 0.7, RadiusY = 0.9 }
+        });
+        root.Children.Add(new Border { Height = 6, VerticalAlignment = VerticalAlignment.Top, Background = new SolidColorBrush(Accent) });
+
+        var layout = new Grid { Margin = new Thickness(56, 48, 56, 40) };
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.Children.Add(layout);
+
+        // ---- шапка: портрет, герой, итог, оценка
+        var head = new DockPanel { LastChildFill = true };
+        if (d.Portrait != null)
+        {
+            var portrait = new Border
+            {
+                Width = 168, Height = 168, CornerRadius = new CornerRadius(18), ClipToBounds = true, Margin = new Thickness(0, 0, 32, 0),
+                BorderBrush = new SolidColorBrush(Line), BorderThickness = new Thickness(2),
+                Background = new ImageBrush(d.Portrait) { Stretch = Stretch.UniformToFill }
+            };
+            DockPanel.SetDock(portrait, Dock.Left);
+            head.Children.Add(portrait);
+        }
+        if (d.Score is int score)
+        {
+            var scoreBox = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(24, 0, 0, 0) };
+            var number = new TextBlock { FontFamily = headline, FontSize = 96, FontWeight = FontWeights.Black, Foreground = new SolidColorBrush(Accent), HorizontalAlignment = HorizontalAlignment.Right };
+            number.Inlines.Add(new System.Windows.Documents.Run(score.ToString(CultureInfo.InvariantCulture)));
+            number.Inlines.Add(new System.Windows.Documents.Run(" / 100") { FontSize = 28, Foreground = new SolidColorBrush(Muted), FontWeight = FontWeights.SemiBold });
+            scoreBox.Children.Add(number);
+            if (d.ScoreVerdict != null)
+                scoreBox.Children.Add(new TextBlock { Text = d.ScoreVerdict, FontFamily = body, FontSize = 22, Foreground = new SolidColorBrush(Text), HorizontalAlignment = HorizontalAlignment.Right });
+            DockPanel.SetDock(scoreBox, Dock.Right);
+            head.Children.Add(scoreBox);
+        }
+        var titles = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        titles.Children.Add(new TextBlock
+        {
+            Text = L.Get("share_card_eyebrow").ToUpperInvariant(), FontFamily = body, FontSize = 18, FontWeight = FontWeights.Bold,
+            Foreground = new SolidColorBrush(Accent), Margin = new Thickness(0, 0, 0, 6)
+        });
+        titles.Children.Add(new TextBlock
+        {
+            Text = d.HeroName, FontFamily = headline, FontSize = 64, FontWeight = FontWeights.ExtraBold, Foreground = new SolidColorBrush(Text),
+            TextTrimming = TextTrimming.CharacterEllipsis
+        });
+        var resultLine = new TextBlock { FontFamily = body, FontSize = 24, Margin = new Thickness(0, 6, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
+        resultLine.Inlines.Add(new System.Windows.Documents.Run(d.Result.ToUpperInvariant())
+        {
+            FontWeight = FontWeights.Bold,
+            Foreground = new SolidColorBrush(d.Win == true ? Good : d.Win == false ? Bad : Muted)
+        });
+        if (d.Subtitle.Length > 0)
+            resultLine.Inlines.Add(new System.Windows.Documents.Run("  ·  " + d.Subtitle) { Foreground = new SolidColorBrush(Muted) });
+        titles.Children.Add(resultLine);
+        head.Children.Add(titles);
+        Grid.SetRow(head, 0);
+        layout.Children.Add(head);
+
+        // ---- середина: цифры и выводы
+        var middle = new Grid { Margin = new Thickness(0, 28, 0, 20) };
+        middle.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(300) });
+        middle.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
+        middle.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        var stats = new StackPanel();
+        foreach (var (label, value) in d.Stats)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+            var v = new TextBlock { Text = value, FontFamily = headline, FontSize = 30, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Text) };
+            DockPanel.SetDock(v, Dock.Right);
+            row.Children.Add(v);
+            row.Children.Add(new TextBlock { Text = label, FontFamily = body, FontSize = 20, Foreground = new SolidColorBrush(Muted), VerticalAlignment = VerticalAlignment.Center });
+            stats.Children.Add(row);
+        }
+        var statsBox = new Border { Background = new SolidColorBrush(PanelBg), CornerRadius = new CornerRadius(16), Padding = new Thickness(24, 20, 24, 10), Child = stats };
+        Grid.SetColumn(statsBox, 0);
+        middle.Children.Add(statsBox);
+
+        var notes = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        int shown = 0;
+        void Note(string? text, string titleKey, Color color)
+        {
+            if (string.IsNullOrWhiteSpace(text) || shown >= 2) return;
+            shown++;
+            var block = new StackPanel { Margin = new Thickness(0, 0, 0, 16) };
+            block.Children.Add(new TextBlock
+            {
+                Text = L.Get(titleKey).ToUpperInvariant(), FontFamily = body, FontSize = 17, FontWeight = FontWeights.Bold,
+                Foreground = new SolidColorBrush(color), Margin = new Thickness(0, 0, 0, 4)
+            });
+            block.Children.Add(new TextBlock
+            {
+                Text = text, FontFamily = body, FontSize = 23, Foreground = new SolidColorBrush(Text), TextWrapping = TextWrapping.Wrap,
+                MaxHeight = 92, TextTrimming = TextTrimming.WordEllipsis, LineHeight = 30
+            });
+            notes.Children.Add(new Border
+            {
+                BorderBrush = new SolidColorBrush(color), BorderThickness = new Thickness(4, 0, 0, 0), Padding = new Thickness(18, 2, 0, 2), Child = block
+            });
+        }
+        // главное — одна ошибка и одна цель; если ошибок нет — что получилось хорошо
+        Note(d.Mistake, "pm_fix", Bad);
+        Note(d.Goal, "pm_next_goal", Accent);
+        Note(d.Good, "pm_good", Good);
+        if (shown == 0)
+            notes.Children.Add(new TextBlock { Text = L.Get("share_card_clean"), FontFamily = body, FontSize = 24, Foreground = new SolidColorBrush(Muted), TextWrapping = TextWrapping.Wrap });
+        Grid.SetColumn(notes, 2);
+        middle.Children.Add(notes);
+        Grid.SetRow(middle, 1);
+        layout.Children.Add(middle);
+
+        // ---- подвал: логотип и адрес
+        var foot = new DockPanel();
+        var brand = new StackPanel { Orientation = Orientation.Horizontal };
+        if (Mark() is ImageSource mark) brand.Children.Add(new Image { Source = mark, Width = 34, Height = 34, Margin = new Thickness(0, 0, 12, 0) });
+        brand.Children.Add(new TextBlock { Text = "ROSHIQ", FontFamily = headline, FontSize = 26, FontWeight = FontWeights.Black, Foreground = new SolidColorBrush(Text), VerticalAlignment = VerticalAlignment.Center });
+        brand.Children.Add(new TextBlock
+        {
+            Text = "  ·  " + L.Get("share_card_tagline"), FontFamily = body, FontSize = 19, Foreground = new SolidColorBrush(Muted), VerticalAlignment = VerticalAlignment.Center
+        });
+        DockPanel.SetDock(brand, Dock.Left);
+        foot.Children.Add(brand);
+        foot.Children.Add(new TextBlock
+        {
+            Text = SiteUrl, FontFamily = body, FontSize = 19, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Accent),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center
+        });
+        Grid.SetRow(foot, 2);
+        layout.Children.Add(foot);
+
+        root.Measure(new Size(Width, Height));
+        root.Arrange(new Rect(0, 0, Width, Height));
+        root.UpdateLayout();
+        var bmp = new RenderTargetBitmap((int)(Width * Scale), (int)(Height * Scale), 96 * Scale, 96 * Scale, PixelFormats.Pbgra32);
+        bmp.Render(root);
+        bmp.Freeze();
+        return bmp;
+    }
+
+    /// <summary>Сохранить PNG в «Изображения\ROSHIQ» и вернуть путь.</summary>
+    public static string Save(BitmapSource bmp, MatchRecord m)
+    {
+        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "ROSHIQ");
+        Directory.CreateDirectory(dir);
+        var hero = (m.HeroKey ?? "match").Replace("npc_dota_hero_", "", StringComparison.OrdinalIgnoreCase);
+        var name = $"ROSHIQ {hero} {m.StartedUtc.ToLocalTime():yyyy-MM-dd HH-mm}.png";
+        foreach (var ch in Path.GetInvalidFileNameChars()) name = name.Replace(ch, '-');
+        var path = Path.Combine(dir, name);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bmp));
+        using (var fs = File.Create(path)) encoder.Save(fs);
+        return path;
+    }
+
+    /// <summary>Скопировать картинку в буфер обмена (вставка Ctrl+V в Discord и Telegram). false — буфер занят другой программой.</summary>
+    public static bool Copy(BitmapSource bmp)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            try { Clipboard.SetImage(bmp); return true; }
+            catch (System.Runtime.InteropServices.COMException) { System.Threading.Thread.Sleep(80); }
+        }
+        return false;
+    }
+
+    private static FontFamily Font(string key) =>
+        Application.Current?.TryFindResource(key) as FontFamily ?? new FontFamily("Segoe UI");
+
+    private static ImageSource? Mark()
+    {
+        try
+        {
+            var img = new BitmapImage();
+            img.BeginInit();
+            img.UriSource = new Uri("pack://application:,,,/Roshiq;component/Assets/Brand/orange/mark.png", UriKind.Absolute);
+            img.CacheOption = BitmapCacheOption.OnLoad;
+            img.EndInit();
+            img.Freeze();
+            return img;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Карточка матча: нет логотипа: " + ex.Message);
+            return null;
+        }
+    }
+}

@@ -463,6 +463,7 @@ public sealed class AppHost : IDisposable
             {
                 TickAlerts(gsiClock);
                 TickPace(gsiClock);
+                TickGoal(gsiClock);
             }
 
             // Распознавание драфта (только тренировочный контекст)
@@ -917,6 +918,8 @@ public sealed class AppHost : IDisposable
                 vm.Section2Title = L.Get("lane_title");
                 rows = laneRows;
             }
+            // цель на игру — первой строкой, чтобы была перед глазами весь матч
+            if (GoalOverlayRow() is OverlayRow goalRow) rows.Insert(0, goalRow);
             vm.ReplaceRows(vm.Section2, rows);
         }
         else
@@ -2293,6 +2296,67 @@ public sealed class AppHost : IDisposable
 
     /// <summary>Начался новый матч: подготовить сравнение с обычным темпом и напомнить цель.</summary>
     private int _deathCardsSeen;
+
+    // ------------------------------------------------------------------ цель на игру по ходу матча
+
+    /// <summary>Ход цели в текущем матче (для строки в оверлее). null — цели нет или она к матчу не относится.</summary>
+    private GoalLiveStatus? _goalLive;
+    private string? _goalLiveMatchId;
+    private GoalLiveState? _goalPrevState;
+    private readonly HashSet<GoalLiveState> _goalAnnounced = new();
+
+    /// <summary>
+    /// Раз в секунду: как идёт цель на игру. Строка в оверлее обновляется всегда, а уведомление — только при переходе
+    /// в «под угрозой», «не выполнена» или «выполнена», по одному разу за матч.
+    /// </summary>
+    private void TickGoal(int clock)
+    {
+        _goalLive = null;
+        if (!Settings.Current.Alerts.GoalLive || Goals.Active is not CoachGoal goal || _recorder.Current is not MatchRecord cur) return;
+        // цель выбрана по этому же матчу (например, после переподключения) — к нему она не относится
+        if (cur.MatchId != null && goal.FromMatchId == cur.MatchId) return;
+        var g = LastGsi!;
+        var status = GoalLive.Status(goal, cur,
+            new GoalLiveInput(clock, g.GoldUnreliable ?? g.Gold, g.LastHits, g.Deaths, _alertActive, Alerts.Counts));
+        _goalLive = status;
+        if (status == null) return;
+        if (_goalLiveMatchId != cur.Id)
+        {
+            _goalLiveMatchId = cur.Id;
+            _goalPrevState = null;
+            _goalAnnounced.Clear();
+        }
+        var prev = _goalPrevState;
+        _goalPrevState = status.State;
+        if (prev == null)
+        {
+            // первое состояние в матче (или после перезапуска программы) — не объявляем задним числом
+            if (status.State != GoalLiveState.OnTrack) _goalAnnounced.Add(status.State);
+            return;
+        }
+        if (!GoalLive.ShouldAnnounce(prev, status.State, _goalAnnounced)) return;
+        var L = Loc.Instance;
+        string key = status.State switch
+        {
+            GoalLiveState.AtRisk => "goal_live_risk",
+            GoalLiveState.Failed => "goal_live_failed",
+            _ => "goal_live_done"
+        };
+        Log.Info($"Цель на игру: {goal.Kind} → {status.State} ({status.Ru})");
+        bool risk = status.State == GoalLiveState.AtRisk;
+        ShowEventToast(L.Get("goal_header").ToUpperInvariant(), L.Format(key, GoalText(goal), status.Text(L.Language)),
+            warning: status.State != GoalLiveState.Achieved, kind: "goal", key: "goal_live", ttlSec: risk ? 30 : 20, inGame: true,
+            stillValid: risk ? () => _goalLive?.State == GoalLiveState.AtRisk : null);
+    }
+
+    /// <summary>Строка цели для оверлея в матче: «Цель · не больше 4 смертей · смертей 2 из 4».</summary>
+    private OverlayRow? GoalOverlayRow()
+    {
+        if (_goalLive is not GoalLiveStatus status || Goals.Active is not CoachGoal goal) return null;
+        if (LastGsi?.IsInProgress != true) return null;
+        var L = Loc.Instance;
+        return new OverlayRow(L.Get("goal_header"), GoalText(goal) + " · " + status.Text(L.Language), status.Badge);
+    }
 
     /// <summary>
     /// 0.21: карточка после смерти — пока ждёшь возрождения. Показываем только для смертей с известным временем

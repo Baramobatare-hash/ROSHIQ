@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using Roshiq.Core.Diagnostics;
 using Roshiq.Core.Localization;
 using Roshiq.Core.Models;
 using Roshiq.Data;
@@ -320,6 +321,38 @@ public partial class HistoryView : UserControl, IRefreshable
         if (_selected?.MatchId is string id) Roshiq.App.Services.AppUpdater.OpenPage("https://stratz.com/matches/" + Uri.EscapeDataString(id));
     }
 
+    /// <summary>0.35: картинка-карточка матча — в буфер обмена (вставить в Discord или Telegram) и файлом в «Изображения\ROSHIQ».</summary>
+    private void Share_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selected is not MatchRecord m) return;
+        var L = Loc.Instance;
+        ShareStatus.Visibility = Visibility.Visible;
+        try
+        {
+            var bmp = ShareCard.Render(ShareCard.From(m, _all));
+            bool copied = ShareCard.Copy(bmp);
+            var path = ShareCard.Save(bmp, m);
+            _lastSharePath = path;
+            ShareStatus.Text = L.Format(copied ? "share_card_done" : "share_card_saved", path);
+            Log.Info("Карточка матча: " + path + (copied ? " (и в буфере обмена)" : ""));
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Карточка матча не создана: " + ex.Message);
+            ShareStatus.Text = L.Format("share_card_error", ex.Message);
+        }
+    }
+
+    private string? _lastSharePath;
+
+    /// <summary>Двойной щелчок по строке о карточке — открыть папку с картинкой.</summary>
+    private void ShareStatus_MouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ClickCount < 2 || _lastSharePath is not string path || !File.Exists(path)) return;
+        try { System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + path + "\""); }
+        catch (Exception ex) { Log.Warn("Не открыть папку с карточкой: " + ex.Message); }
+    }
+
     private void MatchList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!_ready) return;
@@ -339,7 +372,11 @@ public partial class HistoryView : UserControl, IRefreshable
         }
         EmptyState.Content = null;
         ReviewPanel.Visibility = Visibility.Visible;
-        LinksPanel.Visibility = m.MatchId != null ? Visibility.Visible : Visibility.Collapsed;
+        // карточка матча есть у любого матча, ссылки на OpenDota и STRATZ — только с номером матча
+        var links = m.MatchId != null ? Visibility.Visible : Visibility.Collapsed;
+        OpenDotaButton.Visibility = links;
+        StratzButton.Visibility = links;
+        ShareStatus.Visibility = Visibility.Collapsed;
 
         MatchTitle.Text = HeroName(m);
         var matchHero = App.Host.Database.FindHero(m.HeroId) ?? App.Host.Database.FindHero(m.HeroKey);

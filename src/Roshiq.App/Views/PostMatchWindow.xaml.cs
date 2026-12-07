@@ -17,6 +17,27 @@ public partial class PostMatchWindow : Window
     /// <summary>Сколько моментов разбора по ходу матча помещается в окно итога; все — в истории матча.</summary>
     public const int MaxStoryShown = 5;
 
+    /// <summary>0.35: карточка матча для друзей — в буфер обмена и в «Изображения\ROSHIQ».</summary>
+    private void Share_Click(object sender, RoutedEventArgs e)
+    {
+        var L = Loc.Instance;
+        var m = _summary.Match;
+        ShareStatus.Visibility = Visibility.Visible;
+        try
+        {
+            var bmp = ShareCard.Render(ShareCard.From(m, App.Host.History.All()));
+            bool copied = ShareCard.Copy(bmp);
+            var path = ShareCard.Save(bmp, m);
+            ShareStatus.Text = L.Format(copied ? "share_card_done_short" : "share_card_saved_short", path);
+            Roshiq.Core.Diagnostics.Log.Info("Карточка матча: " + path + (copied ? " (и в буфере обмена)" : ""));
+        }
+        catch (Exception ex)
+        {
+            Roshiq.Core.Diagnostics.Log.Warn("Карточка матча не создана: " + ex.Message);
+            ShareStatus.Text = L.Format("share_card_error", ex.Message);
+        }
+    }
+
     public PostMatchWindow(PostMatchSummary summary)
     {
         InitializeComponent();

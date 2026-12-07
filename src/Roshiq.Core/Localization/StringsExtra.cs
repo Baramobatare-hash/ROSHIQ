@@ -398,6 +398,28 @@ internal static class StringsExtra
         ["goal_tp"] = ("Всегда носить свиток телепорта", "Always carry a teleport scroll"),
         ["goal_stash"] = ("Сразу отправлять покупки курьером", "Send purchases with the courier right away"),
         ["goal_item"] = ("{0} к {1}", "{0} by {1}"),
+        // 0.35: цель на игру по ходу матча
+        ["goal_live_risk"] = ("Под угрозой — {0}: {1}", "At risk — {0}: {1}"),
+        ["goal_live_failed"] = ("В этом матче цель не вышла — {0}: {1}. Ничего страшного, попробуем в следующем.",
+            "Goal missed this match — {0}: {1}. No worries, next game."),
+        ["goal_live_done"] = ("Цель выполнена — {0}: {1}", "Goal achieved — {0}: {1}"),
+        ["alert_opt_goal"] = ("Цель на игру по ходу матча", "Game goal during the match"),
+        ["alert_opt_goal_hint"] = ("Цель, выбранная после прошлого матча, — первой строкой в оверлее с прогрессом («смертей 2 из 4», «45 добиваний, по графику 50»). Короткое уведомление — только когда цель под угрозой, сорвалась или уже выполнена, и каждое не больше раза за матч.",
+            "The goal picked after your last match is the first line of the overlay, with progress (\"2 of 4 deaths\", \"45 last hits, on pace 50\"). A short notice appears only when the goal is at risk, missed or already achieved — each at most once per match."),
+        // 0.35: карточка матча для друзей
+        ["share_card_button"] = ("Поделиться", "Share"),
+        ["share_card_tip"] = ("Картинка с итогом матча для Discord или Telegram: герой, цифры, главная ошибка и цель. Без ника и Steam ID.",
+            "A picture of the match for Discord or Telegram: hero, numbers, main mistake and goal. No nickname or Steam ID."),
+        ["share_card_done"] = ("Картинка скопирована — вставьте её в Discord или Telegram (Ctrl+V). Файл: {0}. Двойной щелчок здесь — открыть папку.",
+            "Picture copied — paste it into Discord or Telegram (Ctrl+V). File: {0}. Double-click here to open the folder."),
+        ["share_card_saved"] = ("Буфер обмена занят другой программой — картинка сохранена: {0}. Двойной щелчок здесь — открыть папку.",
+            "The clipboard is busy — the picture is saved: {0}. Double-click here to open the folder."),
+        ["share_card_done_short"] = ("Скопировано — вставьте в Discord или Telegram (Ctrl+V). Файл: {0}", "Copied — paste into Discord or Telegram (Ctrl+V). File: {0}"),
+        ["share_card_saved_short"] = ("Картинка сохранена: {0}", "Picture saved: {0}"),
+        ["share_card_error"] = ("Не получилось сделать картинку: {0}", "Couldn't make the picture: {0}"),
+        ["share_card_eyebrow"] = ("Мой матч в Dota 2", "My Dota 2 match"),
+        ["share_card_clean"] = ("Чистый матч — главной ошибки не нашлось.", "Clean game — no main mistake found."),
+        ["share_card_tagline"] = ("бесплатный помощник для Dota 2", "free Dota 2 assistant"),
 
         // ---------- тренды
         ["trend_title"] = ("Тренды", "Trends"),

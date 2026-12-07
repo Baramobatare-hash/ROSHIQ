@@ -340,6 +340,8 @@ public sealed class AlertSettings
     public bool SkillHint { get; set; } = true;
     /// <summary>0.23.1: подсказки «что делать сейчас» после выигранной или проигранной драки и с наступлением ночи.</summary>
     public bool MacroTips { get; set; } = true;
+    /// <summary>0.35: цель на игру по ходу матча — строка в оверлее и уведомления «под угрозой / не выполнена / выполнена».</summary>
+    public bool GoalLive { get; set; } = true;
 
     public void Normalize()
     {
