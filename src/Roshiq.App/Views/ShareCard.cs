@@ -51,7 +51,32 @@ public static class ShareCard
     /// <summary>0.36: строка «руинер матча» — ник (если открыт), герой, У/С/П и причины.</summary>
     public sealed record RuinerLine(string Name, string HeroName, ImageSource? Portrait, string Kda, IReadOnlyList<string> Reasons);
 
-    /// <summary>Руинер матча по разбору OpenDota или null (разбора нет, матч короткий, явного худшего нет).</summary>
+    /// <summary>
+    /// 0.36.2: для руинера нужна таблица матча (все десять игроков) из OpenDota. Если её ещё нет — загрузить сейчас
+    /// (без просьбы разобрать запись: таблица есть и у неразобранного матча). Возвращает null, если таблица есть,
+    /// иначе — короткое объяснение для строки состояния.
+    /// </summary>
+    public static async Task<string?> EnsureTableAsync(MatchRecord m)
+    {
+        var L = Loc.Instance;
+        if (m.MatchId == null || !m.MatchId.All(char.IsDigit)) return L.Get("share_ruiner_no_id");
+        if (App.Host.Reviews.Get(m.MatchId) is { Players.Count: 10 }) return null;
+        try
+        {
+            var task = App.Host.ReviewMatchAsync(m.MatchId, m.Position, requestParse: false);
+            if (await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(20))) != task) return L.Get("share_ruiner_timeout");
+            var (_, message) = await task;
+            if (App.Host.Reviews.Get(m.MatchId) is { Players.Count: 10 }) return null;
+            return L.Format("share_ruiner_no_table", message ?? "");
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Карточка матча: таблица матча не загружена: " + ex.Message);
+            return L.Format("share_ruiner_no_table", ex.Message);
+        }
+    }
+
+    /// <summary>Руинер матча по разбору OpenDota или null (нет таблицы матча или матч короче 10 минут).</summary>
     public static RuinerLine? RuinerFor(MatchRecord m)
     {
         try
@@ -62,7 +87,8 @@ public static class ShareCard
             var L = Loc.Instance;
             var hero = App.Host.Database.FindHero(pick.Ally.HeroId);
             string heroName = hero?.DisplayName(L.Language) ?? "?";
-            string name = App.Host.HideIdentity || string.IsNullOrWhiteSpace(pick.Ally.Name) ? L.Get("share_ruiner_anon") : pick.Ally.Name!.Trim();
+            string name = pick.Ally.IsYou ? L.Get("share_ruiner_you")
+                : App.Host.HideIdentity || string.IsNullOrWhiteSpace(pick.Ally.Name) ? L.Get("share_ruiner_anon") : pick.Ally.Name!.Trim();
             if (name.Length > 24) name = name[..23] + "…";
             var reasons = pick.Reasons.Select(r => ReasonText(r, L)).Where(t => t.Length > 0).ToList();
             return new RuinerLine(name, heroName, hero != null ? Services.HeroArt.Portrait(hero.Key) : null,
@@ -73,6 +99,14 @@ public static class ShareCard
             Log.Warn("Карточка матча: руинер не определён: " + ex.Message);
             return null;
         }
+    }
+
+    /// <summary>Строка состояния после «Поделиться»: кто руинер или почему его нет на карточке.</summary>
+    public static string RuinerStatus(Data d, string? note)
+    {
+        var L = Loc.Instance;
+        if (d.Ruiner is { } r) return L.Format("share_ruiner_status", r.Name, r.HeroName);
+        return note ?? L.Get("share_ruiner_short");
     }
 
     private static string ReasonText(RuinerReason r, Loc L)

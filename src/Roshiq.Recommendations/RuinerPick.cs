@@ -7,19 +7,16 @@ public sealed record RuinerReason(string Metric, double Value);
 public sealed record RuinerResult(ScoreRow Ally, bool Core, double Score, IReadOnlyList<RuinerReason> Reasons);
 
 /// <summary>
-/// 0.36: «руинер матча» для карточки «Поделиться» — союзник, который сыграл хуже всех по всем доступным цифрам OpenDota.
+/// 0.36: «руинер матча» для карточки «Поделиться» — тот, кто из пятерых в команде игрока (включая самого игрока, 0.36.2)
+/// сыграл хуже всех по всем доступным цифрам OpenDota.
 /// Честность важнее остроты: игроков сравниваем внутри их роли (коры с корами, саппорты с саппортами обеих команд),
 /// иначе «худшим» по золоту и добиваниям всегда был бы саппорт. Роль — по ценности героя внутри команды
-/// (три самых богатых — коры). Если явного худшего нет, никого не называем.
+/// (три самых богатых — коры). С 0.36.2 руинер есть всегда, когда есть таблица матча: худший из пятерых.
 /// </summary>
 public static class RuinerPick
 {
     /// <summary>Короче — матч ничего не говорит об игроках (ливер, ранняя сдача).</summary>
-    public const int MinDurationSec = 15 * 60;
-    /// <summary>Итог выше — игрок не провалился, а просто был чуть хуже остальных (например, тройка рядом с керри и мидером): руинера нет.</summary>
-    public const double MaxScore = 0.3;
-    /// <summary>Отрыв от следующего по слабости союзника: иначе выбор между двумя — монетка.</summary>
-    public const double MinGap = 0.05;
+    public const int MinDurationSec = 10 * 60;
 
     private sealed record Metric(string Key, double Weight, bool HigherIsBetter, Func<ScoreRow, Ctx, double> Get);
 
@@ -52,7 +49,7 @@ public static class RuinerPick
 
     private static double Kp(ScoreRow p, Ctx c) => c.TeamKills > 0 ? (p.Kills + p.Assists) / (double)c.TeamKills : 0;
 
-    /// <summary>Руинер среди союзников игрока или null: нет таблицы матча, матч короткий, явного худшего нет.</summary>
+    /// <summary>Худший из пятерых в команде игрока (сам игрок тоже участвует) или null: нет таблицы матча или матч короче 10 минут.</summary>
     public static RuinerResult? Pick(IReadOnlyList<ScoreRow> players, int durationSec)
     {
         if (players.Count != 10 || durationSec < MinDurationSec) return null;
@@ -67,7 +64,7 @@ public static class RuinerPick
             .SelectMany(team => team.OrderByDescending(p => p.NetWorth).ThenByDescending(p => p.LastHits).Take(3)));
 
         var scored = new List<RuinerResult>();
-        foreach (var ally in players.Where(p => p.IsRadiant == me.IsRadiant && !p.IsYou))
+        foreach (var ally in players.Where(p => p.IsRadiant == me.IsRadiant))
         {
             bool core = cores.Contains(ally);
             var group = players.Where(p => cores.Contains(p) == core).ToList();
@@ -83,17 +80,14 @@ public static class RuinerPick
                 ranks.Add((m, rank, value));
             }
             // причины: где игрок хуже всех или почти хуже всех в своей роли, сначала самые весомые
-            var reasons = ranks.Where(r => r.Rank <= 0.25)
-                .OrderBy(r => r.Rank).ThenByDescending(r => r.M.Weight)
+            // если нигде не «хуже всех» — две самые слабые стороны
+            var reasons = ranks.OrderBy(r => r.Rank <= 0.25 ? 0 : 1).ThenBy(r => r.Rank).ThenByDescending(r => r.M.Weight)
                 .Take(2).Select(r => new RuinerReason(r.M.Key, r.Value)).ToList();
             scored.Add(new RuinerResult(ally, core, weights > 0 ? sum / weights : 0.5, reasons));
         }
         if (scored.Count == 0) return null;
         var ordered = scored.OrderBy(s => s.Score).ToList();
-        var worst = ordered[0];
-        if (worst.Score > MaxScore || worst.Reasons.Count == 0) return null;
-        if (ordered.Count > 1 && ordered[1].Score - worst.Score < MinGap) return null;
-        return worst;
+        return ordered[0];
     }
 
     /// <summary>Место значения среди группы: 0 — хуже всех, 1 — лучше всех (равные делят место).</summary>

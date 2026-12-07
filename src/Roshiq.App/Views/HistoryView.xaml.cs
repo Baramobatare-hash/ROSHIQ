@@ -323,24 +323,33 @@ public partial class HistoryView : UserControl, IRefreshable
     }
 
     /// <summary>0.35: картинка-карточка матча — в буфер обмена (вставить в Discord или Telegram) и файлом в «Изображения\ROSHIQ».</summary>
-    private void Share_Click(object sender, RoutedEventArgs e)
+    private async void Share_Click(object sender, RoutedEventArgs e)
     {
         if (_selected is not MatchRecord m) return;
         var L = Loc.Instance;
         ShareStatus.Visibility = Visibility.Visible;
+        if (sender is Button btn) btn.IsEnabled = false;
+        ShareStatus.Text = L.Get("share_card_loading");
         try
         {
-            var bmp = ShareCard.Render(ShareCard.From(m, _all));
+            // 0.36.2: таблица матча для руинера — загрузить из OpenDota, если её ещё нет
+            var note = await ShareCard.EnsureTableAsync(m);
+            var data = ShareCard.From(m, _all);
+            var bmp = ShareCard.Render(data);
             bool copied = ShareCard.Copy(bmp);
             var path = ShareCard.Save(bmp, m);
             _lastSharePath = path;
-            ShareStatus.Text = L.Format(copied ? "share_card_done" : "share_card_saved", path);
+            ShareStatus.Text = L.Format(copied ? "share_card_done" : "share_card_saved", path) + " " + ShareCard.RuinerStatus(data, note);
             Log.Info("Карточка матча: " + path + (copied ? " (и в буфере обмена)" : ""));
         }
         catch (Exception ex)
         {
             Log.Warn("Карточка матча не создана: " + ex.Message);
             ShareStatus.Text = L.Format("share_card_error", ex.Message);
+        }
+        finally
+        {
+            if (sender is Button b) b.IsEnabled = true;
         }
     }
 

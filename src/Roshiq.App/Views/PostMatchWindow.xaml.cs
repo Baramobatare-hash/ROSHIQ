@@ -18,23 +18,32 @@ public partial class PostMatchWindow : Window
     public const int MaxStoryShown = 5;
 
     /// <summary>0.35: карточка матча для друзей — в буфер обмена и в «Изображения\ROSHIQ».</summary>
-    private void Share_Click(object sender, RoutedEventArgs e)
+    private async void Share_Click(object sender, RoutedEventArgs e)
     {
         var L = Loc.Instance;
         var m = _summary.Match;
         ShareStatus.Visibility = Visibility.Visible;
+        if (sender is System.Windows.Controls.Button btn) btn.IsEnabled = false;
+        ShareStatus.Text = L.Get("share_card_loading");
         try
         {
-            var bmp = ShareCard.Render(ShareCard.From(m, App.Host.History.All()));
+            // 0.36.2: таблица матча для руинера — загрузить из OpenDota, если её ещё нет
+            var note = await ShareCard.EnsureTableAsync(m);
+            var data = ShareCard.From(m, App.Host.History.All());
+            var bmp = ShareCard.Render(data);
             bool copied = ShareCard.Copy(bmp);
             var path = ShareCard.Save(bmp, m);
-            ShareStatus.Text = L.Format(copied ? "share_card_done_short" : "share_card_saved_short", path);
+            ShareStatus.Text = L.Format(copied ? "share_card_done_short" : "share_card_saved_short", path) + " " + ShareCard.RuinerStatus(data, note);
             Roshiq.Core.Diagnostics.Log.Info("Карточка матча: " + path + (copied ? " (и в буфере обмена)" : ""));
         }
         catch (Exception ex)
         {
             Roshiq.Core.Diagnostics.Log.Warn("Карточка матча не создана: " + ex.Message);
             ShareStatus.Text = L.Format("share_card_error", ex.Message);
+        }
+        finally
+        {
+            if (sender is System.Windows.Controls.Button b) b.IsEnabled = true;
         }
     }
 
