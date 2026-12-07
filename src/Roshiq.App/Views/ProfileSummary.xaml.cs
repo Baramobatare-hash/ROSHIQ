@@ -58,7 +58,7 @@ public partial class ProfileSummary : UserControl
             SetProfileAvatar(null);
             return;
         }
-        ProfileName.Text = d.SteamName ?? L.Format("steam_account", account);
+        ProfileName.Text = App.Host.HideIdentity ? L.Get("st_hidden_name") : d.SteamName ?? L.Format("steam_account", account);
         var parts = new List<string>();
         if (Roshiq.Data.Ranks.Name(d.RankTier, d.LeaderboardRank, L.Language) is string rank) parts.Add(rank);
         var stats = App.Host.PlayerHeroes;
@@ -88,7 +88,7 @@ public partial class ProfileSummary : UserControl
             ProfileWeak.Visibility = Visibility.Visible;
         }
         else ProfileWeak.Visibility = Visibility.Collapsed;
-        SetProfileAvatar(d.AllowOnlineStats ? d.SteamAvatarUrl : null);
+        SetProfileAvatar(d.AllowOnlineStats && !App.Host.HideIdentity ? d.SteamAvatarUrl : null);
     }
 
     /// <summary>

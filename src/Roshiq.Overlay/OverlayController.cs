@@ -3,6 +3,7 @@ using Roshiq.Core.Diagnostics;
 using Roshiq.Core.Layout;
 using Roshiq.Core.Models;
 using Roshiq.Core.Settings;
+using Roshiq.Core.Streaming;
 
 namespace Roshiq.Overlay;
 
@@ -26,6 +27,10 @@ public sealed class OverlayController : IDisposable
     private bool _testMode;
     private GameWindowState _lastGame = GameWindowState.NotFound;
     private OverlayVisibility.Decision? _lastDecision;
+    /// <summary>0.36: страница оверлея для OBS (режим для стримеров). null — выключена.</summary>
+    private ObsSource? _obs;
+    private ObsToast? _lastToast;
+    private long _toastSeq;
 
     public OverlayController(SettingsService settings, OverlayViewModel viewModel)
     {
@@ -74,6 +79,7 @@ public sealed class OverlayController : IDisposable
         _panel = new OverlayPanelWindow { DataContext = ViewModel };
         _panel.BoundsChangedByUser += OnUserMovedPanel;
         _toast = new ToastWindow();
+        ApplyStreamer();
         RegisterHotkeys();
         _timer.Start();
         Update();
@@ -180,6 +186,7 @@ public sealed class OverlayController : IDisposable
             _toast.ShowCard(header, text, _panel.CardAnchorPixels(), host.Value, duration, o.Opacity, warning, !_settings.Current.ReduceMotion, EffectiveScale);
         else
             _toast.ShowToast(header, text, SafeZone.ToastArea.ToPixels(host.Value), duration, o.Opacity, warning, !_settings.Current.ReduceMotion, EffectiveScale);
+        _lastToast = new ObsToast(++_toastSeq, header, text, warning, DateTimeOffset.UtcNow.Add(duration).ToUnixTimeMilliseconds());
         return true;
     }
 
@@ -227,6 +234,7 @@ public sealed class OverlayController : IDisposable
             bool changed = _lastDecision == null || _lastDecision.Visible != decision.Visible || _lastDecision.ReasonKey != decision.ReasonKey;
             _lastDecision = decision;
             if (changed) StateChanged?.Invoke(this, EventArgs.Empty);
+            _obs?.Publish(BuildObsState(decision.Visible));
         }
         catch (Exception ex)
         {
@@ -297,6 +305,68 @@ public sealed class OverlayController : IDisposable
         Update();
     }
 
+    // ------------------------------------------------------------------ режим для стримеров (0.36)
+
+    /// <summary>Адрес страницы для OBS, если она работает.</summary>
+    public string? ObsUrl => _obs?.IsRunning == true ? _obs.Url : null;
+    /// <summary>Почему страница для OBS не запустилась (порт занят и т.п.).</summary>
+    public string? ObsError { get; private set; }
+
+    /// <summary>
+    /// Применить настройки режима для стримеров: показ окон оверлея в захвате экрана и страницу для OBS.
+    /// Вызывается при запуске и при изменении настроек.
+    /// </summary>
+    public void ApplyStreamer()
+    {
+        var st = _settings.Current.Streamer;
+        bool hide = !st.ShowOverlayInCapture;
+        if (Native.HideOverlayFromCapture != hide)
+        {
+            Native.HideOverlayFromCapture = hide;
+            if (_panel != null) Native.ApplyCaptureAffinity(new System.Windows.Interop.WindowInteropHelper(_panel).Handle);
+            if (_toast != null) Native.ApplyCaptureAffinity(new System.Windows.Interop.WindowInteropHelper(_toast).Handle);
+            Log.Info("Оверлей: " + (hide ? "скрыт от захвата экрана" : "виден в захвате экрана"));
+        }
+        if (st.ObsSource)
+        {
+            if (_obs != null && _obs.Port != st.ObsPort) { _obs.Dispose(); _obs = null; }
+            if (_obs == null)
+            {
+                var obs = new ObsSource(st.ObsPort);
+                if (obs.Start()) { _obs = obs; ObsError = null; _obs.Publish(BuildObsState(IsVisible)); }
+                else ObsError = obs.LastError;
+            }
+        }
+        else
+        {
+            _obs?.Dispose();
+            _obs = null;
+            ObsError = null;
+        }
+    }
+
+    /// <summary>Снимок того, что показывает оверлей, для страницы OBS.</summary>
+    private ObsState BuildObsState(bool visible)
+    {
+        var vm = ViewModel;
+        return new ObsState
+        {
+            Visible = visible && !EditMode,
+            Expanded = vm.Expanded,
+            Header = vm.Header,
+            Title = vm.MainTitle,
+            Detail = vm.MainDetail,
+            GoldTitle = vm.GoldTitle,
+            GoldValue = vm.GoldValue,
+            GoldProgress = vm.GoldProgress,
+            SoonTitle = vm.SoonTitle,
+            Timers = vm.Timers.Select(t => new ObsTimer(t.Name, t.Time, t.Urgent, t.Ready)).ToList(),
+            RowsTitle = vm.Section1Title,
+            Rows = vm.Section1.Take(6).Select(r => new ObsRow(r.Title, r.Detail, r.Badge)).ToList(),
+            Toast = _userHidden ? null : _lastToast,
+        };
+    }
+
     /// <summary>Забыть сохранённые положения для всех разрешений (кроме текущего).</summary>
     public void ResetLayouts()
     {
@@ -333,5 +403,6 @@ public sealed class OverlayController : IDisposable
         _hotkeys?.Dispose();
         _panel?.Close();
         _toast?.Close();
+        _obs?.Dispose();
     }
 }

@@ -24,4 +24,16 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://baramobatare-hash.github.io/ROSHIQ/help.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://baramobatare-hash.github.io/ROSHIQ/help.html?lang=en"/>
   </url>
+  <url>
+    <loc>https://baramobatare-hash.github.io/ROSHIQ/transparency.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://baramobatare-hash.github.io/ROSHIQ/transparency.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://baramobatare-hash.github.io/ROSHIQ/transparency.html?lang=en"/>
+  </url>
+  <url>
+    <loc>https://baramobatare-hash.github.io/ROSHIQ/transparency.html?lang=en</loc>
+    <lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://baramobatare-hash.github.io/ROSHIQ/transparency.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://baramobatare-hash.github.io/ROSHIQ/transparency.html?lang=en"/>
+  </url>
 </urlset>

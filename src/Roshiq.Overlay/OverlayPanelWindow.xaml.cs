@@ -48,8 +48,8 @@ public partial class OverlayPanelWindow : Window
         base.OnSourceInitialized(e);
         _hwnd = new WindowInteropHelper(this).Handle;
         Native.SetClickThrough(_hwnd, true);
-        // окно оверлея не попадает в собственный захват экрана (Windows 10 2004+)
-        try { Native.SetWindowDisplayAffinity(_hwnd, Native.WDA_EXCLUDEFROMCAPTURE); } catch { }
+        // окно оверлея не попадает в захват экрана (Windows 10 2004+), если в режиме для стримеров не включён показ
+        Native.ApplyCaptureAffinity(_hwnd);
     }
 
     public bool EditMode

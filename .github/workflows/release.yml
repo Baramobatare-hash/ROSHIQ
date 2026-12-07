@@ -6,6 +6,10 @@
 #
 # Подпись (необязательно): секреты репозитория SIGN_PFX_BASE64 (сертификат .pfx в base64)
 # и SIGN_PFX_PASSWORD. Без них релиз выходит неподписанным. Подробности — RELEASING.md.
+# VirusTotal (необязательно): секрет VT_API_KEY — бесплатный ключ с virustotal.com. С ним установщик и zip
+# отправляются на проверку, а ссылки на отчёты попадают в описание релиза (оттуда их берёт и сайт).
+# winget (необязательно): секрет WINGET_TOKEN — токен GitHub (classic, право public_repo). С ним после выпуска
+# открывается PR с новой версией в microsoft/winget-pkgs (winget install roshiq). Вручную — winget.yml.
 name: Release
 
 on:
@@ -22,6 +26,8 @@ jobs:
     env:
       SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
       SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -75,6 +81,28 @@ jobs:
         shell: pwsh
         run: Remove-Item (Join-Path $env:RUNNER_TEMP 'roshiq-sign.pfx') -ErrorAction SilentlyContinue
 
+      # Проверка на VirusTotal: файлы до 650 МБ — через upload_url. Бесплатный ключ: 4 запроса в минуту, поэтому пауза.
+      # Ссылка по SHA256 открывает отчёт; первые минуты после выпуска он ещё может досчитываться.
+      - name: VirusTotal
+        if: env.VT_API_KEY != ''
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $h = @{ 'x-apikey' = $env:VT_API_KEY }
+          $lines = @()
+          foreach ($f in Get-ChildItem dist -File | Where-Object { $_.Name -match '^Roshiq-(Setup-.+\.exe|Portable-.+\.zip)$' }) {
+            $sha = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            try {
+              $url = (Invoke-RestMethod -Uri 'https://www.virustotal.com/api/v3/files/upload_url' -Headers $h).data
+              curl.exe -s -f -H "x-apikey: $env:VT_API_KEY" -F "file=@$($f.FullName)" $url | Out-Null
+              if ($LASTEXITCODE -ne 0) { throw "curl exit $LASTEXITCODE" }
+              $lines += "- [$($f.Name)](https://www.virustotal.com/gui/file/$sha)"
+              Write-Host "VirusTotal: $($f.Name) отправлен, $sha"
+            } catch { Write-Warning "VirusTotal: $($f.Name): $_" }
+            Start-Sleep -Seconds 20
+          }
+          if ($lines) { $lines | Out-File vt.md -Encoding utf8 }
+
       # Описание релиза: раздел версии из CHANGELOG.md (по-русски) и строка из «Что нового» (по-английски)
       - name: Описание релиза
         shell: pwsh
@@ -100,6 +128,13 @@ jobs:
           $body += '**Скачать / Download:** `Roshiq-Setup-' + $v + '.exe` — установщик / installer, `Roshiq-Portable-' + $v + '.zip` — без установки / portable.'
           $body += ''
           $body += 'Проверка файлов / Verify: `Get-FileHash <файл> -Algorithm SHA256` и сравнение с / compare with SHA256SUMS.txt.'
+          if (Test-Path vt.md) {
+            $body += ''
+            $body += '**Проверка VirusTotal / VirusTotal scan:**'
+            $body += Get-Content vt.md -Encoding utf8
+          }
+          $body += ''
+          $body += 'Что программа видит и чего не видит / What the app sees and what it doesn''t: https://baramobatare-hash.github.io/ROSHIQ/transparency.html'
           $body | Out-File notes.md -Encoding utf8
 
       - uses: actions/upload-artifact@v4
@@ -134,3 +169,16 @@ jobs:
             dist/velopack/releases.win.json
             dist/velopack/assets.win.json
             dist/velopack/RELEASES
+
+      # winget: манифесты новой версии → PR в microsoft/winget-pkgs от имени владельца WINGET_TOKEN
+      # (wingetcreate сам делает форк). Первую версию проверяют модераторы winget, дальше — автоматически.
+      - name: winget
+        if: github.ref_type == 'tag' && env.WINGET_TOKEN != ''
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $v = '${{ steps.ver.outputs.version }}'
+          $sha = (Get-FileHash "dist/Roshiq-Setup-$v.exe" -Algorithm SHA256).Hash
+          $dir = ./winget/make-manifests.ps1 -Version $v -Sha256 $sha
+          Invoke-WebRequest https://aka.ms/wingetcreate/latest -OutFile wingetcreate.exe
+          ./wingetcreate.exe submit --token $env:WINGET_TOKEN --prtitle "New version: Baramobatare.ROSHIQ version $v" $dir

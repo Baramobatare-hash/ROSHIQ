@@ -24,7 +24,7 @@ public partial class ToastWindow : Window
         base.OnSourceInitialized(e);
         var hwnd = new WindowInteropHelper(this).Handle;
         Native.SetClickThrough(hwnd, true);
-        try { Native.SetWindowDisplayAffinity(hwnd, Native.WDA_EXCLUDEFROMCAPTURE); } catch { }
+        Native.ApplyCaptureAffinity(hwnd);
     }
 
     private static readonly SolidColorBrush WarningBrush = CreateWarning();

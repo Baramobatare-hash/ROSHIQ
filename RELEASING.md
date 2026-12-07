@@ -60,6 +60,14 @@ Inno Setup (`/VERYSILENT …`). Поэтому `Roshiq-Setup-X.Y.Z.exe` — ма
 и отклоняет подозрительное обновление. Скачанные данные старее встроенных не используются: после установки новой
 версии программы её собственные данные важнее. Сброс — «Обновления → Вернуть встроенные данные».
 
+### Выключить совет без новой версии (0.36+)
+
+Если какой-то совет начал ошибаться (например, после патча), в `data_version.txt` есть строка `tipsOff=`.
+Через запятую можно перечислить вид совета (`pace_lh`, `skip_item`, `rosh`…), его ключ целиком или начало ключа
+до двоеточия. Дальше — как обычное обновление данных: поднять `dataVersion` и запушить. Выключенный совет молчит,
+в журнале программы остаётся строка «Совет выключен данными (tipsOff)». Чтобы включить обратно — убрать его из списка
+и снова поднять `dataVersion`. Версии до 0.36 эту строку пропускают.
+
 ## Первый раз: репозиторий на GitHub
 
 1. Создать репозиторий `ROSHIQ` на github.com (без README — он уже есть).
@@ -73,6 +81,29 @@ Inno Setup (`/VERYSILENT …`). Поэтому `Roshiq-Setup-X.Y.Z.exe` — ма
    git push -u origin main
    ```
 3. Settings → Actions → General → Workflow permissions: «Read and write permissions» (нужно для публикации релиза).
+
+## VirusTotal
+
+Если в секретах репозитория (Settings → Secrets and variables → Actions) есть `VT_API_KEY` — бесплатный ключ
+с [virustotal.com](https://www.virustotal.com/gui/my-apikey) (нужна регистрация), — release.yml отправляет установщик
+и zip на проверку и добавляет ссылки на отчёты в описание релиза. Сайт берёт ссылку оттуда же (страница
+[«Что ROSHIQ видит»](https://baramobatare-hash.github.io/ROSHIQ/transparency.html)). Без ключа шаг пропускается.
+Если отправка не удалась, релиз всё равно выходит — без ссылок.
+
+## winget (`winget install roshiq`)
+
+Пакет `Baramobatare.ROSHIQ`, манифесты собирает `winget/make-manifests.ps1` (установщик — `Roshiq-Setup-*.exe`,
+тихая установка `/VERYSILENT`, в «Приложениях» программу регистрирует Velopack под кодом `Roshiq`).
+
+Один раз:
+1. Создать токен GitHub (Settings → Developer settings → Personal access tokens → Tokens (classic)) с правом `public_repo`
+   и добавить его в секреты репозитория как `WINGET_TOKEN`.
+2. Actions → winget → Run workflow (версия пусто — последний релиз). wingetcreate сделает форк microsoft/winget-pkgs
+   от вашего имени и откроет PR. Первую версию проверяют модераторы winget (обычно от пары дней до недели),
+   может понадобиться ответить в PR.
+
+Дальше release.yml сам открывает PR для каждой новой версии. Без токена шаг пропускается; манифесты можно взять
+артефактом из winget.yml и отправить вручную: `wingetcreate submit <папка>`.
 
 ## Подпись
 

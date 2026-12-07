@@ -1236,6 +1236,8 @@ public sealed class AppHost : IDisposable
     // ------------------------------------------------------------------ Steam: привязка, профиль, статистика героев
 
     public long? SteamAccount => SteamIds.ToAccountId(Settings.Current.Data.SteamAccountId);
+    /// <summary>0.36, режим для стримеров: не показывать ник, аватар и Steam ID.</summary>
+    public bool HideIdentity => Settings.Current.Streamer.HideIdentity;
 
     /// <summary>Привязать аккаунт (Steam ID64 или account id). via: gsi / local / openid / manual.</summary>
     public void LinkSteam(string steamId, string via, string? name = null)
@@ -1513,7 +1515,7 @@ public sealed class AppHost : IDisposable
         if (Settings.Current.Data.SteamAccountId != null || string.IsNullOrEmpty(snap.SteamId)) return;
         if (SteamIds.ToAccountId(snap.SteamId) is null) return;
         LinkSteam(snap.SteamId!, "gsi", snap.PlayerName);
-        ShowEventToast(Loc.T("steam_header").ToUpperInvariant(), Loc.Instance.Format("steam_linked_gsi", snap.PlayerName ?? snap.SteamId!),
+        ShowEventToast(Loc.T("steam_header").ToUpperInvariant(), Loc.Instance.Format("steam_linked_gsi", HideIdentity ? Loc.T("st_hidden_name") : snap.PlayerName ?? snap.SteamId!),
             priority: TipPriority.Background, kind: "steam", ttlSec: 1800);
     }
 

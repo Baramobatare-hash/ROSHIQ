@@ -212,7 +212,7 @@ public partial class HistoryView
         });
         names.Children.Add(new TextBlock
         {
-            Text = p.IsYou ? L.Get("score_you") : p.Name ?? L.Get("score_anon"), FontSize = 11,
+            Text = p.IsYou ? L.Get("score_you") : App.Host.HideIdentity ? L.Get("st_hidden_name") : p.Name ?? L.Get("score_anon"), FontSize = 11,
             Foreground = p.IsYou ? Ui.Res("Accent") : Ui.Res("Faint"), TextTrimming = TextTrimming.CharacterEllipsis
         });
         who.Children.Add(names);

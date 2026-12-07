@@ -128,7 +128,8 @@ for statistics, the AI coach and updates, and you can turn it off with one check
 Updates install themselves: the app downloads only what changed (usually a few megabytes) and restarts in a couple of seconds.
 
 > Windows says "Windows protected your PC"? Click "More info" → "Run anyway": the app has no digital signature yet —
-> an application for free code signing has been submitted. You can check the file against `SHA256SUMS.txt` in the release.
+> an application for free code signing has been submitted. You can check the file against `SHA256SUMS.txt` in the release; the VirusTotal scan link is in the release notes.
+> What the app reads, what it sends online and what it never does: [What ROSHIQ sees and what it doesn't](https://baramobatare-hash.github.io/ROSHIQ/transparency.html?lang=en).
 
 If tips don't appear or you can't see the overlay, see the [Help page](https://baramobatare-hash.github.io/ROSHIQ/help.html?lang=en).
 

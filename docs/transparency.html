@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+if(location.hostname==='baramobatare-hash.github.io'){
+(function(m,e,t,r,i,k,a){
+m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114137127', 'ym');
+ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+}
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114137127" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="What ROSHIQ sees and what it doesn’t — transparency">Что ROSHIQ видит и чего не видит — прозрачность</title>
+<meta name="description" data-en="Exactly what ROSHIQ reads on your PC, what it sends over the network and what it never does: no game memory reading, no input, no password. VirusTotal scan of every release." content="Что именно ROSHIQ читает на компьютере, что отправляет в сеть и чего не делает никогда: без чтения памяти игры, без нажатий, без пароля. Проверка каждого релиза на VirusTotal.">
+<link rel="canonical" href="https://baramobatare-hash.github.io/ROSHIQ/transparency.html">
+<link rel="alternate" hreflang="ru" href="https://baramobatare-hash.github.io/ROSHIQ/transparency.html">
+<link rel="alternate" hreflang="en" href="https://baramobatare-hash.github.io/ROSHIQ/transparency.html?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://baramobatare-hash.github.io/ROSHIQ/transparency.html">
+<meta property="og:type" content="website">
+<meta property="og:title" data-en="What ROSHIQ sees and what it doesn’t" content="Что ROSHIQ видит и чего не видит">
+<meta property="og:image" content="https://baramobatare-hash.github.io/ROSHIQ/site/og.png">
+<link rel="icon" type="image/png" href="site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap" rel="stylesheet">
+<script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
+<link rel="stylesheet" href="site/site.css?v=0410">
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
+<nav class="nav" aria-label="Главное меню">
+  <div class="w nav-in">
+    <a class="logo" href="./" aria-label="ROSHIQ — на главную"><img class="lg" src="site/logo-orange.png" alt="" width="28" height="28"><span>ROSHIQ</span></a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks"><span data-en="Menu">Меню</span></button>
+    <div class="nav-links" id="navLinks">
+      <a href="#reads" data-en="What it reads">Что читает</a>
+      <a href="#network" data-en="Network">Сеть</a>
+      <a href="#never" data-en="Never">Никогда</a>
+      <a href="#check" data-en="Check it yourself">Проверить</a>
+      <a href="./" data-en="Home">На главную</a>
+    </div>
+    <div class="nav-tools">
+      <div class="tp"><button type="button" id="tpBtn" aria-expanded="false" aria-controls="tpp"><i></i><span data-en="Theme">Тема</span></button>
+        <div class="tpp" id="tpp" hidden><b data-en="Colour">Цвет</b><div id="tpAcc"></div><b data-en="Background">Фон</b><div id="tpBg"></div></div></div>
+      <button class="lang" type="button" id="lang" aria-label="Switch to English">EN</button>
+      <a class="btn btn-s" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-en="Download">Скачать</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<header class="page-h">
+  <div class="w">
+    <h1 data-en="What ROSHIQ sees and what it doesn’t">Что ROSHIQ видит и чего не видит</h1>
+    <p data-en="A full list: what the app reads on your PC, where it goes online and what it never does. The code is open — every line here can be checked on GitHub.">Полный список: что программа читает на вашем компьютере, куда ходит в интернет и чего не делает никогда. Код открыт — каждую строчку отсюда можно проверить на GitHub.</p>
+    <div class="toc">
+      <a href="#reads" data-en="What it reads">Что читает</a>
+      <a href="#network" data-en="What goes online">Что уходит в сеть</a>
+      <a href="#never" data-en="What it never does">Чего не делает</a>
+      <a href="#check" data-en="VirusTotal and checksums">VirusTotal и контрольные суммы</a>
+    </div>
+  </div>
+</header>
+
+<section class="inside hsec" id="reads">
+  <div class="w">
+    <h2 data-en="What it reads on your PC">Что читает на компьютере</h2>
+    <div class="cols">
+      <div class="col">
+        <h3 data-en="Sees">Видит</h3>
+        <ul>
+          <li data-en="<b>Game State Integration</b> — the data Dota 2 sends by itself to 127.0.0.1: your hero, items, gold, last hits, game clock. Only what you see yourself.">Данные <b>Game State Integration</b>, которые Dota 2 сама отправляет на 127.0.0.1: ваш герой, предметы, золото, добивания, время матча. Только то, что видите вы сами.</li>
+          <li data-en="<b>The draft screen</b> — a thin strip at the top of the Dota window with hero portraits, only during hero selection and only if auto-draft is on. Recognition happens on your PC; the picture is not sent anywhere.">Полоску <b>экрана драфта</b> с портретами героев вверху окна Dota — только во время выбора героев и только если включён автодрафт. Распознаётся на вашем компьютере, картинка никуда не отправляется.</li>
+          <li data-en="<b>Dota interface settings</b> (minimap side and size) from the game’s own settings file — so the overlay doesn’t cover the minimap. Read only.">Настройки <b>интерфейса Dota</b> (сторона и размер миникарты) из файла настроек самой игры — чтобы оверлей не закрывал миникарту. Только чтение.</li>
+          <li data-en="<b>Steam account list</b> on this PC (<code>loginusers.vdf</code>) — only if you click “Find Steam on this PC”. Only the Steam ID is used.">Список <b>аккаунтов Steam</b> на этом компьютере (<code>loginusers.vdf</code>) — только если нажать «Найти Steam на этом ПК». Берётся лишь Steam ID.</li>
+          <li data-en="Its own settings, match history and logs in <code>%AppData%\Roshiq</code>. They stay on your PC.">Свои настройки, историю матчей и журналы в <code>%AppData%\Roshiq</code>. Они остаются у вас.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3 data-en="Writes">Записывает</h3>
+        <ul>
+          <li data-en="One file in the Dota folder: <code>game\dota\cfg\gamestate_integration\gamestate_integration_roshiq.cfg</code> — this is how the game is told where to send data. Nothing else in the game folder changes.">Один файл в папке Dota: <code>game\dota\cfg\gamestate_integration\gamestate_integration_roshiq.cfg</code> — так игре сообщают, куда отправлять данные. Больше в папке игры ничего не меняется.</li>
+          <li data-en="The <code>-gamestateintegration</code> launch option — only if you press “Fix” in diagnostics.">Параметр запуска <code>-gamestateintegration</code> — только если нажать «Исправить» в диагностике.</li>
+          <li data-en="Streamer mode (if you turn it on): a page for OBS at <code>http://127.0.0.1:53743/</code> with what the overlay shows. It is reachable only from this PC.">Режим для стримеров (если включить): страница для OBS на <code>http://127.0.0.1:53743/</code> с тем, что показывает оверлей. Открыть её можно только с этого компьютера.</li>
+          <li data-en="Global hotkeys (F8 and others) through the standard Windows API: the app learns that its own combination was pressed and nothing else. It doesn’t see other keys.">Горячие клавиши (F8 и другие) через стандартный механизм Windows: программа узнаёт только, что нажато её сочетание. Другие клавиши она не видит.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hsec" id="network">
+  <div class="w">
+    <h2 data-en="What goes online and where">Что и куда уходит в сеть</h2>
+    <p data-en="Without the internet the draft, builds, timers, tips and match summary still work. Every request is listed in the app: Updates → network log.">Без интернета работают драфт, сборки, таймеры, подсказки и итог матча. Каждое обращение видно в программе: «Обновления» → журнал сетевых обращений.</p>
+    <div class="qa">
+      <details open><summary data-en="OpenDota — stats and your matches">OpenDota — статистика и ваши матчи</summary>
+        <p data-en="Requests public data: hero matchups, your recent matches and the parsed match for the review. The request contains your public account number, as on the OpenDota site. Can be turned off in settings.">Запрашивает публичные данные: матчапы героев, ваши последние матчи и разобранный матч для разбора. В запросе — ваш публичный номер аккаунта, как на сайте OpenDota. Выключается в настройках.</p></details>
+      <details><summary data-en="Steam — avatar and nickname, sign-in">Steam — аватар и ник, вход</summary>
+        <p data-en="Reads your public Steam profile (avatar and nickname). “Sign in through Steam” opens Steam’s official page in your browser: the password is entered there, ROSHIQ only receives the Steam ID checked by Steam.">Читает ваш публичный профиль Steam (аватар и ник). «Войти через Steam» открывает официальную страницу Steam в браузере: пароль вводится там, ROSHIQ получает только Steam ID, проверенный Steam.</p></details>
+      <details><summary data-en="GitHub — updates and fresh data">GitHub — обновления и свежие данные</summary>
+        <p data-en="Checks for a new version and downloads it from GitHub Releases; downloads updated builds, tier lists and tips from the project repository. Nothing about you is sent.">Проверяет новую версию и скачивает её из GitHub Releases, скачивает обновлённые сборки, тир-листы и советы из репозитория проекта. О вас ничего не отправляется.</p></details>
+      <details><summary data-en="AI coach — only when you click the button">ИИ-тренер — только по кнопке</summary>
+        <p data-en="When you click “Explain mistakes”, the review numbers, a trimmed copy of the match from OpenDota and a short summary of your past games go to the ROSHIQ server (Cloudflare). The public match number is sent; nicknames and Steam ID are not.">Когда вы нажимаете «Объяснить ошибки», на сервер ROSHIQ (Cloudflare) уходят цифры разбора, урезанная копия матча из OpenDota и выжимка ваших прошлых игр. Номер матча (он публичный) — да, ник и Steam ID — нет.</p></details>
+      <details><summary data-en="No analytics in the app">Аналитики в программе нет</summary>
+        <p data-en="The app has no counters, ads or telemetry. The problem report (Settings → Diagnostics) is built only on request, with Steam ID and keys removed, and is sent by you, not by the app.">В программе нет счётчиков, рекламы и телеметрии. Отчёт о проблеме («Настройки → Диагностика») собирается только по кнопке, Steam ID и ключи из него вырезаются, а отправляете его вы сами, не программа.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="inside hsec" id="never">
+  <div class="w">
+    <h2 data-en="What it never does">Чего не делает никогда</h2>
+    <div class="cols">
+      <div class="col">
+        <ul>
+          <li data-en="Doesn’t read or change game memory and doesn’t inject code into Dota 2.">Не читает и не меняет память игры, не внедряет код в Dota 2.</li>
+          <li data-en="Doesn’t press keys, move the mouse or control the hero.">Не нажимает клавиши, не двигает мышь и не управляет героем.</li>
+          <li data-en="Doesn’t show what’s hidden from you in the game: no enemies in the fog, no hidden timers.">Не показывает скрытое от вас в игре: ни врагов в тумане, ни скрытых таймеров.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul>
+          <li data-en="Never asks for your Steam password and has no access to your inventory or trades.">Не просит пароль от Steam и не имеет доступа к инвентарю и обменам.</li>
+          <li data-en="Doesn’t record the screen during the match and doesn’t send pictures anywhere.">Не записывает экран во время матча и никуда не отправляет картинки.</li>
+          <li data-en="Doesn’t need admin rights and doesn’t install drivers or services.">Не требует прав администратора, не ставит драйверы и службы.</li>
+        </ul>
+      </div>
+    </div>
+    <p data-en="Nobody can guarantee there won’t be a ban: Valve hasn’t reviewed the app. We only use what Dota 2 itself gives to such programs.">Гарантий, что не будет бана, не даст никто: Valve программу не проверяла. Мы пользуемся только тем, что сама Dota 2 отдаёт таким программам.</p>
+  </div>
+</section>
+
+<section class="hsec" id="check">
+  <div class="w">
+    <h2 data-en="Check the file yourself">Проверить файл самому</h2>
+    <div class="qa">
+      <details open><summary data-en="VirusTotal">VirusTotal</summary>
+        <p data-en="Every release is uploaded to VirusTotal — dozens of antiviruses check it. The link is in the release description on GitHub.">Каждый релиз отправляется на VirusTotal — его проверяют десятки антивирусов. Ссылка — в описании релиза на GitHub.</p>
+        <p class="cta"><a class="link" data-vt hidden href="https://www.virustotal.com/" target="_blank" rel="noopener" data-en="Latest version on VirusTotal">Последняя версия на VirusTotal</a>
+          <a class="link" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" target="_blank" rel="noopener" data-en="Release page">Страница релиза</a></p></details>
+      <details><summary data-en="Checksum SHA256">Контрольная сумма SHA256</summary>
+        <p data-en="Each release has <code>SHA256SUMS.txt</code>. In PowerShell: <code>Get-FileHash Roshiq-Setup-X.Y.Z.exe -Algorithm SHA256</code> — the result must match the line in the file. Updates check the sum themselves before installing.">В каждом релизе есть <code>SHA256SUMS.txt</code>. В PowerShell: <code>Get-FileHash Roshiq-Setup-X.Y.Z.exe -Algorithm SHA256</code> — результат должен совпасть со строкой в файле. Обновления сверяют сумму сами перед установкой.</p></details>
+      <details><summary data-en="Built by GitHub, not on someone’s PC">Собирает GitHub, а не чей-то компьютер</summary>
+        <p data-en="Releases are built from the open code by GitHub Actions: the build log is public, and the same code gives the same program. Windows may warn about an unknown publisher — the app has no paid signature yet; an application for free signing has been submitted.">Релизы собираются из открытого кода в GitHub Actions: журнал сборки публичный, и из того же кода получается та же программа. Windows может предупредить о неизвестном издателе — платной подписи у программы пока нет, заявка на бесплатную подана.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="w foot-in">
+    <span>ROSHIQ</span>
+    <a href="./" data-en="Home">На главную</a>
+    <a href="https://t.me/ROSHIQHELP" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://discord.gg/BhZTcTFwuM" target="_blank" rel="noopener">Discord</a>
+    <a href="https://vk.ru/roshiq" target="_blank" rel="noopener" data-en="VK">ВКонтакте</a>
+    <p data-en="ROSHIQ is not affiliated with Valve. Dota 2 is a trademark of Valve Corporation. Site visits are counted by Yandex Metrica (cookies).">ROSHIQ не связан с Valve. Dota 2 — товарный знак Valve Corporation. Посещения сайта считает Яндекс Метрика (cookie).</p>
+  </div>
+</footer>
+<script src="site/site.js?v=0410"></script>
+</body>
+</html>

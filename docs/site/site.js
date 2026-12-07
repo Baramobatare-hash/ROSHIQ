@@ -119,7 +119,8 @@ function relApply(r){
 var cached=null;try{cached=JSON.parse(localStorage.getItem('roshiq-site-rel')||'null')}catch(_){}
 relApply(cached);
 var relList=document.getElementById('rel'),dlCount=document.getElementById('dlCount');
-if(meta||relList||dlCount){
+var vtLinks=document.querySelectorAll('a[data-vt]');
+if(meta||relList||dlCount||vtLinks.length){
   fetch('https://api.github.com/repos/'+REPO+'/releases?per_page=100').then(function(r){return r.ok?r.json():null}).then(function(list){
     if(!Array.isArray(list)||!list.length)return;
     var latest=list.find(function(x){return !x.prerelease&&!x.draft})||list[0];
@@ -132,6 +133,9 @@ if(meta||relList||dlCount){
       if(n>0){var f=n.toLocaleString('ru-RU');dlCount.dataset.ru=f+' скачиваний с GitHub, включая обновления';dlCount.dataset.en=n.toLocaleString('en-US')+' downloads from GitHub, including updates';
         dlCount.innerHTML=window.siteLang==='en'?dlCount.dataset.en:dlCount.dataset.ru}
     }
+    // Проверка на VirusTotal: ссылку кладёт в описание релиза сборка (release.yml)
+    var vt=(latest.body||'').match(/https:\/\/www\.virustotal\.com\/gui\/file\/[0-9a-f]{64}/i);
+    if(vt)vtLinks.forEach(function(l){l.href=vt[0];l.hidden=false});
     window.__roshiqReleases=list;fillChangelog();
   }).catch(function(){});
 }

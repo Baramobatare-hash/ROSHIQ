@@ -259,8 +259,9 @@ public partial class SettingsView : UserControl, IRefreshable
             SetAvatar(null);
             return;
         }
-        SteamNameText.Text = d.SteamName ?? L.Format("steam_account", account);
-        var parts = new List<string> { "ID " + account };
+        bool hide = App.Host.HideIdentity;
+        SteamNameText.Text = hide ? L.Get("st_hidden_name") : d.SteamName ?? L.Format("steam_account", account);
+        var parts = hide ? new List<string>() : new List<string> { "ID " + account };
         if (Ranks.Name(d.RankTier, d.LeaderboardRank, L.Language) is string rank) parts.Add(rank);
         parts.Add(L.Get("steam_via_" + (d.SteamLinkedVia ?? "manual")));
         if (App.Host.PlayerHeroes.Count > 0) parts.Add(L.Format("steam_heroes_count", App.Host.PlayerHeroes.Count));
@@ -268,7 +269,7 @@ public partial class SettingsView : UserControl, IRefreshable
         string? warn = !d.AllowOnlineStats ? L.Get("steam_need_network") : d.PublicMatchData == false ? L.Get("steam_private") : null;
         SteamWarning.Text = warn ?? "";
         SteamWarning.Visibility = warn != null ? Visibility.Visible : Visibility.Collapsed;
-        SetAvatar(d.AllowOnlineStats ? d.SteamAvatarUrl : null);
+        SetAvatar(d.AllowOnlineStats && !hide ? d.SteamAvatarUrl : null);
     }
 
     private void SetAvatar(string? url)

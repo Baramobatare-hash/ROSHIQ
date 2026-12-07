@@ -13,6 +13,20 @@ internal static class Native
     public const int WM_HOTKEY = 0x0312;
     public const uint MOD_ALT = 0x0001, MOD_CONTROL = 0x0002, MOD_SHIFT = 0x0004, MOD_NOREPEAT = 0x4000;
     public const uint WDA_EXCLUDEFROMCAPTURE = 0x00000011;
+    public const uint WDA_NONE = 0x00000000;
+
+    /// <summary>
+    /// 0.36: прятать окна оверлея от захвата экрана (по умолчанию да — зрители стрима их не видят).
+    /// Режим для стримеров может включить показ; тогда окна видны в захвате экрана как обычные.
+    /// </summary>
+    public static volatile bool HideOverlayFromCapture = true;
+
+    /// <summary>Применить <see cref="HideOverlayFromCapture"/> к окну (Windows 10 2004+; на старых — без ошибки).</summary>
+    public static void ApplyCaptureAffinity(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        try { SetWindowDisplayAffinity(hwnd, HideOverlayFromCapture ? WDA_EXCLUDEFROMCAPTURE : WDA_NONE); } catch { }
+    }
     public const int SRCCOPY = 0x00CC0020;
     public const int CAPTUREBLT = 0x40000000;
 

@@ -45,7 +45,47 @@ public partial class OverlaySettingsView : UserControl, IRefreshable
         UpdateTexts();
         UpdateButtons();
         DrawPreview();
+        RefreshStreamer();
         _ready = true;
+    }
+
+    // ------------------------------------------------------------------ режим для стримеров (0.36)
+
+    private void RefreshStreamer()
+    {
+        var st = App.Host.Settings.Current.Streamer;
+        ObsBox.IsChecked = st.ObsSource;
+        CaptureBox.IsChecked = st.ShowOverlayInCapture;
+        IdentityBox.IsChecked = st.HideIdentity;
+        var url = App.Host.Overlay.ObsUrl;
+        ObsPanel.Visibility = st.ObsSource && url != null ? Visibility.Visible : Visibility.Collapsed;
+        ObsUrlBox.Text = url ?? "";
+        ObsText.Text = !st.ObsSource ? Loc.T("st_obs_off")
+            : url != null ? Loc.T("st_obs_how")
+            : Loc.Instance.Format("st_obs_failed", st.ObsPort, App.Host.Overlay.ObsError ?? "?");
+    }
+
+    private void Streamer_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        bool obs = ObsBox.IsChecked == true, capture = CaptureBox.IsChecked == true, identity = IdentityBox.IsChecked == true;
+        App.Host.Settings.Update(s =>
+        {
+            s.Streamer.ObsSource = obs;
+            s.Streamer.ShowOverlayInCapture = capture;
+            s.Streamer.HideIdentity = identity;
+        });
+        App.Host.Overlay.ApplyStreamer();
+        _ready = false;
+        RefreshStreamer();
+        _ready = true;
+    }
+
+    private void ObsCopy_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(ObsUrlBox.Text)) return;
+        try { Clipboard.SetText(ObsUrlBox.Text); ObsText.Text = Loc.T("st_obs_copied"); }
+        catch (Exception ex) { Log.Warn("OBS: не удалось скопировать адрес: " + ex.Message); }
     }
 
     private void UpdateTexts()

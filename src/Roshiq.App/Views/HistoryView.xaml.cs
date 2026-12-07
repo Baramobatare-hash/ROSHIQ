@@ -170,7 +170,8 @@ public partial class HistoryView : UserControl, IRefreshable
             });
         }
         CountText.Text = all.Count == 0 ? L.Get("hist_empty_short") : L.Format("hist_count", all.Count);
-        SteamIdBox.Text = App.Host.Settings.Current.Data.SteamAccountId ?? "";
+        // режим для стримеров: Steam ID в поле не показываем, «Загрузить» возьмёт привязанный аккаунт
+        SteamIdBox.Text = App.Host.HideIdentity ? "" : App.Host.Settings.Current.Data.SteamAccountId ?? "";
         if (string.IsNullOrEmpty(ImportStatus.Text) && !App.Host.Settings.Current.Data.AllowOnlineStats)
             ImportStatus.Text = L.Get("hist_online_off_hint");
         _ready = true;
@@ -792,7 +793,8 @@ public partial class HistoryView : UserControl, IRefreshable
     {
         var L = Loc.Instance;
         var d = App.Host.Settings.Current.Data;
-        var account = SteamIds.ToAccountId(SteamIdBox.Text);
+        var account = SteamIds.ToAccountId(SteamIdBox.Text)
+            ?? (App.Host.HideIdentity && string.IsNullOrWhiteSpace(SteamIdBox.Text) ? App.Host.SteamAccount : null);
         if (account == null) { ImportStatus.Text = L.Get("hist_steam_invalid"); return; }
         if (!d.AllowOnlineStats)
         {

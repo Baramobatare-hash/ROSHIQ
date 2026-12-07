@@ -125,6 +125,22 @@
                 </StackPanel>
             </Border>
 
+            <!-- 0.36: режим для стримеров -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T st_title, Upper=True}" /></TextBlock>
+                    <TextBlock Text="{app:T st_hint}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <CheckBox x:Name="ObsBox" Content="{app:T st_obs}" Checked="Streamer_Changed" Unchecked="Streamer_Changed" />
+                    <DockPanel x:Name="ObsPanel" Margin="24,4,0,0">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{app:T st_obs_copy}" Click="ObsCopy_Click" VerticalAlignment="Center" />
+                        <TextBox x:Name="ObsUrlBox" IsReadOnly="True" FontFamily="{StaticResource MonoFont}" Margin="0,0,8,0" />
+                    </DockPanel>
+                    <TextBlock x:Name="ObsText" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="24,4,0,0" />
+                    <CheckBox x:Name="CaptureBox" Content="{app:T st_capture}" ToolTip="{app:T st_capture_hint}" Checked="Streamer_Changed" Unchecked="Streamer_Changed" Margin="0,10,0,0" />
+                    <CheckBox x:Name="IdentityBox" Content="{app:T st_identity}" ToolTip="{app:T st_identity_hint}" Checked="Streamer_Changed" Unchecked="Streamer_Changed" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+
             <!-- Профили -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>

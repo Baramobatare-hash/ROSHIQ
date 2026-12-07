@@ -48,6 +48,8 @@ public sealed class AppSettings
     public AutomationSettings Automation { get; set; } = new();
     public AdviceDeliverySettings AdviceDelivery { get; set; } = new();
     public SoundSettings Sounds { get; set; } = new();
+    /// <summary>0.36: режим для стримеров — оверлей для OBS и скрытие ника.</summary>
+    public StreamerSettings Streamer { get; set; } = new();
     /// <summary>Пройден мастер первого запуска (1). 0 — ещё нет.</summary>
     public int SetupVersion { get; set; }
     /// <summary>Версия ROSHIQ, для которой уже показано окно «Что нового».</summary>
@@ -108,6 +110,8 @@ public sealed class AppSettings
         Notifications.Normalize();
         Gsi.Normalize();
         Vision.Normalize();
+        Streamer ??= new();
+        Streamer.Normalize(Gsi.Port);
         return this;
     }
 }
@@ -193,6 +197,27 @@ public sealed class NotificationSettings
         DisplaySec = Math.Clamp(DisplaySec, 2, 30);
         MinGapSec = Math.Clamp(MinGapSec, 10, 600);
         FirstReminderAtSec = Math.Clamp(FirstReminderAtSec, 0, 1800);
+    }
+}
+
+/// <summary>0.36: режим для стримеров.</summary>
+public sealed class StreamerSettings
+{
+    public const int DefaultObsPort = 53743;
+    /// <summary>Страница оверлея для OBS (источник «Браузер») на http://127.0.0.1:ObsPort/.</summary>
+    public bool ObsSource { get; set; }
+    public int ObsPort { get; set; } = DefaultObsPort;
+    /// <summary>
+    /// Показывать окна оверлея в записи и стриме (захват экрана, Discord). По умолчанию они скрыты от захвата —
+    /// зрители видят оверлей только через страницу для OBS, если её добавить.
+    /// </summary>
+    public bool ShowOverlayInCapture { get; set; }
+    /// <summary>Не показывать в программе ник, аватар и Steam ID (и ники других игроков в разборе матча).</summary>
+    public bool HideIdentity { get; set; }
+
+    public void Normalize(int gsiPort)
+    {
+        if (ObsPort is < 1024 or > 65535 || ObsPort == gsiPort) ObsPort = gsiPort == DefaultObsPort ? DefaultObsPort + 1 : DefaultObsPort;
     }
 }
 
