@@ -31,14 +31,34 @@ public static class VelopackUpdater
         new(new GithubSource("https://github.com/" + repo, null, false, null));
 
     /// <summary>
+    /// 0.36.3: основной источник — файлы последнего релиза по прямым ссылкам github.com/{repo}/releases/latest/download/
+    /// (releases.win.json и пакеты). В отличие от api.github.com у них нет лимита 60 запросов в час на IP —
+    /// раньше при исчерпанном лимите (общий IP, VPN, частые проверки) обновление падало с ошибкой 403.
+    /// </summary>
+    private static UpdateManager NewWebManager(string repo) =>
+        new(new SimpleWebSource("https://github.com/" + repo + "/releases/latest/download/"));
+
+    /// <summary>
     /// Найти и скачать обновление. null — новее ничего нет (по данным Velopack).
     /// Возвращённое обновление ставится методом <see cref="PendingUpdate.ApplyAfterExit"/>.
     /// </summary>
     public static async Task<PendingUpdate?> DownloadAsync(string repo, IProgress<double>? progress, CancellationToken ct)
     {
         var url = "https://github.com/" + repo;
-        var mgr = NewManager(repo);
-        var info = await mgr.CheckForUpdatesAsync();
+        UpdateManager mgr;
+        UpdateInfo? info;
+        try
+        {
+            mgr = NewWebManager(repo);
+            info = await mgr.CheckForUpdatesAsync();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // запасной путь — через API GitHub (как до 0.36.3)
+            Log.Warn("Velopack: файлы релиза недоступны напрямую, пробую API GitHub: " + ex.Message);
+            mgr = NewManager(repo);
+            info = await mgr.CheckForUpdatesAsync();
+        }
         NetworkLog.Record("GET", url + "/releases", info == null ? "Velopack: обновлений нет" : "Velopack: найдена " + info.TargetFullRelease.Version);
         if (info == null) return null;
         Log.Info("Обновление: Velopack скачивает " + info.TargetFullRelease.Version
