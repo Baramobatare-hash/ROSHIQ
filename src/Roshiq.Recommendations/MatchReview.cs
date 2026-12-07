@@ -22,7 +22,8 @@ public sealed record KillerRow(int HeroId, int Count);
 /// <summary>0.25.0: строка таблицы матча (сохраняется в разборе). Items — ключи item_xxx, пустая строка — пустой слот.</summary>
 public sealed record ScoreRow(int HeroId, bool IsRadiant, bool IsYou, string? Name, int Level, int Kills, int Deaths, int Assists,
     int NetWorth, int LastHits, int Denies, int Gpm, int Xpm, int HeroDamage, int TowerDamage, int HeroHealing,
-    List<string> Items, string? Neutral);
+    List<string> Items, string? Neutral,
+    int? LaneRole = null, bool Roaming = false, double? Stuns = null, int? Wards = null);
 
 /// <summary>Разбор одного матча по данным OpenDota (сохраняется локально).</summary>
 public sealed class MatchReview
@@ -126,7 +127,8 @@ public static class MatchReviewBuilder
         string Key(int id) => id > 0 && itemKeyById?.Invoke(id) is string k ? k : "";
         r.Players = d.Players.Select(p => new ScoreRow(p.HeroId, p.IsRadiant, p.IsYou, p.Name, p.Level, p.Kills, p.Deaths, p.Assists,
             p.NetWorth, p.LastHits, p.Denies, p.Gpm, p.Xpm, p.HeroDamage, p.TowerDamage, p.HeroHealing,
-            p.ItemIds.Select(Key).ToList(), Key(p.NeutralId) is { Length: > 0 } n ? n : null)).ToList();
+            p.ItemIds.Select(Key).ToList(), Key(p.NeutralId) is { Length: > 0 } n ? n : null,
+            p.LaneRole, p.Roaming, p.Stuns, p.Wards)).ToList();
         r.Timeline = MatchTimeline.Build(d, heroName);
         r.Items = KeyPurchases(d, cost).Select(p => new ItemTimingRow(p.ItemKey, p.Time, norms.TryGetValue(p.ItemKey, out var n) ? n : null)).ToList();
         r.Killers = d.DeathsBy.Where(x => x.KillerHeroId > 0).GroupBy(x => x.KillerHeroId)

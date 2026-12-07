@@ -25,7 +25,8 @@ public sealed record MatchObjective(int Time, string Kind, bool Ours, int Tier, 
 /// <summary>0.25.0: строка таблицы матча — один из десяти игроков (как сводка матча на STRATZ). Предметы — числовые id OpenDota.</summary>
 public sealed record MatchPlayer(int HeroId, bool IsRadiant, bool IsYou, string? Name, int Level, int Kills, int Deaths, int Assists,
     int NetWorth, int LastHits, int Denies, int Gpm, int Xpm, int HeroDamage, int TowerDamage, int HeroHealing,
-    IReadOnlyList<int> ItemIds, int NeutralId);
+    IReadOnlyList<int> ItemIds, int NeutralId,
+    int? LaneRole = null, bool Roaming = false, double? Stuns = null, int? Wards = null);
 
 /// <summary>Разобранный OpenDota матч — только данные одного игрока (вас).</summary>
 public sealed class MatchDetails
@@ -140,7 +141,10 @@ public sealed class MatchDetails
                 Int(p, "net_worth") ?? Int(p, "total_gold") ?? 0, Int(p, "last_hits") ?? 0, Int(p, "denies") ?? 0,
                 Int(p, "gold_per_min") ?? 0, Int(p, "xp_per_min") ?? 0,
                 Int(p, "hero_damage") ?? 0, Int(p, "tower_damage") ?? 0, Int(p, "hero_healing") ?? 0,
-                items, Int(p, "item_neutral") ?? 0));
+                items, Int(p, "item_neutral") ?? 0,
+                // 0.37: для выбора руинера — линия (1 лёгкая, 2 центр, 3 сложная, 4 лес), роумер, станы, поставленные варды
+                Int(p, "lane_role"), p.TryGetProperty("is_roaming", out var roamEl) && roamEl.ValueKind == JsonValueKind.True,
+                Dbl(p, "stuns"), WardsPlaced(p)));
         }
         int radiantKills = table.Where(x => x.IsRadiant).Sum(x => x.Kills), direKills = table.Where(x => !x.IsRadiant).Sum(x => x.Kills);
 
@@ -267,6 +271,13 @@ public sealed class MatchDetails
             JsonValueKind.Number => v.GetRawText(),
             _ => null
         } : null;
+
+    /// <summary>Поставленные варды (обзорные + сторожевые); null — в ответе нет данных (матч не разобран).</summary>
+    internal static int? WardsPlaced(JsonElement p)
+    {
+        int? obs = Int(p, "obs_placed"), sen = Int(p, "sen_placed");
+        return obs == null && sen == null ? null : (obs ?? 0) + (sen ?? 0);
+    }
 
     internal static int? Int(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) ? v.ValueKind switch

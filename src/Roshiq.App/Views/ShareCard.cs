@@ -49,7 +49,11 @@ public static class ShareCard
         RuinerLine? Ruiner = null);
 
     /// <summary>0.36: строка «руинер матча» — ник (если открыт), герой, У/С/П и причины.</summary>
-    public sealed record RuinerLine(string Name, string HeroName, ImageSource? Portrait, string Kda, IReadOnlyList<string> Reasons);
+    public sealed record RuinerLine(string Name, string HeroName, ImageSource? Portrait, string Kda, IReadOnlyList<string> Reasons)
+    {
+        /// <summary>0.37: таблица матча есть, но явно провалившегося нет — на карточке «Руинера нет».</summary>
+        public bool Nobody { get; init; }
+    }
 
     /// <summary>
     /// 0.36.2: для руинера нужна таблица матча (все десять игроков) из OpenDota. Если её ещё нет — загрузить сейчас
@@ -83,7 +87,10 @@ public static class ShareCard
         {
             if (m.MatchId == null || !m.MatchId.All(char.IsDigit)) return null;
             if (App.Host.Reviews.Get(m.MatchId) is not { Players.Count: 10 } review) return null;
-            if (RuinerPick.Pick(review.Players, review.Duration > 0 ? review.Duration : m.DurationSec) is not { } pick) return null;
+            int duration = review.Duration > 0 ? review.Duration : m.DurationSec;
+            if (duration < RuinerPick.MinDurationSec) return null;
+            if (RuinerPick.Pick(review.Players, duration) is not { } pick)
+                return new RuinerLine("", "", null, "", Array.Empty<string>()) { Nobody = true };
             var L = Loc.Instance;
             var hero = App.Host.Database.FindHero(pick.Ally.HeroId);
             string heroName = hero?.DisplayName(L.Language) ?? "?";
@@ -105,6 +112,7 @@ public static class ShareCard
     public static string RuinerStatus(Data d, string? note)
     {
         var L = Loc.Instance;
+        if (d.Ruiner is { Nobody: true }) return L.Get("share_ruiner_nobody_status");
         if (d.Ruiner is { } r) return L.Format("share_ruiner_status", r.Name, r.HeroName);
         return note ?? L.Get("share_ruiner_short");
     }
@@ -124,6 +132,8 @@ public static class ShareCard
             "tower" => L.Format("share_ruiner_tower", K(r.Value)),
             "assists" => L.Format("share_ruiner_assists", (int)r.Value),
             "heal" => L.Format("share_ruiner_heal", K(r.Value)),
+            "stuns" => L.Format("share_ruiner_stuns", r.Value.ToString("0", CultureInfo.InvariantCulture)),
+            "wards" => L.Format("share_ruiner_wards", (int)r.Value),
             _ => ""
         };
     }
@@ -299,7 +309,21 @@ public static class ShareCard
         layout.Children.Add(middle);
 
         // ---- 0.36: руинер матча — союзник, сыгравший хуже всех по цифрам OpenDota
-        if (d.Ruiner is { } ru)
+        if (d.Ruiner is { Nobody: true })
+        {
+            var fair = new TextBlock { FontFamily = body, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+            fair.Inlines.Add(new System.Windows.Documents.Run(L.Get("share_ruiner_nobody").ToUpperInvariant() + "   ")
+            { FontSize = 17, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Good) });
+            fair.Inlines.Add(new System.Windows.Documents.Run(L.Get("share_ruiner_nobody_hint")) { FontSize = 22, Foreground = new SolidColorBrush(Muted) });
+            var fairBox = new Border
+            {
+                Background = new SolidColorBrush(PanelBg), CornerRadius = new CornerRadius(14), Padding = new Thickness(18, 14, 22, 14),
+                BorderBrush = new SolidColorBrush(Good), BorderThickness = new Thickness(4, 0, 0, 0), Margin = new Thickness(0, 0, 0, 16), Child = fair
+            };
+            Grid.SetRow(fairBox, 2);
+            layout.Children.Add(fairBox);
+        }
+        else if (d.Ruiner is { } ru)
         {
             var strip = new DockPanel { LastChildFill = true };
             if (ru.Portrait != null)
