@@ -28,6 +28,7 @@ public sealed record AchievementSummary(IReadOnlyList<AchievementState> All, int
 
 /// <summary>
 /// 0.38: ачивки. Считаются только по матчам, записанным ROSHIQ (GSI), у себя на компьютере — без сервера.
+/// 0.38.1: и только с момента, когда у игрока появились ачивки (<see cref="AchievementStore.Since"/>) — старые матчи не в счёт.
 /// Ачивки про рост и навыки, а не про количество часов; секретные — шуточные. Ничего, что высмеивало бы игрока.
 /// Ачивка, раз полученная, не пропадает, даже если матч потом удалён (это помнит <see cref="AchievementStore"/>).
 /// </summary>
@@ -64,13 +65,15 @@ public static class Achievements
     /// <summary>
     /// Посчитать ачивки по истории. <paramref name="history"/> — в любом порядке; <paramref name="goalResults"/> — результаты
     /// целей на игру (выполнена/нет, время); <paramref name="remembered"/> — ачивки, полученные раньше (не пропадают);
-    /// <paramref name="toLocal"/> — перевод UTC в местное время (для «ночных» ачивок; по умолчанию — время компьютера).
+    /// <paramref name="toLocal"/> — перевод UTC в местное время (для «ночных» ачивок; по умолчанию — время компьютера);
+    /// <paramref name="since"/> — считать только матчи и цели после этого момента (UTC).
     /// </summary>
     public static AchievementSummary Evaluate(IEnumerable<MatchRecord> history, IEnumerable<(bool Achieved, DateTime Utc)> goalResults,
-        IReadOnlyDictionary<string, DateTime>? remembered = null, Func<DateTime, DateTime>? toLocal = null)
+        IReadOnlyDictionary<string, DateTime>? remembered = null, Func<DateTime, DateTime>? toLocal = null, DateTime? since = null)
     {
-        var games = history.Where(Counts).OrderBy(m => m.StartedUtc).ToList();
-        var goals = goalResults.OrderBy(g => g.Utc).ToList();
+        var from = since ?? DateTime.MinValue;
+        var games = history.Where(m => Counts(m) && AsUtc(m.StartedUtc) >= from).OrderBy(m => m.StartedUtc).ToList();
+        var goals = goalResults.Where(g => AsUtc(g.Utc) >= from).OrderBy(g => g.Utc).ToList();
         toLocal ??= utc => DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime();
         var states = new List<AchievementState>();
         foreach (var def in Defs)
@@ -115,6 +118,8 @@ public static class Achievements
     public static IReadOnlyList<AchievementDef> NewIn(AchievementSummary before, AchievementSummary after) =>
         after.All.Where(a => a.Unlocked && before.All.FirstOrDefault(b => b.Def.Id == a.Def.Id) is not { Unlocked: true })
             .Select(a => a.Def).ToList();
+
+    private static DateTime AsUtc(DateTime t) => t.Kind == DateTimeKind.Local ? t.ToUniversalTime() : DateTime.SpecifyKind(t, DateTimeKind.Utc);
 
     private static int? Timing(MatchRecord m, string itemSuffix) =>
         m.ItemTimings.Where(kv => kv.Key.EndsWith(itemSuffix, StringComparison.OrdinalIgnoreCase)).Select(kv => (int?)kv.Value).Min();
@@ -186,42 +191,73 @@ public static class Achievements
 }
 
 /// <summary>
-/// Какие ачивки уже получены и показаны (achievements.json). Нужен, чтобы ачивка не пропала, если матч удалили,
-/// и чтобы уведомление о новой ачивке пришло один раз.
+/// Ачивки игрока (achievements.json): с какого момента они считаются и какие уже получены. Нужен, чтобы ачивка
+/// не пропала, если матч удалили, и чтобы уведомление о новой ачивке пришло один раз.
+/// 0.38.1: при первом запуске (или если файл от 0.38.0, где ачивки выдавались за старые матчи) отсчёт начинается
+/// заново — с этого момента, полученные «за прошлое» ачивки сбрасываются.
 /// </summary>
 public sealed class AchievementStore
 {
+    private sealed class FileData
+    {
+        public DateTime Since { get; set; }
+        public Dictionary<string, DateTime> Unlocked { get; set; } = new();
+    }
+
     private readonly string _path;
     private readonly object _sync = new();
     private Dictionary<string, DateTime> _unlocked = new();
 
-    public AchievementStore(string path)
+    public AchievementStore(string path, DateTime? nowUtc = null)
     {
         _path = path;
+        FileData? data = null;
         try
         {
-            if (File.Exists(path)) _unlocked = JsonSerializer.Deserialize<Dictionary<string, DateTime>>(File.ReadAllText(path)) ?? new();
+            if (File.Exists(path))
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(path));
+                // формат 0.38.0 — просто словарь ачивок без Since: выдан за старые матчи, начинаем заново
+                if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty(nameof(FileData.Since), out _))
+                    data = JsonSerializer.Deserialize<FileData>(doc.RootElement.GetRawText());
+                else
+                    Log.Info("Ачивки: файл старого формата — отсчёт начинается заново с этого обновления");
+            }
         }
-        catch (Exception ex) { Log.Warn("Ачивки: файл повреждён, будет пересчитан по истории: " + ex.Message); }
+        catch (Exception ex) { Log.Warn("Ачивки: файл повреждён, отсчёт начинается заново: " + ex.Message); }
+        if (data == null || data.Since == default)
+        {
+            Since = DateTime.SpecifyKind(nowUtc ?? DateTime.UtcNow, DateTimeKind.Utc);
+            Save();
+        }
+        else
+        {
+            Since = DateTime.SpecifyKind(data.Since, DateTimeKind.Utc);
+            _unlocked = data.Unlocked ?? new();
+        }
     }
+
+    /// <summary>С этого момента (UTC) считаются матчи и цели для ачивок.</summary>
+    public DateTime Since { get; }
 
     public IReadOnlyDictionary<string, DateTime> Unlocked { get { lock (_sync) return new Dictionary<string, DateTime>(_unlocked); } }
 
-    /// <summary>
-    /// Запомнить полученные ачивки. Возвращает те, что получены впервые (для уведомления).
-    /// Первый запуск (файла ещё нет) ничего не объявляет: ачивки за старые матчи просто появляются во вкладке.
-    /// </summary>
+    /// <summary>Запомнить полученные ачивки. Возвращает те, что получены впервые (для уведомления).</summary>
     public IReadOnlyList<AchievementDef> Remember(AchievementSummary summary)
     {
         lock (_sync)
         {
-            bool firstRun = !File.Exists(_path);
             var fresh = summary.All.Where(a => a.Unlocked && !_unlocked.ContainsKey(a.Def.Id)).ToList();
-            if (fresh.Count == 0 && !firstRun) return Array.Empty<AchievementDef>();
+            if (fresh.Count == 0) return Array.Empty<AchievementDef>();
             foreach (var a in fresh) _unlocked[a.Def.Id] = a.UnlockedUtc ?? DateTime.UtcNow;
-            try { AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_unlocked)); }
-            catch (Exception ex) { Log.Warn("Ачивки: не удалось сохранить: " + ex.Message); }
-            return firstRun ? Array.Empty<AchievementDef>() : fresh.Select(a => a.Def).ToList();
+            Save();
+            return fresh.Select(a => a.Def).ToList();
         }
+    }
+
+    private void Save()
+    {
+        try { AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(new FileData { Since = Since, Unlocked = _unlocked })); }
+        catch (Exception ex) { Log.Warn("Ачивки: не удалось сохранить: " + ex.Message); }
     }
 }

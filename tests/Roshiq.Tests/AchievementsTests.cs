@@ -118,24 +118,44 @@ public class AchievementsTests
     }
 
     [Fact]
-    public void Store_FirstRunSilent_ThenAnnouncesOnce()
+    public void OnlyMatchesAfterSince_Count()
+    {
+        var h = Enumerable.Range(0, 12).Select(i => M(i, MatchResult.Win)).ToList(); // T0 … T0+11ч
+        var s = Achievements.Evaluate(h, Array.Empty<(bool, DateTime)>(), since: T0.AddHours(5).AddMinutes(1), toLocal: u => u);
+        Assert.Equal(6, S(s, "wins_10").Progress);
+        Assert.False(S(s, "wins_10").Unlocked);
+        Assert.Equal(T0.AddHours(6), S(s, "first_win").UnlockedUtc);
+        var goals = new List<(bool, DateTime)> { (true, T0), (true, T0.AddHours(1)), (true, T0.AddHours(8)) };
+        Assert.Equal(1, S(Achievements.Evaluate(h, goals, since: T0.AddHours(5)), "goal_3").Progress);
+    }
+
+    [Fact]
+    public void Store_StartsCountingNow_ResetsOldFormat_AnnouncesOnce()
     {
         var path = Path.Combine(Path.GetTempPath(), "ach_" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
-            var first = Eval(new[] { M(0, MatchResult.Win) });
-            var store = new AchievementStore(path);
-            Assert.Empty(store.Remember(first)); // старые ачивки при первом запуске — без уведомлений
-            Assert.True(store.Unlocked.ContainsKey("first_win"));
+            // файл 0.38.0: просто словарь ачивок, выданных за старые матчи — сбрасывается
+            File.WriteAllText(path, "{\"wins_100\":\"2026-12-01T00:00:00Z\"}");
+            var now = T0.AddDays(3);
+            var store = new AchievementStore(path, now);
+            Assert.Empty(store.Unlocked);
+            Assert.Equal(now, store.Since);
 
-            var h = Enumerable.Range(0, 10).Select(i => M(i, MatchResult.Win)).ToList();
-            var fresh = store.Remember(Eval(h));
-            Assert.Contains(fresh, d => d.Id == "wins_10");
-            Assert.DoesNotContain(fresh, d => d.Id == "first_win");
-            Assert.Empty(store.Remember(Eval(h)));
+            var old = Enumerable.Range(0, 10).Select(i => M(i, MatchResult.Win)).ToList(); // до Since
+            var s = Achievements.Evaluate(old, Array.Empty<(bool, DateTime)>(), store.Unlocked, since: store.Since);
+            Assert.Empty(store.Remember(s));
 
-            var reloaded = new AchievementStore(path);
-            Assert.True(reloaded.Unlocked.ContainsKey("wins_10"));
+            var fresh = M(100, MatchResult.Win, start: now.AddHours(1));
+            s = Achievements.Evaluate(old.Append(fresh), Array.Empty<(bool, DateTime)>(), store.Unlocked, since: store.Since);
+            var got = store.Remember(s);
+            Assert.Single(got);
+            Assert.Equal("first_win", got[0].Id);
+            Assert.Empty(store.Remember(s));
+
+            var reloaded = new AchievementStore(path, now.AddDays(10));
+            Assert.Equal(now, reloaded.Since); // отсчёт не сдвигается при перезапуске
+            Assert.True(reloaded.Unlocked.ContainsKey("first_win"));
         }
         finally { if (File.Exists(path)) File.Delete(path); }
     }

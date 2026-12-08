@@ -13,7 +13,7 @@ internal static class StringsExtra
         ["ach_title"] = ("Уровень ROSHIQ", "ROSHIQ level"),
         ["ach_level"] = ("Уровень {0}", "Level {0}"),
         ["ach_points"] = ("{0} очков · {1} из {2} ачивок · до следующего уровня {3}", "{0} points · {1} of {2} achievements · {3} to next level"),
-        ["ach_hint"] = ("Ачивки считаются по матчам, которые записал ROSHIQ, — у вас на компьютере, без регистрации. Они за то, как вы играете, а не за то, сколько.", "Achievements are counted from matches ROSHIQ recorded, on your PC, with no account. They reward how you play, not how much."),
+        ["ach_hint"] = ("Ачивки считаются по матчам, сыгранным после обновления с ачивками, — у вас на компьютере, без регистрации. Старые матчи не в счёт: всё зарабатывается заново. Награды за то, как вы играете, а не за то, сколько.", "Achievements count matches played after the achievements update, on your PC, with no account. Older matches do not count: everything is earned fresh. They reward how you play, not how much."),
         ["ach_frame"] = ("Рамка карточки", "Card frame"),
         ["ach_frame_none"] = ("Пока без рамки", "No frame yet"),
         ["ach_frame_next"] = ("Новая рамка на уровне {0}", "Next frame at level {0}"),

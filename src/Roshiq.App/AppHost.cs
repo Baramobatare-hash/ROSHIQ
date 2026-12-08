@@ -360,7 +360,7 @@ public sealed class AppHost : IDisposable
     public AchievementSummary EvaluateAchievements() =>
         Achievements.Evaluate(History.All(),
             Goals.Goals.ToList().SelectMany(g => g.Results).Select(r => (r.Achieved, r.Utc)),
-            AchievementStore.Unlocked);
+            AchievementStore.Unlocked, since: AchievementStore.Since);
     public DraftTrainer Trainer { get; private set; }
     public MatchAlerts Alerts { get; } = new();
     public RoshanTracker Roshan { get; } = new();
@@ -444,12 +444,6 @@ public sealed class AppHost : IDisposable
         _ = RunOnlineChecksAsync(force: false);
         _ = StartupImportAsync();
         _ = AutoRefreshMatchupsAsync();
-        // ачивки: при первом запуске тихо запомнить то, что уже заработано по старым матчам
-        _ = Task.Run(() =>
-        {
-            try { AchievementStore.Remember(EvaluateAchievements()); }
-            catch (Exception ex) { Log.Warn("Ачивки: " + ex.Message); }
-        });
     }
 
     // ------------------------------------------------------------------ события
