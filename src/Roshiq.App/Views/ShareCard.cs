@@ -23,6 +23,8 @@ public static class ShareCard
     public const int Height = 630;
     private const double Scale = 2.0;
     public const string SiteUrl = "baramobatare-hash.github.io/ROSHIQ";
+    /// <summary>0.39: адрес в QR-коде и в ссылке для Telegram.</summary>
+    public const string SiteLink = "https://baramobatare-hash.github.io/ROSHIQ/";
 
     private static readonly Color Bg = Color.FromRgb(0x16, 0x14, 0x12);
     private static readonly Color PanelBg = Color.FromRgb(0x22, 0x1F, 0x1C);
@@ -249,6 +251,14 @@ public static class ShareCard
             DockPanel.SetDock(portrait, Dock.Left);
             head.Children.Add(portrait);
         }
+        // 0.39: QR-код со ссылкой на сайт — в правом верхнем углу, высотой не больше портрета, чтобы не теснить остальное
+        if (QrCode(SiteLink, withRuiner ? 112 : 128) is FrameworkElement qr)
+        {
+            qr.Margin = new Thickness(28, 0, 0, 0);
+            qr.VerticalAlignment = VerticalAlignment.Center;
+            DockPanel.SetDock(qr, Dock.Right);
+            head.Children.Add(qr);
+        }
         if (d.Score is int score)
         {
             var scoreBox = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(24, 0, 0, 0) };
@@ -447,6 +457,81 @@ public static class ShareCard
         bmp.Render(root);
         bmp.Freeze();
         return bmp;
+    }
+
+    /// <summary>
+    /// 0.39: QR-код ссылки — светлая плашка с тёмными модулями (сканируется телефоном с экрана или со стрима).
+    /// null, если код не построился: карточка тогда просто без него.
+    /// </summary>
+    public static FrameworkElement? QrCode(string text, double size)
+    {
+        try
+        {
+            using var gen = new QRCoder.QRCodeGenerator();
+            using var data = gen.CreateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.L);
+            var m = data.ModuleMatrix;
+            int n = m.Count;
+            // QRCoder добавляет пустые поля; рамку рисуем сами, поэтому берём только сам код (по угловым квадратам)
+            int min = n, max = -1;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                    if (m[y][x]) { min = Math.Min(min, Math.Min(x, y)); max = Math.Max(max, Math.Max(x, y)); }
+            if (max < min) return null;
+            int count = max - min + 1;
+            const int pad = 2; // поле в модулях вокруг кода
+            double cell = size / (count + pad * 2);
+            var geo = new StreamGeometry();
+            using (var ctx = geo.Open())
+            {
+                for (int y = 0; y < count; y++)
+                    for (int x = 0; x < count; x++)
+                    {
+                        if (!m[y + min][x + min]) continue;
+                        double l = (x + pad) * cell, t = (y + pad) * cell;
+                        ctx.BeginFigure(new Point(l, t), true, true);
+                        ctx.LineTo(new Point(l + cell, t), false, false);
+                        ctx.LineTo(new Point(l + cell, t + cell), false, false);
+                        ctx.LineTo(new Point(l, t + cell), false, false);
+                    }
+            }
+            geo.Freeze();
+            var path = new System.Windows.Shapes.Path { Data = geo, Fill = new SolidColorBrush(Bg) };
+            RenderOptions.SetEdgeMode(path, EdgeMode.Aliased);
+            return new Border
+            {
+                Width = size, Height = size, CornerRadius = new CornerRadius(10), Background = new SolidColorBrush(Text),
+                Child = new Canvas { Width = size, Height = size, Children = { path } }
+            };
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Карточка матча: QR-код не построился: " + ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 0.39: открыть «Поделиться» в Telegram — выбор чата, в поле ввода ссылка на ROSHIQ и короткий текст.
+    /// Саму картинку Telegram так передать не даёт, поэтому она заранее лежит в буфере обмена: Ctrl+V в выбранном чате.
+    /// Сначала приложение Telegram (tg://), если его нет — t.me в браузере.
+    /// </summary>
+    public static bool OpenTelegram(Data d)
+    {
+        var text = Uri.EscapeDataString(Loc.Instance.Format("share_tg_text", d.HeroName));
+        var url = Uri.EscapeDataString(SiteLink);
+        foreach (var link in new[] { $"tg://msg_url?url={url}&text={text}", $"https://t.me/share/url?url={url}&text={text}" })
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(link) { UseShellExecute = true });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("Telegram не открылся (" + link.Split(':')[0] + "): " + ex.Message);
+            }
+        }
+        return false;
     }
 
     /// <summary>Сохранить PNG в «Изображения\ROSHIQ» и вернуть путь.</summary>

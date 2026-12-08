@@ -67,6 +67,9 @@
                                     <!-- 0.35: карточка матча — картинка для Discord и Telegram -->
                                     <Button x:Name="ShareButton" Style="{StaticResource PrimaryButton}" Content="{app:T share_card_button}"
                                             ToolTip="{app:T share_card_tip}" Click="Share_Click" Margin="0,0,8,0" />
+                                    <!-- 0.39: та же карточка — сразу в Telegram -->
+                                    <Button Style="{StaticResource GhostButton}" Content="{app:T share_tg_button}" Tag="tg"
+                                            ToolTip="{app:T share_tg_tip}" Click="Share_Click" Margin="0,0,8,0" />
                                     <Button x:Name="OpenDotaButton" Style="{StaticResource GhostButton}" Content="OpenDota ↗" Click="OpenDota_Click" />
                                     <Button x:Name="StratzButton" Style="{StaticResource GhostButton}" Content="STRATZ ↗" Click="Stratz_Click" />
                                 </WrapPanel>

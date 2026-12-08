@@ -340,6 +340,10 @@ public partial class HistoryView : UserControl, IRefreshable
             var path = ShareCard.Save(bmp, m);
             _lastSharePath = path;
             ShareStatus.Text = L.Format(copied ? "share_card_done" : "share_card_saved", path) + " " + ShareCard.RuinerStatus(data, note);
+            // 0.39: кнопка «В Telegram» — картинка уже в буфере, открываем выбор чата
+            if ((sender as FrameworkElement)?.Tag as string == "tg")
+                ShareStatus.Text = (ShareCard.OpenTelegram(data) ? L.Get(copied ? "share_tg_done" : "share_tg_done_file") : L.Get("share_tg_fail"))
+                                   + " " + ShareCard.RuinerStatus(data, note);
             Log.Info("Карточка матча: " + path + (copied ? " (и в буфере обмена)" : ""));
         }
         catch (Exception ex)

@@ -34,6 +34,9 @@ public partial class PostMatchWindow : Window
             bool copied = ShareCard.Copy(bmp);
             var path = ShareCard.Save(bmp, m);
             ShareStatus.Text = L.Format(copied ? "share_card_done_short" : "share_card_saved_short", path) + " " + ShareCard.RuinerStatus(data, note);
+            if ((sender as FrameworkElement)?.Tag as string == "tg")
+                ShareStatus.Text = (ShareCard.OpenTelegram(data) ? L.Get(copied ? "share_tg_done" : "share_tg_done_file") : L.Get("share_tg_fail"))
+                                   + " " + ShareCard.RuinerStatus(data, note);
             Roshiq.Core.Diagnostics.Log.Info("Карточка матча: " + path + (copied ? " (и в буфере обмена)" : ""));
         }
         catch (Exception ex)
