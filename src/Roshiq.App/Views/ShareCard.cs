@@ -46,7 +46,34 @@ public static class ShareCard
         string? Good,
         string? Mistake,
         string? Goal,
-        RuinerLine? Ruiner = null);
+        RuinerLine? Ruiner = null,
+        AchievementBadge? Achievement = null);
+
+    /// <summary>0.38: уровень ROSHIQ, рамка карточки (по уровню) и ачивка, полученная в этом матче.</summary>
+    public sealed record AchievementBadge(int Level, AchievementTier? Frame, string? NewName, AchievementTier? NewTier);
+
+    /// <summary>Уровень и рамка по ачивкам; новая ачивка — если её получили именно в этом матче.</summary>
+    public static AchievementBadge? AchievementFor(MatchRecord m)
+    {
+        try
+        {
+            var s = App.Host.EvaluateAchievements();
+            string? name = null;
+            AchievementTier? tier = null;
+            if (m.MatchId != null && m.MatchId == App.Host.LastNewAchievementsMatchId
+                && App.Host.LastNewAchievements.OrderByDescending(a => a.Points).FirstOrDefault() is { } fresh)
+            {
+                name = Loc.T("ach_" + fresh.Id + "_name");
+                tier = fresh.Tier;
+            }
+            return new AchievementBadge(s.Level, s.Frame, name, tier);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Карточка матча: ачивки не посчитаны: " + ex.Message);
+            return null;
+        }
+    }
 
     /// <summary>0.36: строка «руинер матча» — ник (если открыт), герой, У/С/П и причины.</summary>
     public sealed record RuinerLine(string Name, string HeroName, ImageSource? Portrait, string Kda, IReadOnlyList<string> Reasons)
@@ -179,7 +206,7 @@ public static class ShareCard
         bool? win = m.Result switch { MatchResult.Win => true, MatchResult.Loss => false, _ => null };
         string? verdict = m.Score is int s ? L.Get(HeroComparison.ScoreVerdictKey(s)) : null;
         return new Data(heroName, hero != null ? Services.HeroArt.Portrait(hero.Key) : null, string.Join(" · ", parts),
-            result, win, stats, m.Score, verdict, good, mistake, goal, RuinerFor(m));
+            result, win, stats, m.Score, verdict, good, mistake, goal, RuinerFor(m), AchievementFor(m));
     }
 
     /// <summary>Нарисовать карточку. Вызывать в UI-потоке.</summary>
@@ -197,6 +224,9 @@ public static class ShareCard
             { Center = new Point(0.1, 0.2), GradientOrigin = new Point(0.1, 0.2), RadiusX = 0.7, RadiusY = 0.9 }
         });
         root.Children.Add(new Border { Height = 6, VerticalAlignment = VerticalAlignment.Top, Background = new SolidColorBrush(Accent) });
+        // 0.38: рамка по уровню ROSHIQ — бронза, серебро, золото
+        if (d.Achievement?.Frame is AchievementTier frame)
+            root.Children.Add(new Border { BorderThickness = new Thickness(8), BorderBrush = new SolidColorBrush(AchievementsView.TierColor(frame)) });
 
         var layout = new Grid { Margin = new Thickness(56, 48, 56, 40) };
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -371,17 +401,42 @@ public static class ShareCard
         var brand = new StackPanel { Orientation = Orientation.Horizontal };
         if (Mark() is ImageSource mark) brand.Children.Add(new Image { Source = mark, Width = 34, Height = 34, Margin = new Thickness(0, 0, 12, 0) });
         brand.Children.Add(new TextBlock { Text = "ROSHIQ", FontFamily = headline, FontSize = 26, FontWeight = FontWeights.Black, Foreground = new SolidColorBrush(Text), VerticalAlignment = VerticalAlignment.Center });
-        brand.Children.Add(new TextBlock
+        bool newAch = d.Achievement is { NewName: not null };
+        if (!newAch) brand.Children.Add(new TextBlock
         {
             Text = "  ·  " + L.Get("share_card_tagline"), FontFamily = body, FontSize = 19, Foreground = new SolidColorBrush(Muted), VerticalAlignment = VerticalAlignment.Center
         });
+        if (d.Achievement is { } ach)
+            brand.Children.Add(new TextBlock
+            {
+                Text = "  ·  " + L.Format("ach_card_level", ach.Level), FontFamily = body, FontSize = 19, FontWeight = FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(ach.Frame is AchievementTier ft ? AchievementsView.TierColor(ft) : Muted), VerticalAlignment = VerticalAlignment.Center
+            });
         DockPanel.SetDock(brand, Dock.Left);
         foot.Children.Add(brand);
-        foot.Children.Add(new TextBlock
+        var url = new TextBlock
         {
             Text = SiteUrl, FontFamily = body, FontSize = 19, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Accent),
             HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center
-        });
+        };
+        DockPanel.SetDock(url, Dock.Right);
+        foot.Children.Add(url);
+        // 0.38: ачивка, полученная в этом матче — плашка между подписью и адресом (подпись «помощник для Dota 2» тогда скрыта)
+        if (d.Achievement is { NewName: { } newName, NewTier: AchievementTier nt })
+        {
+            var badge = new Border
+            {
+                Background = new SolidColorBrush(PanelBg), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 6, 16, 6),
+                BorderBrush = new SolidColorBrush(AchievementsView.TierColor(nt)), BorderThickness = new Thickness(2),
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 20, 0),
+                Child = new TextBlock
+                {
+                    Text = "★ " + L.Format("ach_card_new", newName), FontFamily = body, FontSize = 19, FontWeight = FontWeights.SemiBold,
+                    Foreground = new SolidColorBrush(AchievementsView.TierColor(nt)), TextTrimming = TextTrimming.CharacterEllipsis
+                }
+            };
+            foot.Children.Add(badge);
+        }
         Grid.SetRow(foot, 3);
         layout.Children.Add(foot);
 

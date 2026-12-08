@@ -179,7 +179,7 @@ class Program
         var root = (FrameworkElement)main.Content;
         var size = new Size(1280, 820);
         RenderOverlayShots(dir);
-        foreach (var key in new[] { "dashboard", "draft", "tierlist", "build", "assistant", "history", "settings" })
+        foreach (var key in new[] { "dashboard", "draft", "tierlist", "build", "assistant", "history", "achievements", "settings" })
         {
             try
             {

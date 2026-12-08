@@ -107,6 +107,7 @@ public sealed class AppHost : IDisposable
         History = new MatchHistoryStore(AppPaths.Matches);
         Goals = new GoalStore(Path.Combine(AppPaths.DataRoot, "goals.json"));
         Goals.Changed += (_, _) => _dispatcher.InvokeAsync(RaiseChanged);
+        AchievementStore = new AchievementStore(Path.Combine(AppPaths.DataRoot, "achievements.json"));
         Trainer = new DraftTrainer(Database, new DraftAnalyzer(Database, Stats.HeroesCached > 0 ? Stats : NoStatsProvider.Instance, Settings.Current.Data.MinGamesForStats));
         ApplyPool();
 
@@ -348,6 +349,18 @@ public sealed class AppHost : IDisposable
     private static string PatchNotesPath => Path.Combine(AppPaths.Cache, "patchnotes.json");
     public MatchHistoryStore History { get; }
     public GoalStore Goals { get; }
+    /// <summary>0.38: какие ачивки уже получены (не пропадают, уведомление — один раз).</summary>
+    public AchievementStore AchievementStore { get; }
+    /// <summary>0.38: ачивки, полученные в последнем сохранённом матче (для карточки «Поделиться»).</summary>
+    public IReadOnlyList<AchievementDef> LastNewAchievements { get; private set; } = Array.Empty<AchievementDef>();
+    /// <summary>Матч, в котором получены <see cref="LastNewAchievements"/>.</summary>
+    public string? LastNewAchievementsMatchId { get; private set; }
+
+    /// <summary>0.38: ачивки по истории матчей и целям (считается у себя, без сети).</summary>
+    public AchievementSummary EvaluateAchievements() =>
+        Achievements.Evaluate(History.All(),
+            Goals.Goals.ToList().SelectMany(g => g.Results).Select(r => (r.Achieved, r.Utc)),
+            AchievementStore.Unlocked);
     public DraftTrainer Trainer { get; private set; }
     public MatchAlerts Alerts { get; } = new();
     public RoshanTracker Roshan { get; } = new();
@@ -431,6 +444,12 @@ public sealed class AppHost : IDisposable
         _ = RunOnlineChecksAsync(force: false);
         _ = StartupImportAsync();
         _ = AutoRefreshMatchupsAsync();
+        // ачивки: при первом запуске тихо запомнить то, что уже заработано по старым матчам
+        _ = Task.Run(() =>
+        {
+            try { AchievementStore.Remember(EvaluateAchievements()); }
+            catch (Exception ex) { Log.Warn("Ачивки: " + ex.Message); }
+        });
     }
 
     // ------------------------------------------------------------------ события
@@ -2190,6 +2209,22 @@ public sealed class AppHost : IDisposable
             }
         }
         catch (Exception ex) { Log.Error("Цели: ошибка проверки", ex); }
+        try
+        {
+            // 0.38: ачивки — после матча, не в игре; карточка «Поделиться» покажет новую
+            var fresh = AchievementStore.Remember(EvaluateAchievements());
+            LastNewAchievements = fresh;
+            LastNewAchievementsMatchId = record.MatchId;
+            foreach (var a in fresh.Take(2))
+            {
+                Log.Info("Ачивка получена: " + a.Id);
+                ShowEventToast(Loc.T("ach_toast_header").ToUpperInvariant(),
+                    Loc.Instance.Format("ach_toast", Loc.T("ach_" + a.Id + "_name"), a.Points),
+                    priority: TipPriority.Background, kind: "achievement", key: "achievement:" + a.Id, ttlSec: 900);
+            }
+            if (fresh.Count > 0) RaiseChanged();
+        }
+        catch (Exception ex) { Log.Error("Ачивки: ошибка подсчёта", ex); }
         return true;
     }
 

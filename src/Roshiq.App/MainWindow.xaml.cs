@@ -19,7 +19,7 @@ namespace Roshiq.App;
 
 public partial class MainWindow : Window
 {
-    private static readonly string[] Order = { "dashboard", "draft", "tierlist", "build", "assistant", "history", "settings" };
+    private static readonly string[] Order = { "dashboard", "draft", "tierlist", "build", "assistant", "history", "achievements", "settings" };
     private readonly Dictionary<string, Func<UserControl>> _factories;
     private readonly Dictionary<string, UserControl> _cache = new();
     private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -37,6 +37,7 @@ public partial class MainWindow : Window
             ["build"] = () => new HeroesView(),
             ["assistant"] = () => new AssistantView(),
             ["history"] = () => new HistoryView(),
+            ["achievements"] = () => new AchievementsView(),
             ["settings"] = () => new SettingsHostView()
         };
         var v = Assembly.GetEntryAssembly()?.GetName().Version;

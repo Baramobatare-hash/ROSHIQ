@@ -73,7 +73,7 @@
                 </StackPanel>
 
                 <!-- Нумерованная навигация -->
-                <!-- 7 разделов. При узком окне сначала прячутся подписи справа (ApplyTopBarDensity), и только в крайнем случае
+                <!-- 8 разделов. При узком окне сначала прячутся подписи справа (ApplyTopBarDensity), и только в крайнем случае
                      навигация уменьшается — так текст меню не мельчает в окне не на весь экран -->
                 <Viewbox Grid.Column="1" StretchDirection="DownOnly" Stretch="Uniform" HorizontalAlignment="Center" Margin="20,0">
                 <ListBox x:Name="Nav" VerticalAlignment="Stretch"
@@ -101,6 +101,9 @@
                     </ListBoxItem>
                     <ListBoxItem Tag="history" Height="66">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabLabel}" Text="{app:T sec_history}" /></StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem Tag="achievements" Height="66">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabLabel}" Text="{app:T sec_achievements}" /></StackPanel>
                     </ListBoxItem>
                     <ListBoxItem Tag="settings" Height="66">
                         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource TabLabel}" Text="{app:T sec_settings}" /></StackPanel>

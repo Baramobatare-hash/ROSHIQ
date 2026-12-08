@@ -1,0 +1,32 @@
+<UserControl x:Class="Roshiq.App.Views.AchievementsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Roshiq.App">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,6,20">
+
+            <!-- Уровень ROSHIQ и награды -->
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="24,0,0,0" MinWidth="220">
+                        <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T ach_frame, Upper=True}" />
+                        <Border x:Name="FrameSwatch" Height="34" CornerRadius="6" BorderThickness="3" Margin="0,6,0,4" Background="{DynamicResource Panel2}">
+                            <TextBlock x:Name="FrameText" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock x:Name="FrameHint" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T ach_title, Upper=True}" /></TextBlock>
+                        <TextBlock x:Name="LevelText" Style="{StaticResource BigValue}" FontSize="30" />
+                        <TextBlock x:Name="PointsText" Style="{StaticResource MutedText}" Margin="0,2,0,8" />
+                        <ProgressBar x:Name="LevelBar" Height="6" Maximum="1" Margin="0,0,0,8" />
+                        <TextBlock Text="{app:T ach_hint}" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Eyebrow}" Text="{app:T ach_list, Upper=True}" Margin="2,6,0,10" />
+            <WrapPanel x:Name="Tiles" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
