@@ -421,6 +421,20 @@ public partial class MainWindow : Window
             _tray.Activated += (_, _) => RestoreFromTray();
             _tray.MenuCommand += (_, id) => OnTrayCommand(id);
             _tray.Menu = BuildTrayMenu;
+            // 0.38.2: меню в стиле ROSHIQ; системное — запасной вариант (если окно не открылось)
+            _tray.CustomMenu = () =>
+            {
+                try
+                {
+                    Roshiq.App.Views.TrayMenuWindow.Toggle(OnTrayCommand);
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Меню трея в стиле ROSHIQ не открылось", ex);
+                    return false;
+                }
+            };
             UpdateTrayIcon();
             ThemeManager.Applied += (_, _) => Dispatcher.InvokeAsync(UpdateTrayIcon);
         }

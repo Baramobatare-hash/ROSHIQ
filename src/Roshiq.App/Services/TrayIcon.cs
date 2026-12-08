@@ -87,6 +87,12 @@ public sealed class TrayIcon : IDisposable
     /// <summary>Выбран пункт меню (Id из Menu).</summary>
     public event EventHandler<int>? MenuCommand;
 
+    /// <summary>
+    /// 0.38.2: своё меню вместо системного (стилизованное окно). Возвращает true, если показано; при false или ошибке —
+    /// системное меню из <see cref="Menu"/>.
+    /// </summary>
+    public Func<bool>? CustomMenu { get; set; }
+
     /// <summary>Пункты меню; запрашиваются при каждом открытии, чтобы текст был актуальным.</summary>
     public Func<IReadOnlyList<MenuItem>>? Menu { get; set; }
 
@@ -157,6 +163,11 @@ public sealed class TrayIcon : IDisposable
 
     private void ShowMenu()
     {
+        try
+        {
+            if (CustomMenu?.Invoke() == true) return;
+        }
+        catch (Exception ex) { Log.Warn("Трей: своё меню не открылось, показываю системное: " + ex.Message); }
         var items = Menu?.Invoke();
         if (items == null || items.Count == 0) return;
         var menu = CreatePopupMenu();
