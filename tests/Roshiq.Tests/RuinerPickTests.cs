@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Roshiq.Data;
 using Roshiq.Recommendations;
 using Xunit;
 
@@ -34,6 +36,38 @@ public class RuinerPickTests
         Assert.True(r.Core);
         Assert.True(r.Score < RuinerPick.MaxScore);
         Assert.Contains(r.Reasons, x => x.Metric == "deaths" && x.Value == 14);
+    }
+
+    [Fact]
+    public void ForeignMatch_PickByTeam_WithoutYou()
+    {
+        // 0.40: чужой матч — IsYou нет ни у кого, руинера ищем в выбранной команде
+        var rows = Match(mid: P(2, true, 1, 14, 2, 15500, 120, 330, 380, 6000, name: "Feeder", lane: 2))
+            .Select(p => p with { IsYou = false }).ToList();
+        Assert.Empty(RuinerPick.ScoreTeam(rows, 40 * 60));
+        Assert.Equal("Feeder", RuinerPick.Pick(rows, 40 * 60, radiant: true)?.Ally.Name);
+        var dire = RuinerPick.ScoreTeam(rows, 40 * 60, radiant: false);
+        Assert.Equal(5, dire.Count);
+        Assert.All(dire, r => Assert.False(r.Ally.IsRadiant));
+    }
+
+    [Fact]
+    public void ParsePublic_ReadsAllTenPlayers_AndMarksYou()
+    {
+        var players = string.Join(",", Enumerable.Range(0, 10).Select(i =>
+            $"{{\"account_id\":{100 + i},\"player_slot\":{(i < 5 ? i : 128 + i - 5)},\"hero_id\":{i + 1},\"personaname\":\"n{i}\",\"kills\":{i},\"deaths\":2,\"assists\":3}}"));
+        using var doc = JsonDocument.Parse($"{{\"match_id\":42,\"duration\":2400,\"radiant_win\":false,\"players\":[{players}]}}");
+        var m = MatchDetails.ParsePublic(doc.RootElement, accountId: 107);
+        Assert.NotNull(m);
+        Assert.Equal(42, m!.MatchId);
+        Assert.Equal(10, m.Players.Count);
+        Assert.False(m.RadiantWin);
+        Assert.False(m.Parsed);
+        Assert.Equal(5, m.Players.Count(p => p.IsRadiant));
+        Assert.Single(m.Players, p => p.IsYou);
+        Assert.Equal("n7", m.Players.Single(p => p.IsYou).Name);
+        using var empty = JsonDocument.Parse("{\"error\":\"Not Found\"}");
+        Assert.Null(MatchDetails.ParsePublic(empty.RootElement, null));
     }
 
     [Fact]

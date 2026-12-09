@@ -472,6 +472,13 @@ public sealed class OpenDotaClient : IDisposable
         return MatchDetails.Parse(doc.RootElement, accountId, heroNpc);
     }
 
+    /// <summary>0.40: любой матч (не обязательно ваш) — все десять игроков. null — матч не найден.</summary>
+    public async Task<PublicMatch?> GetPublicMatchAsync(long matchId, long? accountId, CancellationToken ct)
+    {
+        using var doc = await GetDocumentAsync($"/matches/{matchId}", ct).ConfigureAwait(false);
+        return MatchDetails.ParsePublic(doc.RootElement, accountId);
+    }
+
     /// <summary>Медианное время покупки предмета (item_xxx) на герое по всем матчам OpenDota; null — данных мало.</summary>
     public async Task<int?> GetItemTimingNormAsync(int heroId, string itemKey, CancellationToken ct)
     {

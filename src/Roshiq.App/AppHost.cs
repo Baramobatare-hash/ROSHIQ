@@ -1492,6 +1492,30 @@ public sealed class AppHost : IDisposable
         }
     }
 
+    /// <summary>
+    /// 0.40: любой матч по ID — свой, друга, турнирный — для «кто руинер». Привязка Steam не нужна (если есть — отметим вас).
+    /// Если запись ещё не разобрана, просим OpenDota разобрать её: следующая попытка даст роли по линиям, станы и варды.
+    /// </summary>
+    public async Task<(PublicMatch? Match, string? Message)> GetAnyMatchAsync(long matchId)
+    {
+        var d = Settings.Current.Data;
+        if (!d.AllowOnlineStats) return (null, Loc.T("steam_need_network"));
+        try
+        {
+            using var client = new OpenDotaClient(d.OpenDotaApiKey);
+            var match = await client.GetPublicMatchAsync(matchId, SteamAccount, CancellationToken.None);
+            if (match == null || match.Players.Count != 10) return (null, Loc.T("anyruin_not_found"));
+            if (!match.Parsed) await client.RequestParseAsync(matchId, CancellationToken.None);
+            Log.Info($"Руинер чужого матча {matchId}: загружен, разобран: {match.Parsed}");
+            return (match, null);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"Руинер чужого матча {matchId}: {ex.Message}");
+            return (null, Loc.T("anyruin_not_found") + " (" + ex.Message + ")");
+        }
+    }
+
     /// <summary>После матча: попросить разбор записи и ждать его (через 4, 10 и 20 минут). Готово — уведомление.</summary>
     private async Task AutoReviewAsync(string matchId)
     {

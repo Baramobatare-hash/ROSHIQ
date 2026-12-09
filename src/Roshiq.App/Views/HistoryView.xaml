@@ -243,6 +243,20 @@
                     </StackPanel>
                 </Border>
 
+                <!-- 0.40: руинер любого матча — свой, друга или турнирный -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CardTitle}" Text="{app:T anyruin_title}" />
+                        <TextBlock Text="{app:T anyruin_hint}" Style="{StaticResource MutedText}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                        <DockPanel>
+                            <Button x:Name="AnyRuinerButton" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Click="AnyRuiner_Click" Margin="10,0,0,0" Content="{app:T anyruin_button}" />
+                            <TextBox x:Name="AnyRuinerBox" FontFamily="{StaticResource MonoFont}" VerticalContentAlignment="Center" KeyDown="AnyRuinerBox_KeyDown" />
+                        </DockPanel>
+                        <TextBlock x:Name="AnyRuinerStatus" Style="{StaticResource MutedText}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                        <StackPanel x:Name="AnyRuinerResult" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+
                 <!-- Импорт из OpenDota -->
                 <Border Style="{StaticResource Card}">
                     <StackPanel>

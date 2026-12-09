@@ -61,23 +61,28 @@ public static class RuinerPick
         new("wards", 1.0, true, 3, (p, _) => p.Wards),
     };
 
+    /// <summary>0.40: строка таблицы из ответа OpenDota (без предметов — для руинера они не нужны).</summary>
+    public static ScoreRow Row(Roshiq.Data.MatchPlayer p) => new(p.HeroId, p.IsRadiant, p.IsYou, p.Name, p.Level, p.Kills, p.Deaths, p.Assists,
+        p.NetWorth, p.LastHits, p.Denies, p.Gpm, p.Xpm, p.HeroDamage, p.TowerDamage, p.HeroHealing, new List<string>(), null,
+        p.LaneRole, p.Roaming, p.Stuns, p.Wards);
+
     public static double Kda(ScoreRow p) => (p.Kills + p.Assists) / (double)Math.Max(1, p.Deaths);
 
     private static double Kp(ScoreRow p, Ctx c) => c.TeamKills > 0 ? (p.Kills + p.Assists) / (double)c.TeamKills : 0;
 
     /// <summary>Вклад всех пятерых в команде игрока (по возрастанию: первый — худший) или пусто, если таблицы нет.</summary>
-    public static IReadOnlyList<RuinerResult> ScoreTeam(IReadOnlyList<ScoreRow> players, int durationSec)
+    /// <param name="radiant">0.40: какая команда (для чужого матча); null — команда игрока (IsYou).</param>
+    public static IReadOnlyList<RuinerResult> ScoreTeam(IReadOnlyList<ScoreRow> players, int durationSec, bool? radiant = null)
     {
         if (players.Count != 10 || durationSec < MinDurationSec) return Array.Empty<RuinerResult>();
-        var me = players.FirstOrDefault(p => p.IsYou);
-        if (me == null) return Array.Empty<RuinerResult>();
+        if ((radiant ?? players.FirstOrDefault(p => p.IsYou)?.IsRadiant) is not bool side) return Array.Empty<RuinerResult>();
         double minutes = durationSec / 60.0;
         int radiantKills = players.Where(p => p.IsRadiant).Sum(p => p.Kills), direKills = players.Where(p => !p.IsRadiant).Sum(p => p.Kills);
         Ctx CtxOf(ScoreRow p) => new(minutes, p.IsRadiant ? radiantKills : direKills);
         var cores = Cores(players);
 
         var scored = new List<RuinerResult>();
-        foreach (var ally in players.Where(p => p.IsRadiant == me.IsRadiant))
+        foreach (var ally in players.Where(p => p.IsRadiant == side))
         {
             bool core = cores.Contains(ally);
             var group = players.Where(p => cores.Contains(p) == core).ToList();
@@ -101,9 +106,9 @@ public static class RuinerPick
     }
 
     /// <summary>Руинер или null: нет таблицы матча, матч короче 10 минут или явно провалившегося нет.</summary>
-    public static RuinerResult? Pick(IReadOnlyList<ScoreRow> players, int durationSec)
+    public static RuinerResult? Pick(IReadOnlyList<ScoreRow> players, int durationSec, bool? radiant = null)
     {
-        var team = ScoreTeam(players, durationSec);
+        var team = ScoreTeam(players, durationSec, radiant);
         if (team.Count < 2) return null;
         var worst = team[0];
         // лучший по вкладу (тот, кого игра скорее всего назвала бы MVP) руинером не бывает

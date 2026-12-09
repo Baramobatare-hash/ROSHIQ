@@ -28,6 +28,9 @@ public sealed record MatchPlayer(int HeroId, bool IsRadiant, bool IsYou, string?
     IReadOnlyList<int> ItemIds, int NeutralId,
     int? LaneRole = null, bool Roaming = false, double? Stuns = null, int? Wards = null);
 
+/// <summary>0.40: любой матч по ID — итог и таблица из десяти игроков (для «кто руинер» в чужом матче).</summary>
+public sealed record PublicMatch(long MatchId, int Duration, bool? RadiantWin, bool Parsed, IReadOnlyList<MatchPlayer> Players);
+
 /// <summary>Разобранный OpenDota матч — только данные одного игрока (вас).</summary>
 public sealed class MatchDetails
 {
@@ -75,8 +78,48 @@ public sealed class MatchDetails
     /// Разобрать ответ OpenDota /matches/{id} для игрока accountId.
     /// heroNpc — npc-имя героя по id («npc_dota_hero_axe»), нужно, чтобы найти ваши смерти в журналах убийств.
     /// </summary>
+    /// <summary>Строка таблицы матча — один игрок из массива players ответа OpenDota.</summary>
+    private static MatchPlayer ReadPlayer(JsonElement p, bool isYou)
+    {
+        int ps = Int(p, "player_slot") ?? 0;
+        var items = new List<int>();
+        for (int i = 0; i < 6; i++) items.Add(Int(p, "item_" + i) ?? 0);
+        string? name = Str(p, "personaname");
+        return new MatchPlayer(
+            Int(p, "hero_id") ?? 0, ps < 128, isYou,
+            string.IsNullOrWhiteSpace(name) ? null : name.Trim(),
+            Int(p, "level") ?? 0, Int(p, "kills") ?? 0, Int(p, "deaths") ?? 0, Int(p, "assists") ?? 0,
+            Int(p, "net_worth") ?? Int(p, "total_gold") ?? 0, Int(p, "last_hits") ?? 0, Int(p, "denies") ?? 0,
+            Int(p, "gold_per_min") ?? 0, Int(p, "xp_per_min") ?? 0,
+            Int(p, "hero_damage") ?? 0, Int(p, "tower_damage") ?? 0, Int(p, "hero_healing") ?? 0,
+            items, Int(p, "item_neutral") ?? 0,
+            // 0.37: для выбора руинера — линия (1 лёгкая, 2 центр, 3 сложная, 4 лес), роумер, станы, поставленные варды
+            Int(p, "lane_role"), p.TryGetProperty("is_roaming", out var roamEl) && roamEl.ValueKind == JsonValueKind.True,
+            Dbl(p, "stuns"), WardsPlaced(p));
+    }
+
+    /// <summary>
+    /// 0.40: любой матч, не обязательно ваш, — все десять игроков (Свет первыми). accountId — отметить вас, если вы там есть.
+    /// null — в ответе нет игроков (матч не найден).
+    /// </summary>
+    public static PublicMatch? ParsePublic(JsonElement root, long? accountId)
+    {
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("players", out var players) || players.ValueKind != JsonValueKind.Array)
+            return null;
+        var table = new List<MatchPlayer>();
+        foreach (var p in players.EnumerateArray())
+            table.Add(ReadPlayer(p, accountId is long a && Long(p, "account_id") == a));
+        if (table.Count == 0) return null;
+        bool? radiantWin = root.TryGetProperty("radiant_win", out var rw) && rw.ValueKind is JsonValueKind.True or JsonValueKind.False ? rw.GetBoolean() : null;
+        bool parsed = (root.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number)
+                      || table.Any(x => x.LaneRole != null);
+        return new PublicMatch(Long(root, "match_id") ?? 0, Int(root, "duration") ?? 0, radiantWin, parsed,
+            table.OrderBy(x => x.IsRadiant ? 0 : 1).ToList());
+    }
+
     public static MatchDetails? Parse(JsonElement root, long accountId, Func<int, string?> heroNpc)
     {
+        // (строки таблицы матча — ReadPlayer ниже)
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("players", out var players) || players.ValueKind != JsonValueKind.Array)
             return null;
         JsonElement? me = null;
@@ -129,23 +172,7 @@ public sealed class MatchDetails
 
         var table = new List<MatchPlayer>();
         foreach (var p in players.EnumerateArray())
-        {
-            int ps = Int(p, "player_slot") ?? 0;
-            var items = new List<int>();
-            for (int i = 0; i < 6; i++) items.Add(Int(p, "item_" + i) ?? 0);
-            string? name = Str(p, "personaname");
-            table.Add(new MatchPlayer(
-                Int(p, "hero_id") ?? 0, ps < 128, ps == slot && Long(p, "account_id") == accountId,
-                string.IsNullOrWhiteSpace(name) ? null : name.Trim(),
-                Int(p, "level") ?? 0, Int(p, "kills") ?? 0, Int(p, "deaths") ?? 0, Int(p, "assists") ?? 0,
-                Int(p, "net_worth") ?? Int(p, "total_gold") ?? 0, Int(p, "last_hits") ?? 0, Int(p, "denies") ?? 0,
-                Int(p, "gold_per_min") ?? 0, Int(p, "xp_per_min") ?? 0,
-                Int(p, "hero_damage") ?? 0, Int(p, "tower_damage") ?? 0, Int(p, "hero_healing") ?? 0,
-                items, Int(p, "item_neutral") ?? 0,
-                // 0.37: для выбора руинера — линия (1 лёгкая, 2 центр, 3 сложная, 4 лес), роумер, станы, поставленные варды
-                Int(p, "lane_role"), p.TryGetProperty("is_roaming", out var roamEl) && roamEl.ValueKind == JsonValueKind.True,
-                Dbl(p, "stuns"), WardsPlaced(p)));
-        }
+            table.Add(ReadPlayer(p, (Int(p, "player_slot") ?? 0) == slot && Long(p, "account_id") == accountId));
         int radiantKills = table.Where(x => x.IsRadiant).Sum(x => x.Kills), direKills = table.Where(x => !x.IsRadiant).Sum(x => x.Kills);
 
         return new MatchDetails

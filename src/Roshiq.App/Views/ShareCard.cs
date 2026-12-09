@@ -146,7 +146,7 @@ public static class ShareCard
         return note ?? L.Get("share_ruiner_short");
     }
 
-    private static string ReasonText(RuinerReason r, Loc L)
+    internal static string ReasonText(RuinerReason r, Loc L)
     {
         string K(double v) => v >= 1000 ? (v / 1000).ToString("0.#", CultureInfo.InvariantCulture) + "k" : Math.Round(v).ToString(CultureInfo.InvariantCulture);
         return r.Metric switch
