@@ -41,6 +41,7 @@ public sealed class VisionService
     {
         Matcher.Clear();
         int n = 0;
+        var builtin = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         using (var resource = typeof(VisionService).Assembly.GetManifestResourceStream("Roshiq.App.Assets.Portraits.zip"))
         {
             if (resource != null)
@@ -50,6 +51,7 @@ public sealed class VisionService
                 {
                     using var data = entry.Open();
                     var key = entry.FullName.Split('/')[0];
+                    builtin.Add(key);
                     var img = RgbImage.Load(data);
                     Matcher.AddTemplate(key, img);
                     // в игре портреты не отражены — для слотов драфта берём только обычный вариант
@@ -58,9 +60,37 @@ public sealed class VisionService
                 }
             }
         }
+        // 0.41: новый герой (например, Bex & Bogg), которого нет в Portraits.zip, — шаблон 96×54 из его портрета Valve
+        // тем же усреднением по областям, каким сделаны встроенные шаблоны; плюс зеркальный вариант
+        try
+        {
+            foreach (var key in HeroArt.ArtKeys())
+            {
+                if (builtin.Contains(key) || HeroArt.ArtRgb(key) is not { } art) continue;
+                var img = art.ResizeArea(96, 54);
+                Matcher.AddTemplate(key, img);
+                Matcher.AddTemplate(key, Mirror(img));
+                Matcher.AddArtTemplate(key, img);
+                n += 2;
+                Log.Info($"Vision: шаблон {key} построен из портрета");
+            }
+        }
+        catch (Exception ex) { Log.Warn("Vision: шаблоны новых героев не построены: " + ex.Message); }
         n += Store.LoadInto(Matcher);
         Log.Info($"Vision: загружено шаблонов {n}");
         return n;
+    }
+
+    private static RgbImage Mirror(RgbImage src)
+    {
+        var img = new RgbImage(src.Width, src.Height);
+        for (int y = 0; y < src.Height; y++)
+            for (int x = 0; x < src.Width; x++)
+            {
+                var (r, g, b) = src.GetPixel(x, y);
+                img.SetPixel(src.Width - 1 - x, y, r, g, b);
+            }
+        return img;
     }
 
     public bool IsAllowed => ComplianceGate.IsAllowed(Feature.AutoDraftRecognition, _settings.Current.UsageContext);

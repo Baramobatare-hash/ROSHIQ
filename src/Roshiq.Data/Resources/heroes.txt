@@ -129,4 +129,5 @@
 137|primal_beast|Primal Beast|Праймал Бист|S|3,2|melee,initiator,stun,mobility,tanky,aoe,magic_burst
 138|muerta|Muerta|Муэрта|I|1,2|ranged,right_click,silence,magic_burst,late_game,fragile
 145|kez|Kez|Кез|A|1,2|melee,right_click,mobility,physical_burst
+150|bex|Bex & Bogg|Бекс и Богг|I|4,5,3|ranged,caster,initiator,stun,root,aoe,dot,save
 155|largo|Largo|Ларго|S|3,4,5|melee,stun,heal,dispel,slow,tanky,save,caster,mana_dependent,aura

@@ -41,6 +41,8 @@ public class DataTests
     [InlineData("Shadow Fiend", 11)]
     [InlineData("Пудж", 14)]
     [InlineData("zuus", 22)]
+    [InlineData("npc_dota_hero_bex", 150)]
+    [InlineData("Bex & Bogg", 150)]
     public void FindHero_MatchesKeyNameAndInternalName(string query, int expectedId)
     {
         Assert.Equal(expectedId, TestData.Db.FindHero(query)?.Id);

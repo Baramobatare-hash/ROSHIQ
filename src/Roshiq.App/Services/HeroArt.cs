@@ -89,6 +89,44 @@ public static class HeroArt
         catch (Exception ex) { Log.Warn($"Портрет {key} повреждён: {ex.Message}"); return null; }
     }
 
+    /// <summary>Ключи героев, у которых есть портрет в HeroArt.zip (bex, largo…).</summary>
+    public static IReadOnlyList<string> ArtKeys()
+    {
+        lock (Sync)
+        {
+            OpenArchives();
+            return _art?.Entries.Where(e => e.Name.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                .Select(e => Path.GetFileNameWithoutExtension(e.Name)).ToList() ?? new List<string>();
+        }
+    }
+
+    /// <summary>
+    /// 0.41: портрет из HeroArt.zip как RGB-картинка — из него строится шаблон распознавания драфта для героев,
+    /// которых ещё нет в Portraits.zip (новый герой вышел после сборки шаблонов). null — портрета нет или он повреждён.
+    /// </summary>
+    public static Roshiq.Vision.RgbImage? ArtRgb(string key)
+    {
+        lock (Sync)
+        {
+            OpenArchives();
+            var entry = _art?.GetEntry(key + ".png");
+            if (entry == null) return null;
+            try
+            {
+                using var stream = new MemoryStream();
+                using (var source = entry.Open()) source.CopyTo(stream);
+                stream.Position = 0;
+                var frame = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames[0];
+                var bgra = new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+                int w = bgra.PixelWidth, h = bgra.PixelHeight, stride = w * 4;
+                var pixels = new byte[stride * h];
+                bgra.CopyPixels(pixels, stride, 0);
+                return Roshiq.Vision.RgbImage.FromBgra(pixels, w, h, stride);
+            }
+            catch (Exception ex) { Log.Warn($"Портрет {key} не разобран для распознавания: {ex.Message}"); return null; }
+        }
+    }
+
     /// <summary>Запасной вариант — шаблон распознавания 96×54 из Portraits.zip.</summary>
     private static ImageSource? LoadTemplate(string key)
     {
