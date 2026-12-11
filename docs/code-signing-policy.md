@@ -46,6 +46,9 @@ by the user or the person installing or operating it.
   once a day the app sends a random install number generated on the computer, the app version and the UI language
   to the ROSHIQ server. No nickname, Steam ID or match data; the server stores only a hash of the number and reports
   only aggregate counts.
+- Achievement contest (since 0.43, only when the user presses "Check and join"): the Steam account number and,
+  if entered, a Telegram username are sent to the ROSHIQ server to check achievements against public OpenDota matches
+  and to contact the winner.
 - Every network request is listed in the app's network log.
 
 ## Releases

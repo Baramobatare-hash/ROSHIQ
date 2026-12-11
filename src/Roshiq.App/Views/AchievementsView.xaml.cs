@@ -35,11 +35,68 @@ public partial class AchievementsView : UserControl, IRefreshable
 
     private int _shownRevision = -1;
 
+    // ---------------------------------------------------------------- 0.43: конкурс
+
+    private void ContestRules_Click(object sender, RoutedEventArgs e) => Services.AppUpdater.OpenPage(Services.ContestClient.RulesUrl);
+
+    private async void ContestCheck_Click(object sender, RoutedEventArgs e)
+    {
+        var L = Loc.Instance;
+        var host = App.Host;
+        if (!host.Settings.Current.Data.AllowOnlineStats) { ContestStatusText.Text = L.Get("steam_need_network"); return; }
+        if (host.SteamAccount is not long acc) { ContestStatusText.Text = L.Get("contest_need_steam"); return; }
+        var contact = ContestContact.Text.Trim();
+        host.Settings.Update(s => s.Data.ContestContact = contact);
+        ContestButton.IsEnabled = false;
+        ContestStatusText.Text = L.Get("contest_checking");
+        try
+        {
+            var (st, error, starts) = await Services.ContestClient.CheckAsync(acc, contact, Services.AppUpdater.CurrentVersion.ToString(3));
+            ContestItems.Children.Clear();
+            if (st == null)
+            {
+                ContestStatusText.Text = starts is DateTime s0 ? L.Format("contest_not_started", s0.ToLocalTime().ToString("d MMMM", Culture(L)))
+                    : L.Format("contest_error", error ?? L.Get("ai_err_net"));
+                return;
+            }
+            var lines = new List<string> { L.Format("contest_result", st.Done, st.Total, st.Matches) };
+            if (st.Completed) lines.Add(L.Format("contest_completed", st.EndUtc.ToLocalTime().ToString("d MMMM", Culture(L))));
+            else if (st.Registered) lines.Add(L.Get("contest_registered"));
+            else lines.Add(L.Get("contest_need_contact"));
+            if (st.Matches == 0) lines.Add(L.Get("contest_no_matches"));
+            if (st.Unparsed > 0) lines.Add(L.Format("contest_unparsed", st.Unparsed));
+            if (st.Pending > 0) lines.Add(L.Get("contest_pending"));
+            ContestStatusText.Text = string.Join("\n", lines);
+            foreach (var it in st.Items)
+            {
+                var chip = new Border
+                {
+                    CornerRadius = new CornerRadius(14), Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 8, 8),
+                    BorderThickness = new Thickness(1),
+                    BorderBrush = it.Done ? (Brush)FindResource("Success") : (Brush)FindResource("Line"),
+                    Background = (Brush)FindResource("Panel2"),
+                    Child = new TextBlock
+                    {
+                        Text = (it.Done ? "✓ " : "") + L.Get("ach_" + it.Id + "_name") + (it.Target > 1 && !it.Done ? $"  {it.Progress}/{it.Target}" : ""),
+                        Foreground = it.Done ? (Brush)FindResource("Success") : (Brush)FindResource("Muted"), FontWeight = FontWeights.SemiBold,
+                        ToolTip = L.Get("ach_" + it.Id + "_desc")
+                    }
+                };
+                ContestItems.Children.Add(chip);
+            }
+        }
+        finally { ContestButton.IsEnabled = true; }
+    }
+
+    private static CultureInfo Culture(Loc L) => CultureInfo.GetCultureInfo(L.Language == Roshiq.Core.Models.Language.English ? "en-US" : "ru-RU");
+
 
     public void Refresh()
     {
         var L = Loc.Instance;
         _shownRevision = App.Host.History.Revision;
+        if (!ContestContact.IsKeyboardFocusWithin && string.IsNullOrEmpty(ContestContact.Text))
+            ContestContact.Text = App.Host.Settings.Current.Data.ContestContact ?? "";
         AchievementSummary s;
         try { s = App.Host.EvaluateAchievements(); }
         catch (Exception ex)

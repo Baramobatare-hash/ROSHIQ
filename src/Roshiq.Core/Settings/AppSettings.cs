@@ -331,6 +331,8 @@ public sealed class DataSettings
     /// <summary>Случайный номер установки (32 hex), создаётся при первой отправке; со Steam не связан.</summary>
     public string? InstallId { get; set; }
     public DateTime? UsagePingUtc { get; set; }
+    /// <summary>0.43: ник в Telegram для конкурса ачивок (уходит на сервер только по кнопке «Проверить и участвовать»).</summary>
+    public string? ContestContact { get; set; }
 }
 
 /// <summary>Таймеры игровых событий (руны, лотосы, Терзатель, Рошан).</summary>

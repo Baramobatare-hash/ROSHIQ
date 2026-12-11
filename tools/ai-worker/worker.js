@@ -503,6 +503,138 @@ async function usageStats(url, env) {
   return new Response(JSON.stringify(out, null, 2), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
+// ---------------------------------------------------------------- конкурс ачивок (0.43)
+// Ачивки проверяются по OpenDota, а не по файлу на компьютере — подделать нельзя.
+// POST /contest/check { account, contact?, v } — посчитать ачивки конкурса за его даты; с contact — записать участника.
+// GET /contest — публичная сводка (сколько участников и сколько собрали всё), без ников.
+// GET /contest/admin?key=<CONTEST_KEY> — список участников с контактами (для розыгрыша).
+const CONTEST = {
+  start: Date.parse('2026-12-12T00:00:00+03:00') / 1000,
+  end: Date.parse('2027-01-12T00:00:00+03:00') / 1000,
+  prize: 4000,
+  ids: ['first_win', 'wins_10', 'careful_5', 'deathless', 'farmer', 'butcher', 'break_win', 'safe_lane_5', 'bkb_5', 'rapier_loss'],
+  targets: { first_win: 1, wins_10: 10, careful_5: 5, deathless: 1, farmer: 1, butcher: 1, break_win: 1, safe_lane_5: 5, bkb_5: 5, rapier_loss: 1 },
+};
+const RAPIER_ID = 133;
+const MAX_DETAILS = 35; // запросов к OpenDota за одну проверку (лимит подзапросов Cloudflare — 50)
+
+async function contestFacts(env, matchId, acc, C) {
+  const ck = `m:${matchId}:${acc}`;
+  const cached = await env.STATS.get(ck);
+  if (cached) return JSON.parse(cached);
+  const m = await odGet(`/matches/${matchId}`, 3600);
+  const p = (m.players || []).find(x => x.account_id === acc);
+  if (!p) return null;
+  const parsed = m.version != null;
+  const npc = (C.heroes[p.hero_id] || {}).npc;
+  let d10 = null;
+  if (parsed && npc) {
+    d10 = 0;
+    for (const o of m.players) for (const k of (o.kills_log || [])) if (k.key === npc && k.time < 600) d10++;
+  }
+  const buy = key => { const e = (p.purchase_log || []).find(x => x.key === key); return e ? e.time : null; };
+  const finals = [0, 1, 2, 3, 4, 5].map(i => p['item_' + i]);
+  const f = {
+    id: matchId, start: m.start_time, dur: m.duration, win: (p.player_slot < 128) === !!m.radiant_win,
+    k: p.kills, d: p.deaths, a: p.assists, lh: p.last_hits, parsed,
+    bkb: parsed ? buy('black_king_bar') : null,
+    rapier: finals.includes(RAPIER_ID) || buy('rapier') != null,
+    d10,
+  };
+  // разобранный матч больше не изменится — храним долго; неразобранный — час (OpenDota может разобрать позже)
+  await env.STATS.put(ck, JSON.stringify(f), { expirationTtl: parsed ? 70 * 86400 : 3600 });
+  return f;
+}
+
+function contestEval(games) {
+  games.sort((x, y) => x.start - y.start);
+  const T = CONTEST.targets, out = {};
+  const count = (id, ok) => { let n = 0, when = null; for (const g of games) if (ok(g) && ++n >= T[id] && !when) when = g.start; out[id] = { progress: Math.min(n, T[id]), done: !!when, when }; };
+  const streak = (id, ok, applies) => {
+    let run = 0, best = 0, when = null;
+    for (const g of games) { if (!applies(g)) continue; run = ok(g) ? run + 1 : 0; best = Math.max(best, run); if (run >= T[id] && !when) when = g.start; }
+    out[id] = { progress: when ? T[id] : run, done: !!when, when };
+  };
+  count('first_win', g => g.win);
+  count('wins_10', g => g.win);
+  streak('careful_5', g => g.d <= 3, g => g.dur >= 1200);
+  count('deathless', g => g.d === 0 && g.dur >= 1200);
+  count('farmer', g => g.dur >= 1500 && g.lh / (g.dur / 60) >= 8);
+  count('butcher', g => g.k + g.a >= 15 && (g.k + g.a) / Math.max(1, g.d) >= 10);
+  let bw = null;
+  for (let i = 3; i < games.length && !bw; i++) {
+    const three = games.slice(i - 3, i).every(g => !g.win);
+    const last = games[i - 1];
+    if (three && games[i].start - (last.start + last.dur) >= 7200 && games[i].win) bw = games[i].start;
+  }
+  out.break_win = { progress: bw ? 1 : 0, done: !!bw, when: bw };
+  streak('safe_lane_5', g => g.d10 === 0, g => g.d10 != null);
+  count('bkb_5', g => g.bkb != null && g.bkb <= 1200);
+  count('rapier_loss', g => !g.win && g.rapier);
+  return out;
+}
+
+async function contestCheck(request, env) {
+  if (!env.STATS) return json({ error: 'Конкурс сейчас недоступен' }, 503, '');
+  if (!/^desktop\/[0-9.]+$/.test(request.headers.get('X-Roshiq-Client') || '')) return json({ error: 'Запрос не от ROSHIQ' }, 403, '');
+  const raw = await request.text();
+  if (raw.length > 500) return json({ error: 'Слишком большой запрос' }, 413, '');
+  let b; try { b = JSON.parse(raw); } catch { return json({ error: 'Неверный формат' }, 400, ''); }
+  const acc = Number(b && b.account);
+  if (!Number.isInteger(acc) || acc <= 0 || acc > 4294967295) return json({ error: 'Нужен привязанный Steam-аккаунт' }, 400, '');
+  const contact = typeof b.contact === 'string' ? b.contact.trim().slice(0, 64) : '';
+  const now = Math.floor(Date.now() / 1000);
+  if (now < CONTEST.start) return json({ error: 'Конкурс ещё не начался', start: CONTEST.start, end: CONTEST.end }, 200, '');
+  const days = Math.min(60, Math.ceil((now - CONTEST.start) / 86400) + 1);
+  let list;
+  try { list = await odGet(`/players/${acc}/matches?date=${days}&project=start_time&project=duration`, 300); }
+  catch (e) { return json({ error: 'OpenDota не отвечает, попробуйте позже' }, 502, ''); }
+  if (!Array.isArray(list)) return json({ error: 'OpenDota не отдала матчи' }, 502, '');
+  const inWindow = list.filter(x => x.start_time >= CONTEST.start && x.start_time < CONTEST.end && x.duration >= 600);
+  const C = await constants();
+  const games = []; let fetched = 0, pending = 0, unparsed = 0;
+  for (const x of inWindow) {
+    const ck = `m:${x.match_id}:${acc}`;
+    if (!(await env.STATS.get(ck)) && fetched >= MAX_DETAILS) { pending++; continue; }
+    if (!(await env.STATS.get(ck))) fetched++;
+    try {
+      const f = await contestFacts(env, x.match_id, acc, C);
+      if (f) { games.push(f); if (!f.parsed) unparsed++; }
+    } catch (e) { pending++; }
+  }
+  const res = contestEval(games);
+  const done = CONTEST.ids.filter(id => res[id].done).length;
+  const completed = pending === 0 && done === CONTEST.ids.length;
+  const key = `c:${acc}`;
+  const prev = JSON.parse((await env.STATS.get(key)) || 'null');
+  if (contact || prev) {
+    const entry = {
+      contact: contact || prev.contact, done, total: CONTEST.ids.length, completed: completed || !!(prev && prev.completed),
+      completedAt: (prev && prev.completedAt) || (completed ? now : null), checked: now, v: String(b.v || '').slice(0, 12),
+    };
+    await env.STATS.put(key, JSON.stringify(entry));
+  }
+  return json({
+    ok: true, start: CONTEST.start, end: CONTEST.end, prize: CONTEST.prize, registered: !!(contact || prev),
+    matches: games.length, unparsed, pending, done, total: CONTEST.ids.length, completed,
+    items: CONTEST.ids.map(id => ({ id, target: CONTEST.targets[id], ...res[id] })),
+  }, 200, '');
+}
+
+async function contestSummary(url, env) {
+  if (!env.STATS) return json({ error: 'Нет KV' }, 503, '');
+  const admin = env.CONTEST_KEY && url.searchParams.get('key') === env.CONTEST_KEY;
+  if (url.pathname === '/contest/admin' && !admin) return json({ error: 'Нужен ключ' }, 403, '');
+  const keys = await listAll(env, 'c:');
+  const entries = [];
+  for (const k of keys) { const e = JSON.parse((await env.STATS.get(k)) || 'null'); if (e) entries.push({ account: k.slice(2), ...e }); }
+  const body = admin
+    ? { participants: entries.length, completed: entries.filter(e => e.completed).sort((a, b) => a.completedAt - b.completedAt), others: entries.filter(e => !e.completed).sort((a, b) => b.done - a.done) }
+    : { start: new Date(CONTEST.start * 1000).toISOString(), end: new Date(CONTEST.end * 1000).toISOString(), prize: CONTEST.prize,
+        participants: entries.length, completed: entries.filter(e => e.completed).length };
+  return new Response(JSON.stringify(body, null, 2), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
@@ -515,6 +647,8 @@ export default {
     // 0.42: анонимный счётчик пользователей (KV-привязка STATS)
     if (url.pathname === '/ping' && request.method === 'POST') return usagePing(request, env);
     if (url.pathname === '/stats') return usageStats(url, env);
+    if (url.pathname === '/contest/check' && request.method === 'POST') return contestCheck(request, env);
+    if (url.pathname === '/contest' || url.pathname === '/contest/admin') return contestSummary(url, env);
     if (url.pathname !== '/explain' || request.method !== 'POST') return json({ error: 'Не найдено' }, 404, origin);
     // сайт ROSHIQ (по Origin) или программа ROSHIQ для Windows (без Origin, с заголовком X-Roshiq-Client: desktop/<версия>)
     const desktop = !origin && /^desktop\/[0-9.]+$/.test(request.headers.get('X-Roshiq-Client') || '');
