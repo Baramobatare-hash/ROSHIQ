@@ -8,4 +8,11 @@
 - Нейросеть — Cloudflare Workers AI через привязку `AI` (Settings → Bindings → Workers AI, имя `AI`). Ключей нет.
 - Ответ кэшируется на неделю по матчу, игроку, языку и версии инструкции (`PROMPT_VERSION`). При изменении инструкции поднимите версию.
 
+Анонимный счётчик пользователей (0.42):
+- `POST /ping` — программа раз в сутки присылает случайный номер установки, версию и язык. Хранится только хеш номера.
+- `GET /stats` — сколько пользователей сегодня, вчера, за 7 и 30 дней, всего установок, версии и график по дням.
+- Нужна KV-привязка: Cloudflare → Storage & Databases → KV → Create namespace `roshiq-stats`;
+  затем Workers & Pages → roshiq-ai → Settings → Bindings → Add → KV namespace, имя переменной `STATS`.
+- Чтобы цифры видели только вы: Settings → Variables and Secrets → секрет `STATS_KEY`; тогда `/stats?key=<секрет>`.
+
 Как обновить: Cloudflare → Workers & Pages → roshiq-ai → Edit code → вставить `worker.js` → Deploy.

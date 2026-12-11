@@ -42,6 +42,10 @@ by the user or the person installing or operating it.
   (Cloudflare Workers AI). The answer is stored locally with the review.
 - Match history and settings are stored on the user's computer. The diagnostics report is created only on request,
   has Steam IDs and keys removed, and is never sent automatically.
+- Anonymous usage count (since 0.42, only when online features are enabled, can be turned off separately):
+  once a day the app sends a random install number generated on the computer, the app version and the UI language
+  to the ROSHIQ server. No nickname, Steam ID or match data; the server stores only a hash of the number and reports
+  only aggregate counts.
 - Every network request is listed in the app's network log.
 
 ## Releases

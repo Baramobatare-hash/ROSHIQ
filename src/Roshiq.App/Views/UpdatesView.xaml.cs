@@ -86,6 +86,7 @@ public partial class UpdatesView : UserControl, IRefreshable
         }.Where(x => !string.IsNullOrEmpty(x)));
         AutoDataBox.IsChecked = d.AutoUpdateData;
         AutoMatchupsBox.IsChecked = d.AutoRefreshMatchups;
+        UsageStatsBox.IsChecked = d.UsageStats;
         FreshCheckButton.IsEnabled = d.AllowOnlineStats;
         FreshResetButton.IsEnabled = db.RemoteFiles.Count > 0;
     }
@@ -97,6 +98,7 @@ public partial class UpdatesView : UserControl, IRefreshable
         {
             s.Data.AutoUpdateData = AutoDataBox.IsChecked == true;
             s.Data.AutoRefreshMatchups = AutoMatchupsBox.IsChecked == true;
+            s.Data.UsageStats = UsageStatsBox.IsChecked == true;
         });
     }
 

@@ -442,8 +442,24 @@ public sealed class AppHost : IDisposable
         _tick.Start();
         Overlay.StateChanged += (_, _) => RaiseChanged();
         _ = RunOnlineChecksAsync(force: false);
+        _ = PingUsageAsync();
         _ = StartupImportAsync();
         _ = AutoRefreshMatchupsAsync();
+    }
+
+    /// <summary>0.42: анонимный счётчик пользователей — при запуске и раз в 6 часов (сервер считает одну отметку в сутки).</summary>
+    private async Task PingUsageAsync()
+    {
+        while (true)
+        {
+            try
+            {
+                await UsagePing.SendAsync(Settings, AppUpdater.CurrentVersion.ToString(3),
+                    Loc.Instance.Language == Language.English ? "en" : "ru");
+            }
+            catch (Exception ex) { Log.Warn("Анонимная статистика: " + ex.Message); }
+            await Task.Delay(TimeSpan.FromHours(6));
+        }
     }
 
     // ------------------------------------------------------------------ события

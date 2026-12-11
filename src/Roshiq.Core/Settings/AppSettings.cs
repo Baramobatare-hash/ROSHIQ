@@ -326,6 +326,11 @@ public sealed class DataSettings
     public bool AutoRefreshMatchups { get; set; } = true;
     /// <summary>Патч, о котором пользователь уже знает (уведомление больше не показывается).</summary>
     public string? AcknowledgedPatch { get; set; }
+    /// <summary>0.42: анонимная статистика — раз в сутки случайный номер установки, версия и язык (без ника и Steam ID).</summary>
+    public bool UsageStats { get; set; } = true;
+    /// <summary>Случайный номер установки (32 hex), создаётся при первой отправке; со Steam не связан.</summary>
+    public string? InstallId { get; set; }
+    public DateTime? UsagePingUtc { get; set; }
 }
 
 /// <summary>Таймеры игровых событий (руны, лотосы, Терзатель, Рошан).</summary>

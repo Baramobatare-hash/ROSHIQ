@@ -81,7 +81,9 @@
                     <StackPanel x:Name="FreshAudit" Margin="0,8,0,0" />
                     <TextBlock x:Name="FreshMessage" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0" />
                     <CheckBox x:Name="AutoDataBox" Content="{app:T fresh_auto_data}" Checked="Fresh_Changed" Unchecked="Fresh_Changed" Margin="0,10,0,4" />
-                    <CheckBox x:Name="AutoMatchupsBox" Content="{app:T fresh_auto_matchups}" Checked="Fresh_Changed" Unchecked="Fresh_Changed" Margin="0,0,0,8" />
+                    <CheckBox x:Name="AutoMatchupsBox" Content="{app:T fresh_auto_matchups}" Checked="Fresh_Changed" Unchecked="Fresh_Changed" Margin="0,0,0,4" />
+                    <!-- 0.42: анонимный счётчик пользователей -->
+                    <CheckBox x:Name="UsageStatsBox" Content="{app:T usage_stats}" ToolTip="{app:T usage_stats_tip}" Checked="Fresh_Changed" Unchecked="Fresh_Changed" Margin="0,0,0,8" />
                     <WrapPanel>
                         <Button x:Name="FreshCheckButton" Content="{app:T fresh_check}" Click="FreshCheck_Click" />
                         <Button x:Name="FreshResetButton" Style="{StaticResource GhostButton}" Content="{app:T fresh_reset}" Click="FreshReset_Click" />

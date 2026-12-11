@@ -438,6 +438,71 @@ async function matchFacts(body, facts) {
   return serverFacts(m, me, C, matchSeed(body.match || m.match_id));
 }
 
+// ---------------------------------------------------------------- анонимный счётчик пользователей
+// Программа раз в сутки присылает { id: случайные 32 hex, v: версия, lang }. Храним только хеш id:
+//   d:<YYYY-MM-DD>:<hash> → "версия|язык" (живёт 40 дней) — активные за день;
+//   u:<hash> → день первого появления — всего установок и новые по дням.
+// /stats показывает только количества. Если задан секрет STATS_KEY — нужен ?key=<секрет>.
+const DAY_MS = 86400000;
+const dayKey = t => new Date(t).toISOString().slice(0, 10);
+
+async function usagePing(request, env) {
+  if (!env.STATS) return json({ ok: false, error: 'stats off' }, 503, '');
+  if (!/^desktop\/[0-9.]+$/.test(request.headers.get('X-Roshiq-Client') || '')) return json({ error: 'Запрос не от ROSHIQ' }, 403, '');
+  const raw = await request.text();
+  if (raw.length > 300) return json({ error: 'Слишком большой запрос' }, 413, '');
+  let b; try { b = JSON.parse(raw); } catch { return json({ error: 'Неверный формат' }, 400, ''); }
+  if (!b || !/^[0-9a-f]{32}$/.test(b.id || '')) return json({ error: 'Неверный номер' }, 400, '');
+  const v = /^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$/.test(b.v || '') ? b.v : '?';
+  const lang = b.lang === 'en' ? 'en' : 'ru';
+  const h = (await sha('roshiq-usage:' + b.id)).slice(0, 20);
+  const today = dayKey(Date.now());
+  const dk = `d:${today}:${h}`;
+  if (!(await env.STATS.get(dk))) await env.STATS.put(dk, `${v}|${lang}`, { expirationTtl: 40 * 86400 });
+  if (!(await env.STATS.get(`u:${h}`))) await env.STATS.put(`u:${h}`, today);
+  return json({ ok: true }, 200, '');
+}
+
+async function listAll(env, prefix) {
+  const keys = []; let cursor;
+  do {
+    const r = await env.STATS.list({ prefix, cursor });
+    for (const k of r.keys) keys.push(k.name);
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  return keys;
+}
+
+async function usageStats(url, env) {
+  if (!env.STATS) return json({ ok: false, error: 'Нет KV-привязки STATS' }, 503, '');
+  if (env.STATS_KEY && url.searchParams.get('key') !== env.STATS_KEY) return json({ error: 'Нужен ключ' }, 403, '');
+  const now = Date.now();
+  const days = [];
+  for (let i = 0; i < 30; i++) {
+    const day = dayKey(now - i * DAY_MS);
+    const keys = await listAll(env, `d:${day}:`);
+    days.push({ day, ids: keys.map(k => k.slice(k.lastIndexOf(':') + 1)) });
+  }
+  const uniq = n => new Set(days.slice(0, n).flatMap(d => d.ids)).size;
+  const versions = {};
+  for (const k of await listAll(env, `d:${days[0].day}:`)) {
+    const val = (await env.STATS.get(k)) || '?|?';
+    const ver = val.split('|')[0];
+    versions[ver] = (versions[ver] || 0) + 1;
+  }
+  const installs = await listAll(env, 'u:');
+  const out = {
+    'сегодня': days[0].ids.length,
+    'вчера': days[1].ids.length,
+    'за 7 дней (уникальных)': uniq(7),
+    'за 30 дней (уникальных)': uniq(30),
+    'всего установок с начала счёта': installs.length,
+    'версии сегодня': versions,
+    'по дням': Object.fromEntries(days.map(d => [d.day, d.ids.length])),
+  };
+  return new Response(JSON.stringify(out, null, 2), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
@@ -447,6 +512,9 @@ export default {
       try { const C = await constants(); return json({ ok: true, heroes: Object.keys(C.heroes).length }, 200, origin); }
       catch (e) { return json({ ok: false, error: String(e && e.message || e) }, 200, origin); }
     }
+    // 0.42: анонимный счётчик пользователей (KV-привязка STATS)
+    if (url.pathname === '/ping' && request.method === 'POST') return usagePing(request, env);
+    if (url.pathname === '/stats') return usageStats(url, env);
     if (url.pathname !== '/explain' || request.method !== 'POST') return json({ error: 'Не найдено' }, 404, origin);
     // сайт ROSHIQ (по Origin) или программа ROSHIQ для Windows (без Origin, с заголовком X-Roshiq-Client: desktop/<версия>)
     const desktop = !origin && /^desktop\/[0-9.]+$/.test(request.headers.get('X-Roshiq-Client') || '');
