@@ -392,6 +392,18 @@ public sealed class OpenDotaClient : IDisposable
         return list;
     }
 
+    /// <summary>
+    /// 0.44: все матчи игрока с начала года — одной выборкой, только поля для «Итогов года» (<see cref="YearRecap.Fields"/>).
+    /// Мульти-убийства есть лишь у разобранных матчей.
+    /// </summary>
+    public async Task<IReadOnlyList<YearMatch>> GetYearMatchesAsync(long accountId, int year, CancellationToken ct)
+    {
+        int days = YearRecap.DaysSinceYearStart(year, DateTime.UtcNow);
+        var path = $"/players/{accountId}/matches?date={days}&" + string.Join("&", YearRecap.Fields.Select(f => "project=" + f));
+        using var doc = await GetDocumentAsync(path, ct).ConfigureAwait(false);
+        return YearRecap.Parse(doc.RootElement);
+    }
+
     /// <summary>Попросить OpenDota разобрать запись матча (обычно готово через 2–15 минут).</summary>
     public async Task<bool> RequestParseAsync(long matchId, CancellationToken ct)
     {

@@ -5,6 +5,25 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,6,20">
 
+            <!-- 0.44: итоги года — новогодняя карточка по матчам OpenDota -->
+            <Border Style="{StaticResource Card}" BorderBrush="{DynamicResource Accent}" BorderThickness="2">
+                <StackPanel>
+                    <TextBlock x:Name="YearTitle" Style="{StaticResource CardTitle}" />
+                    <TextBlock x:Name="YearText" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <WrapPanel>
+                        <Button x:Name="YearButton" Style="{StaticResource PrimaryButton}" Click="YearBuild_Click" Margin="0,0,8,8" />
+                        <StackPanel x:Name="YearActions" Orientation="Horizontal" Visibility="Collapsed">
+                            <Button Style="{StaticResource GhostButton}" Content="{app:T yr_tg}" Click="YearTelegram_Click" Margin="0,0,8,8" />
+                            <Button Style="{StaticResource GhostButton}" Content="{app:T yr_copy}" Click="YearCopy_Click" Margin="0,0,8,8" />
+                            <Button Style="{StaticResource GhostButton}" Content="{app:T yr_save}" Click="YearSave_Click" Margin="0,0,8,8" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock x:Name="YearStatus" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+                    <Image x:Name="YearImage" MaxHeight="560" HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                </StackPanel>
+            </Border>
+
             <!-- 0.43: конкурс ачивок — проверка по матчам OpenDota на сервере ROSHIQ -->
             <Border Style="{StaticResource Card}" BorderBrush="{DynamicResource Accent}" BorderThickness="2">
                 <StackPanel>

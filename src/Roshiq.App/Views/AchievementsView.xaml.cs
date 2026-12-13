@@ -35,6 +35,70 @@ public partial class AchievementsView : UserControl, IRefreshable
 
     private int _shownRevision = -1;
 
+    // ---------------------------------------------------------------- 0.44: итоги года
+
+    private System.Windows.Media.Imaging.BitmapSource? _yearCard;
+    private int _yearShown;
+
+    private async void YearBuild_Click(object sender, RoutedEventArgs e)
+    {
+        var L = Loc.Instance;
+        var host = App.Host;
+        if (!host.Settings.Current.Data.AllowOnlineStats) { YearStatus.Text = L.Get("steam_need_network"); return; }
+        if (host.SteamAccount is not long acc) { YearStatus.Text = L.Get("contest_need_steam"); return; }
+        int year = YearCard.CurrentYear;
+        YearButton.IsEnabled = false;
+        YearStatus.Text = L.Get("yr_loading");
+        try
+        {
+            var (stats, error) = await YearCard.LoadAsync(acc, year);
+            if (stats == null) { YearStatus.Text = error ?? L.Format("yr_few", year); return; }
+            _yearCard = YearCard.Render(stats);
+            _yearShown = year;
+            YearImage.Source = _yearCard;
+            YearImage.Visibility = Visibility.Visible;
+            YearActions.Visibility = Visibility.Visible;
+            YearButton.Content = L.Get("yr_rebuild");
+            YearStatus.Text = L.Format("yr_done", stats.Matches, stats.Parsed);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Итоги года: карточка не собрана", ex);
+            YearStatus.Text = L.Format("yr_error", ex.Message);
+        }
+        finally { YearButton.IsEnabled = true; }
+    }
+
+    private void YearCopy_Click(object sender, RoutedEventArgs e)
+    {
+        if (_yearCard == null) return;
+        YearStatus.Text = Loc.T(ShareCard.Copy(_yearCard) ? "yr_copied" : "yr_copy_fail");
+    }
+
+    private void YearSave_Click(object sender, RoutedEventArgs e)
+    {
+        if (_yearCard == null) return;
+        try
+        {
+            var path = YearCard.Save(_yearCard, _yearShown);
+            YearStatus.Text = Loc.Instance.Format("yr_saved", path);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "/select,\"" + path + "\"") { UseShellExecute = true });
+        }
+        catch (Exception ex) { YearStatus.Text = Loc.Instance.Format("yr_error", ex.Message); }
+    }
+
+    private void YearTelegram_Click(object sender, RoutedEventArgs e)
+    {
+        if (_yearCard == null) return;
+        bool copied = ShareCard.Copy(_yearCard);
+        if (!copied)
+        {
+            try { YearCard.Save(_yearCard, _yearShown); } catch (Exception ex) { Log.Warn("Итоги года: не сохранены: " + ex.Message); }
+        }
+        bool opened = YearCard.OpenTelegram(_yearShown);
+        YearStatus.Text = Loc.T(!opened ? "share_tg_fail" : copied ? "share_tg_done" : "share_tg_done_file");
+    }
+
     // ---------------------------------------------------------------- 0.43: конкурс
 
     private void ContestRules_Click(object sender, RoutedEventArgs e) => Services.AppUpdater.OpenPage(Services.ContestClient.RulesUrl);
@@ -95,6 +159,9 @@ public partial class AchievementsView : UserControl, IRefreshable
     {
         var L = Loc.Instance;
         _shownRevision = App.Host.History.Revision;
+        YearTitle.Text = L.Format("yr_title", YearCard.CurrentYear).ToUpperInvariant();
+        YearText.Text = L.Get("yr_text");
+        YearButton.Content = L.Get(_yearCard == null ? "yr_build" : "yr_rebuild");
         if (!ContestContact.IsKeyboardFocusWithin && string.IsNullOrEmpty(ContestContact.Text))
             ContestContact.Text = App.Host.Settings.Current.Data.ContestContact ?? "";
         AchievementSummary s;

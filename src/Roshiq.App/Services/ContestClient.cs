@@ -19,6 +19,9 @@ public sealed record ContestStatus(DateTime StartUtc, DateTime EndUtc, int Prize
 /// </summary>
 public static class ContestClient
 {
+    /// <summary>0.44: последний удачный ответ проверки — для строки конкурса на карточке «Итоги года».</summary>
+    public static ContestStatus? Last { get; private set; }
+
     public const string Endpoint = "https://roshiq-ai.baramobatare.workers.dev/contest/check";
     public const string RulesUrl = "https://baramobatare-hash.github.io/ROSHIQ/contest.html";
 
@@ -46,7 +49,7 @@ public static class ContestClient
                 items.Add(new ContestItem(it.GetProperty("id").GetString() ?? "", it.GetProperty("progress").GetInt32(),
                     it.GetProperty("target").GetInt32(), it.GetProperty("done").GetBoolean()));
             DateTime T(string name) => DateTimeOffset.FromUnixTimeSeconds(r.GetProperty(name).GetInt64()).UtcDateTime;
-            return (new ContestStatus(T("start"), T("end"), r.GetProperty("prize").GetInt32(), r.GetProperty("registered").GetBoolean(),
+            return (Last = new ContestStatus(T("start"), T("end"), r.GetProperty("prize").GetInt32(), r.GetProperty("registered").GetBoolean(),
                 r.GetProperty("matches").GetInt32(), r.GetProperty("unparsed").GetInt32(), r.GetProperty("pending").GetInt32(),
                 r.GetProperty("done").GetInt32(), r.GetProperty("total").GetInt32(), r.GetProperty("completed").GetBoolean(), items), null, null);
         }
