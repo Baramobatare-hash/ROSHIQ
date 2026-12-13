@@ -946,6 +946,8 @@ internal static class StringsExtra
         ["contest_pending"] = ("Проверены не все матчи — нажмите ещё раз через минуту.", "Not all matches were checked — press again in a minute."),
         ["contest_not_started"] = ("Конкурс начнётся {0}.", "The contest starts on {0}."),
         ["contest_error"] = ("Не удалось проверить: {0}", "Couldn't check: {0}"),
+        ["contest_count"] = ("Участвуют: {0} · собрали все 10: {1} · проверяли прогресс: {2}", "Taking part: {0} · collected all 10: {1} · checked progress: {2}"),
+        ["contest_count_none"] = ("Участников пока нет — стань первым!", "No participants yet — be the first!"),
         // 0.44: итоги года
         ["yr_title"] = ("Итоги {0}", "Your {0} recap"),
         ["yr_text"] = ("Твой год в Dota 2 одной картинкой: сколько сыграно, любимый герой, рекорды, серии, ночные игры и звание года. Считается по матчам OpenDota — нужна открытая история матчей. Готовую карточку можно отправить в Telegram.",

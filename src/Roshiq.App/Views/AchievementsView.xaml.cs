@@ -101,6 +101,22 @@ public partial class AchievementsView : UserControl, IRefreshable
 
     // ---------------------------------------------------------------- 0.43: конкурс
 
+    private DateTime _countLoadedUtc = DateTime.MinValue;
+
+    /// <summary>0.44: счётчик участников конкурса с сервера — не чаще раза в 5 минут (и сразу после проверки).</summary>
+    private async Task LoadContestCountAsync(bool force = false)
+    {
+        if (!App.Host.Settings.Current.Data.AllowOnlineStats) return;
+        if (!force && DateTime.UtcNow - _countLoadedUtc < TimeSpan.FromMinutes(5)) return;
+        _countLoadedUtc = DateTime.UtcNow;
+        var s = await Services.ContestClient.GetSummaryAsync();
+        if (s is not { } c) return;
+        var L = Loc.Instance;
+        ContestCount.Text = c.Checked == 0 && c.Participants == 0 ? L.Get("contest_count_none")
+            : L.Format("contest_count", c.Participants, c.Completed, Math.Max(c.Checked, c.Participants));
+        ContestCount.Visibility = Visibility.Visible;
+    }
+
     private void ContestRules_Click(object sender, RoutedEventArgs e) => Services.AppUpdater.OpenPage(Services.ContestClient.RulesUrl);
 
     private async void ContestCheck_Click(object sender, RoutedEventArgs e)
@@ -131,6 +147,7 @@ public partial class AchievementsView : UserControl, IRefreshable
             if (st.Unparsed > 0) lines.Add(L.Format("contest_unparsed", st.Unparsed));
             if (st.Pending > 0) lines.Add(L.Get("contest_pending"));
             ContestStatusText.Text = string.Join("\n", lines);
+            _ = LoadContestCountAsync(force: true);
             foreach (var it in st.Items)
             {
                 var chip = new Border
@@ -162,6 +179,7 @@ public partial class AchievementsView : UserControl, IRefreshable
         YearTitle.Text = L.Format("yr_title", YearCard.CurrentYear).ToUpperInvariant();
         YearText.Text = L.Get("yr_text");
         YearButton.Content = L.Get(_yearCard == null ? "yr_build" : "yr_rebuild");
+        _ = LoadContestCountAsync();
         if (!ContestContact.IsKeyboardFocusWithin && string.IsNullOrEmpty(ContestContact.Text))
             ContestContact.Text = App.Host.Settings.Current.Data.ContestContact ?? "";
         AchievementSummary s;

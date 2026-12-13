@@ -506,7 +506,7 @@ async function usageStats(url, env) {
 // ---------------------------------------------------------------- конкурс ачивок (0.43)
 // Ачивки проверяются по OpenDota, а не по файлу на компьютере — подделать нельзя.
 // POST /contest/check { account, contact?, v } — посчитать ачивки конкурса за его даты; с contact — записать участника.
-// GET /contest — публичная сводка (сколько участников и сколько собрали всё), без ников.
+// GET /contest — публичная сводка (сколько участников, сколько собрали всё, сколько проверяли прогресс), без ников.
 // GET /contest/admin?key=<CONTEST_KEY> — список участников с контактами (для розыгрыша).
 const CONTEST = {
   start: Date.parse('2026-12-12T00:00:00+03:00') / 1000,
@@ -607,6 +607,8 @@ async function contestCheck(request, env) {
   const completed = pending === 0 && done === CONTEST.ids.length;
   const key = `c:${acc}`;
   const prev = JSON.parse((await env.STATS.get(key)) || 'null');
+  // 0.44: считаем всех, кто хоть раз проверил прогресс (и без ника) — для счётчика в программе
+  await env.STATS.put(`seen:${acc}`, '1', { expirationTtl: 60 * 86400 });
   if (contact || prev) {
     const entry = {
       contact: contact || prev.contact, done, total: CONTEST.ids.length, completed: completed || !!(prev && prev.completed),
@@ -626,12 +628,13 @@ async function contestSummary(url, env) {
   const admin = env.CONTEST_KEY && url.searchParams.get('key') === env.CONTEST_KEY;
   if (url.pathname === '/contest/admin' && !admin) return json({ error: 'Нужен ключ' }, 403, '');
   const keys = await listAll(env, 'c:');
+  const checked = (await listAll(env, 'seen:')).length;
   const entries = [];
   for (const k of keys) { const e = JSON.parse((await env.STATS.get(k)) || 'null'); if (e) entries.push({ account: k.slice(2), ...e }); }
   const body = admin
-    ? { participants: entries.length, completed: entries.filter(e => e.completed).sort((a, b) => a.completedAt - b.completedAt), others: entries.filter(e => !e.completed).sort((a, b) => b.done - a.done) }
+    ? { participants: entries.length, checked, completed: entries.filter(e => e.completed).sort((a, b) => a.completedAt - b.completedAt), others: entries.filter(e => !e.completed).sort((a, b) => b.done - a.done) }
     : { start: new Date(CONTEST.start * 1000).toISOString(), end: new Date(CONTEST.end * 1000).toISOString(), prize: CONTEST.prize,
-        participants: entries.length, completed: entries.filter(e => e.completed).length };
+        participants: entries.length, completed: entries.filter(e => e.completed).length, checked: Math.max(checked, entries.length) };
   return new Response(JSON.stringify(body, null, 2), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 

@@ -23,7 +23,31 @@ public static class ContestClient
     public static ContestStatus? Last { get; private set; }
 
     public const string Endpoint = "https://roshiq-ai.baramobatare.workers.dev/contest/check";
+    public const string SummaryUrl = "https://roshiq-ai.baramobatare.workers.dev/contest";
     public const string RulesUrl = "https://baramobatare-hash.github.io/ROSHIQ/contest.html";
+
+    /// <summary>
+    /// 0.44: публичный счётчик конкурса (без ников и аккаунтов): участники с ником, собравшие все 10, и все, кто проверял прогресс.
+    /// null — сервер недоступен.
+    /// </summary>
+    public static async Task<(int Participants, int Completed, int Checked)?> GetSummaryAsync()
+    {
+        try
+        {
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            var json = await http.GetStringAsync(SummaryUrl).ConfigureAwait(false);
+            NetworkLog.Record("GET", SummaryUrl, "OK (счётчик конкурса)");
+            using var doc = JsonDocument.Parse(json);
+            var r = doc.RootElement;
+            int I(string n) => r.TryGetProperty(n, out var v) && v.TryGetInt32(out var x) ? x : 0;
+            return (I("participants"), I("completed"), I("checked"));
+        }
+        catch (Exception ex)
+        {
+            NetworkLog.Record("GET", SummaryUrl, "ошибка: " + ex.Message);
+            return null;
+        }
+    }
 
     /// <summary>(статус, null) или (null, текст ошибки от сервера / null — сеть).</summary>
     public static async Task<(ContestStatus? Status, string? Error, DateTime? StartsUtc)> CheckAsync(long account, string? contact, string version)

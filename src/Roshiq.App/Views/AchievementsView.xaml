@@ -31,7 +31,8 @@
                         <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{app:T contest_rules}" Click="ContestRules_Click" VerticalAlignment="Top" />
                         <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T contest_title, Upper=True}" /></TextBlock>
                     </DockPanel>
-                    <TextBlock Text="{app:T contest_text}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <TextBlock Text="{app:T contest_text}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <TextBlock x:Name="ContestCount" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" Margin="0,0,0,10" TextWrapping="Wrap" Visibility="Collapsed" />
                     <DockPanel>
                         <Button x:Name="ContestButton" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{app:T contest_check}" Click="ContestCheck_Click" Margin="10,0,0,0" />
                         <TextBox x:Name="ContestContact" VerticalContentAlignment="Center" ToolTip="{app:T contest_contact_tip}" MaxLength="64" />
