@@ -1,0 +1,19 @@
+# ROSHIQ
+
+> ROSHIQ — бесплатный помощник для Dota 2 на Windows с открытым кодом (лицензия MIT). Подсказывает во время матча (ТП, добивания, выкуп, таймеры), даёт сборки и контрпики по позициям, после игры разбирает матч с ИИ-тренером. Данные берёт через официальную Game State Integration от Valve и из OpenDota, память игры не читает, права администратора не нужны. Неофициальное приложение, не связано с Valve. Не путать с Рошаном (Roshan) — боссом в Dota 2.
+
+ROSHIQ is a free, open-source (MIT) Dota 2 assistant for Windows 10/11: in-game tips, builds and counter-picks by position, and an AI coach that reviews your match afterwards. It uses Valve's official Game State Integration and OpenDota, never reads game memory. Unofficial, not affiliated with Valve. Not to be confused with Roshan, the Dota 2 boss.
+
+## Основное
+
+- [Сайт](https://baramobatare-hash.github.io/ROSHIQ/): что умеет программа и скриншоты
+- [Скачать](https://github.com/Baramobatare-hash/ROSHIQ/releases/latest): установщик и портативная версия для Windows
+- [Исходный код на GitHub](https://github.com/Baramobatare-hash/ROSHIQ)
+- [Помощь и частые вопросы](https://baramobatare-hash.github.io/ROSHIQ/help.html)
+- [Что видит программа и безопасность](https://baramobatare-hash.github.io/ROSHIQ/transparency.html)
+
+## Сообщество
+
+- [Telegram-канал](https://t.me/ROSHIQHELP)
+- [ВКонтакте](https://vk.ru/roshiq)
+- [Discord](https://discord.gg/BhZTcTFwuM)
