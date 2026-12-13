@@ -109,10 +109,21 @@ public partial class MainWindow : Window
             var g = App.Host.LastGsi;
             return g != null && g.IsInProgress && DateTime.UtcNow - g.ReceivedUtc < TimeSpan.FromSeconds(10);
         };
+        Garland.Paused = Backdrop.Paused;
+        ApplyFestive();
         App.Host.Settings.Changed += (_, _) => Dispatcher.InvokeAsync(() =>
         {
             if (Backdrop.Mode != App.Host.Settings.Current.AmbientFx) Backdrop.Mode = App.Host.Settings.Current.AmbientFx;
+            ApplyFestive();
         });
+    }
+
+    /// <summary>0.44.1: новогоднее оформление — гирлянда сверху и снег вместо искр.</summary>
+    private void ApplyFestive()
+    {
+        bool on = FestiveSeason.IsOn(App.Host.Settings.Current.Festive, DateTime.Now);
+        if (Backdrop.Festive != on) Backdrop.Festive = on;
+        Garland.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private const double GlowSize = 220;

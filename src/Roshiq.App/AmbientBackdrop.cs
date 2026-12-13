@@ -17,6 +17,13 @@ public sealed class AmbientBackdrop : FrameworkElement
     public string Mode { get => _mode; set { _mode = value; Restart(); } }
     /// <summary>Сейчас нельзя анимировать (матч, неактивное окно и т. п.) — проверяется раз в секунду и перед кадром.</summary>
     public Func<bool>? Paused { get; set; }
+    /// <summary>0.44.1: новогодний режим — вместо искр сверху падает снег (тот же переключатель «Анимация фона»).</summary>
+    public bool Festive { get => _festive; set { _festive = value; InvalidateVisual(); } }
+    private bool _festive;
+    private const int SnowCount = 70;
+    private readonly Flake[] _snow = new Flake[SnowCount];
+    private double _clock;
+    private struct Flake { public double X, Phase, Speed, Size, Sway, Alpha; }
 
     private const double Cell = 28, FrameSec = 1 / 62.0;
     private const int ParticleCount = 26;
@@ -37,6 +44,12 @@ public sealed class AmbientBackdrop : FrameworkElement
         IsHitTestVisible = false;
         SnapsToDevicePixels = false;   // иначе частицы прыгают по целым пикселям
         for (int i = 0; i < ParticleCount; i++) Spawn(ref _particles[i], true);
+        for (int i = 0; i < SnowCount; i++)
+            _snow[i] = new Flake
+            {
+                X = _rnd.NextDouble(), Phase = _rnd.NextDouble(), Speed = 18 + _rnd.NextDouble() * 30, Size = 1.2 + _rnd.NextDouble() * 2.2,
+                Sway = _rnd.NextDouble() * Math.PI * 2, Alpha = 0.35 + _rnd.NextDouble() * 0.45
+            };
         _watch = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
         _watch.Tick += (_, _) => Restart();
         Loaded += (_, _) => { UpdateColors(); _watch.Start(); Restart(); };
@@ -94,6 +107,7 @@ public sealed class AmbientBackdrop : FrameworkElement
         _last = now;
         if (!Animated) { Stop(); InvalidateVisual(); return; }
         dt = Math.Min(dt, 0.1);
+        _clock += dt;
         if (Dots)
             for (int i = 0; i < ParticleCount; i++)
             {
@@ -120,6 +134,20 @@ public sealed class AmbientBackdrop : FrameworkElement
         if (w < 10 || h < 10 || _mode == "off") return;
 
         if (Grid && _gridBrush != null) dc.DrawRectangle(_gridBrush, null, new Rect(0, 0, w, h));
+
+        // 0.44.1: снег — падает сверху вниз и чуть покачивается; без анимации снежинки просто висят на месте
+        if (Dots && _festive)
+        {
+            for (int i = 0; i < SnowCount; i++)
+            {
+                var f = _snow[i];
+                double y = (f.Phase * (h + 20) + f.Speed * _clock) % (h + 20) - 10;
+                double x = f.X * w + Math.Sin(_clock * 0.7 + f.Sway) * 10;
+                var brush = new SolidColorBrush(Color.FromArgb((byte)(f.Alpha * 0xC0), 0xF4, 0xF8, 0xFF));
+                dc.DrawEllipse(brush, null, new Point(x, y), f.Size, f.Size);
+            }
+            return;
+        }
 
         if (Dots && _running)
         {

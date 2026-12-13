@@ -947,6 +947,9 @@ internal static class StringsExtra
         ["contest_not_started"] = ("Конкурс начнётся {0}.", "The contest starts on {0}."),
         ["contest_error"] = ("Не удалось проверить: {0}", "Couldn't check: {0}"),
         ["contest_count"] = ("Участвуют: {0} · собрали все 10: {1} · проверяли прогресс: {2}", "Taking part: {0} · collected all 10: {1} · checked progress: {2}"),
+        ["set_festive"] = ("Новогоднее оформление: гирлянда и снег", "New Year look: garland and snow"),
+        ["set_festive_hint"] = ("Гирлянда по верху окна и снег вместо искр на фоне. С 1 декабря по 14 января включается само; снег зависит от «Анимации фона». Для полного эффекта выберите тему «Новогодняя».",
+            "A garland along the top of the window and snow instead of sparks in the background. Turns on by itself from December 1 to January 14; snow follows Background animation. For the full look pick the New Year theme."),
         ["contest_count_none"] = ("Участников пока нет — стань первым!", "No participants yet — be the first!"),
         // 0.44: итоги года
         ["yr_title"] = ("Итоги {0}", "Your {0} recap"),

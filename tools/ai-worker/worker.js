@@ -549,11 +549,11 @@ async function contestFacts(env, matchId, acc, C) {
 function contestEval(games) {
   games.sort((x, y) => x.start - y.start);
   const T = CONTEST.targets, out = {};
-  const count = (id, ok) => { let n = 0, when = null; for (const g of games) if (ok(g) && ++n >= T[id] && !when) when = g.start; out[id] = { progress: Math.min(n, T[id]), done: !!when, when }; };
+  const count = (id, ok) => { let n = 0, when = null, mid = null; for (const g of games) if (ok(g) && ++n >= T[id] && !when) { when = g.start; mid = g.id; } out[id] = { progress: Math.min(n, T[id]), done: !!when, when, mid }; };
   const streak = (id, ok, applies) => {
-    let run = 0, best = 0, when = null;
-    for (const g of games) { if (!applies(g)) continue; run = ok(g) ? run + 1 : 0; best = Math.max(best, run); if (run >= T[id] && !when) when = g.start; }
-    out[id] = { progress: when ? T[id] : run, done: !!when, when };
+    let run = 0, best = 0, when = null, mid = null;
+    for (const g of games) { if (!applies(g)) continue; run = ok(g) ? run + 1 : 0; best = Math.max(best, run); if (run >= T[id] && !when) { when = g.start; mid = g.id; } }
+    out[id] = { progress: when ? T[id] : run, done: !!when, when, mid };
   };
   count('first_win', g => g.win);
   count('wins_10', g => g.win);
@@ -561,13 +561,13 @@ function contestEval(games) {
   count('deathless', g => g.d === 0 && g.dur >= 1200);
   count('farmer', g => g.dur >= 1500 && g.lh / (g.dur / 60) >= 8);
   count('butcher', g => g.k + g.a >= 15 && (g.k + g.a) / Math.max(1, g.d) >= 10);
-  let bw = null;
+  let bw = null, bwMid = null;
   for (let i = 3; i < games.length && !bw; i++) {
     const three = games.slice(i - 3, i).every(g => !g.win);
     const last = games[i - 1];
-    if (three && games[i].start - (last.start + last.dur) >= 7200 && games[i].win) bw = games[i].start;
+    if (three && games[i].start - (last.start + last.dur) >= 7200 && games[i].win) { bw = games[i].start; bwMid = games[i].id; }
   }
-  out.break_win = { progress: bw ? 1 : 0, done: !!bw, when: bw };
+  out.break_win = { progress: bw ? 1 : 0, done: !!bw, when: bw, mid: bwMid };
   streak('safe_lane_5', g => g.d10 === 0, g => g.d10 != null);
   count('bkb_5', g => g.bkb != null && g.bkb <= 1200);
   count('rapier_loss', g => !g.win && g.rapier);
@@ -578,13 +578,16 @@ async function contestCheck(request, env) {
   if (!env.STATS) return json({ error: 'Конкурс сейчас недоступен' }, 503, '');
   if (!/^desktop\/[0-9.]+$/.test(request.headers.get('X-Roshiq-Client') || '')) return json({ error: 'Запрос не от ROSHIQ' }, 403, '');
   const raw = await request.text();
-  if (raw.length > 500) return json({ error: 'Слишком большой запрос' }, 413, '');
+  if (raw.length > 80000) return json({ error: 'Слишком большой запрос' }, 413, '');
   let b; try { b = JSON.parse(raw); } catch { return json({ error: 'Неверный формат' }, 400, ''); }
   const acc = Number(b && b.account);
   if (!Number.isInteger(acc) || acc <= 0 || acc > 4294967295) return json({ error: 'Нужен привязанный Steam-аккаунт' }, 400, '');
   const contact = typeof b.contact === 'string' ? b.contact.trim().slice(0, 64) : '';
   const now = Math.floor(Date.now() / 1000);
   if (now < CONTEST.start) return json({ error: 'Конкурс ещё не начался', start: CONTEST.start, end: CONTEST.end }, 200, '');
+  // 0.44.1: OpenDota часто не пускает адреса Cloudflare (429), поэтому матчи скачивает программа с компьютера игрока
+  // и присылает готовые факты. Для победителей номера матчей сохраняются (proof) — их проверяем вручную перед розыгрышем.
+  if (Array.isArray(b.games)) return contestFinish(env, acc, contact, b, now, clientGames(b.games), Math.max(0, Math.min(999, Number(b.pending) || 0)), 'client');
   const days = Math.min(60, Math.ceil((now - CONTEST.start) / 86400) + 1);
   let list;
   try { list = await odGet(`/players/${acc}/matches?date=${days}&project=start_time&project=duration`, 300); }
@@ -602,6 +605,27 @@ async function contestCheck(request, env) {
       if (f) { games.push(f); if (!f.parsed) unparsed++; }
     } catch (e) { pending++; }
   }
+  return contestFinish(env, acc, contact, b, now, games, pending, 'server', unparsed);
+}
+
+function clientGames(list) {
+  const num = (v, d = 0) => (typeof v === 'number' && isFinite(v) ? v : d);
+  const out = [];
+  for (const x of list.slice(0, 400)) {
+    if (!x || typeof x !== 'object') continue;
+    const g = {
+      id: num(x.id), start: num(x.start), dur: num(x.dur), win: x.win === true,
+      k: num(x.k), d: num(x.d), a: num(x.a), lh: num(x.lh), parsed: x.parsed === true,
+      bkb: typeof x.bkb === 'number' && isFinite(x.bkb) ? x.bkb : null, rapier: x.rapier === true,
+      d10: typeof x.d10 === 'number' && isFinite(x.d10) ? x.d10 : null,
+    };
+    if (g.id > 0 && g.start >= CONTEST.start && g.start < CONTEST.end && g.dur >= 600) out.push(g);
+  }
+  return out;
+}
+
+async function contestFinish(env, acc, contact, b, now, games, pending, src, unparsedIn) {
+  const unparsed = unparsedIn ?? games.filter(g => !g.parsed).length;
   const res = contestEval(games);
   const done = CONTEST.ids.filter(id => res[id].done).length;
   const completed = pending === 0 && done === CONTEST.ids.length;
@@ -612,7 +636,8 @@ async function contestCheck(request, env) {
   if (contact || prev) {
     const entry = {
       contact: contact || prev.contact, done, total: CONTEST.ids.length, completed: completed || !!(prev && prev.completed),
-      completedAt: (prev && prev.completedAt) || (completed ? now : null), checked: now, v: String(b.v || '').slice(0, 12),
+      completedAt: (prev && prev.completedAt) || (completed ? now : null), checked: now, v: String(b.v || '').slice(0, 12), src,
+      proof: Object.fromEntries(CONTEST.ids.filter(id => res[id].done).map(id => [id, res[id].mid])),
     };
     await env.STATS.put(key, JSON.stringify(entry));
   }

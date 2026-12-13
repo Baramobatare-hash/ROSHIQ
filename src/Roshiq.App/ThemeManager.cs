@@ -32,6 +32,8 @@ public static class ThemeManager
         new Palette("teal", "Teal — бирюзовый", "Teal — turquoise", Hex("#3DF5D0"), Hex("#74F8DE"), Hex("#0F2622"), Hex("#04110E"), "teal"),
         new Palette("gold", "Gold — золотой", "Gold — golden", Hex("#FFC93D"), Hex("#FFD76E"), Hex("#2A2410"), Hex("#120E02"), "gold"),
         new Palette("orange", "Orange — оранжевый", "Orange — orange", Hex("#FF8A3D"), Hex("#FFA56B"), Hex("#2B1A0E"), Hex("#140A03"), "orange"),
+        // 0.44.1: новогодняя — праздничный красный (иконки красной темы), «хорошо» остаётся зелёным, как ёлка
+        new Palette("newyear", "Новогодняя — красный и ёлочный", "New Year — festive red", Hex("#FF4F5E"), Hex("#FF7A86"), Hex("#2C1216"), Hex("#FFFFFF"), "red"),
     };
 
     public static string Current { get; private set; } = "lime";

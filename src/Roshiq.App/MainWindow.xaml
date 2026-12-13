@@ -45,6 +45,8 @@
 
         <!-- 0.33.3: анимированный фон (сетка и частицы) под всеми карточками; мышь не перехватывает -->
         <app:AmbientBackdrop x:Name="Backdrop" Grid.RowSpan="4" />
+        <!-- 0.44.1: новогодняя гирлянда по верхнему краю окна (в сезон или по настройке) -->
+        <app:FestiveGarland x:Name="Garland" Grid.Row="0" Height="26" VerticalAlignment="Top" Panel.ZIndex="5" Visibility="Collapsed" />
 
         <!-- ===== Верхняя панель ===== -->
         <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="32,0">
