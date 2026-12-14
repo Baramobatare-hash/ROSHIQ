@@ -14,7 +14,7 @@ namespace Roshiq.Recommendations;
 /// </summary>
 public sealed class AiExplainClient
 {
-    public const string Endpoint = "https://roshiq-ai.baramobatare.workers.dev/explain";
+    public const string Endpoint = Roshiq.Core.Net.ServerApi.Primary + "/explain";
     /// <summary>Тело запроса без \u-экранирования кириллицы: в несколько раз короче (сервер ограничивает размер).</summary>
     private static readonly JsonSerializerOptions BodyJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly HttpClient _http;
@@ -51,11 +51,15 @@ public sealed class AiExplainClient
         {
             try
             {
-                using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
-                req.Headers.Add("X-Roshiq-Client", _client);
-                using var res = await _http.SendAsync(req, ct).ConfigureAwait(false);
+                var (res, url) = await Roshiq.Core.Net.ServerApi.SendAsync(_http, u =>
+                {
+                    var req = new HttpRequestMessage(HttpMethod.Post, u) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+                    req.Headers.Add("X-Roshiq-Client", _client);
+                    return req;
+                }, "/explain", ct).ConfigureAwait(false);
+                using var resGuard = res;
                 var json = await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-                NetworkLog.Record("POST", Endpoint, ((int)res.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture) + " (ИИ-объяснение матча)");
+                NetworkLog.Record("POST", url, ((int)res.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture) + " (ИИ-объяснение матча)");
                 string? text = null, error = null;
                 try
                 {

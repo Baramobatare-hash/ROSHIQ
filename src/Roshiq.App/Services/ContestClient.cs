@@ -25,8 +25,8 @@ public static class ContestClient
     /// <summary>0.44: последний удачный ответ проверки — для строки конкурса на карточке «Итоги года».</summary>
     public static ContestStatus? Last { get; private set; }
 
-    public const string Endpoint = "https://roshiq-ai.baramobatare.workers.dev/contest/check";
-    public const string SummaryUrl = "https://roshiq-ai.baramobatare.workers.dev/contest";
+    public const string Endpoint = Roshiq.Core.Net.ServerApi.Primary + "/contest/check";
+    public const string SummaryUrl = Roshiq.Core.Net.ServerApi.Primary + "/contest";
     public const string RulesUrl = "https://baramobatare-hash.github.io/ROSHIQ/contest.html";
 
     /// <summary>
@@ -38,8 +38,11 @@ public static class ContestClient
         try
         {
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-            var json = await http.GetStringAsync(SummaryUrl).ConfigureAwait(false);
-            NetworkLog.Record("GET", SummaryUrl, "OK (счётчик конкурса)");
+            var (res, url) = await Roshiq.Core.Net.ServerApi.SendAsync(http, u => new HttpRequestMessage(HttpMethod.Get, u), "/contest").ConfigureAwait(false);
+            using var resGuard = res;
+            res.EnsureSuccessStatusCode();
+            var json = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
+            NetworkLog.Record("GET", url, "OK (счётчик конкурса)");
             using var doc = JsonDocument.Parse(json);
             var r = doc.RootElement;
             int I(string n) => r.TryGetProperty(n, out var v) && v.TryGetInt32(out var x) ? x : 0;
@@ -207,11 +210,15 @@ public static class ContestClient
         {
             var body = JsonSerializer.Serialize(new { account, contact = string.IsNullOrWhiteSpace(contact) ? null : contact.Trim(), v = version, games, pending });
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-            using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
-            req.Headers.Add("X-Roshiq-Client", "desktop/" + version);
-            using var res = await http.SendAsync(req).ConfigureAwait(false);
+            var (res, url) = await Roshiq.Core.Net.ServerApi.SendAsync(http, u =>
+            {
+                var req = new HttpRequestMessage(HttpMethod.Post, u) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+                req.Headers.Add("X-Roshiq-Client", "desktop/" + version);
+                return req;
+            }, "/contest/check").ConfigureAwait(false);
+            using var resGuard = res;
             var json = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
-            NetworkLog.Record("POST", Endpoint, ((int)res.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture) + " (конкурс ачивок)");
+            NetworkLog.Record("POST", url, ((int)res.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture) + " (конкурс ачивок)");
             using var doc = JsonDocument.Parse(json);
             var r = doc.RootElement;
             if (r.TryGetProperty("error", out var err))

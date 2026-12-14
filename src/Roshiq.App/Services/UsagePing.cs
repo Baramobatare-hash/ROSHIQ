@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using Roshiq.Core.Diagnostics;
+using Roshiq.Core.Net;
 using Roshiq.Core.Settings;
 
 namespace Roshiq.App.Services;
@@ -13,7 +14,7 @@ namespace Roshiq.App.Services;
 /// </summary>
 public static class UsagePing
 {
-    public const string Endpoint = "https://roshiq-ai.baramobatare.workers.dev/ping";
+    public const string Endpoint = ServerApi.Primary + "/ping";
     private static int _running;
 
     public static async Task SendAsync(SettingsService settings, string version, string lang)
@@ -32,10 +33,14 @@ public static class UsagePing
             }
             var body = JsonSerializer.Serialize(new { id, v = version, lang });
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-            using var req = new HttpRequestMessage(HttpMethod.Post, Endpoint) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
-            req.Headers.Add("X-Roshiq-Client", "desktop/" + version);
-            using var res = await http.SendAsync(req).ConfigureAwait(false);
-            NetworkLog.Record("POST", Endpoint, ((int)res.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture) + " (анонимная статистика)");
+            var (res, url) = await ServerApi.SendAsync(http, u =>
+            {
+                var req = new HttpRequestMessage(HttpMethod.Post, u) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+                req.Headers.Add("X-Roshiq-Client", "desktop/" + version);
+                return req;
+            }, "/ping").ConfigureAwait(false);
+            using var resGuard = res;
+            NetworkLog.Record("POST", url, ((int)res.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture) + " (анонимная статистика)");
             if (res.IsSuccessStatusCode) settings.Update(s => s.Data.UsagePingUtc = DateTime.UtcNow);
         }
         catch (Exception ex)
