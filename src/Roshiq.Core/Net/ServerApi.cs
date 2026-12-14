@@ -16,7 +16,7 @@ public static class ServerApi
     private static string[] Order => PrimaryDown ? new[] { Fallback, Primary } : new[] { Primary, Fallback };
 
     /// <summary>
-    /// Отправляет запрос на основной адрес, при сетевой ошибке или 502–504 — на запасной.
+    /// Отправляет запрос на основной адрес, при сетевой ошибке или если сервер не отвечает (502–504 не от ROSHIQ) — на запасной.
     /// <paramref name="make"/> создаёт новый запрос для полного адреса (запрос нельзя отправить дважды).
     /// </summary>
     public static async Task<(HttpResponseMessage Response, string Url)> SendAsync(HttpClient http, Func<string, HttpRequestMessage> make,
@@ -31,7 +31,7 @@ public static class ServerApi
             {
                 using var req = make(url);
                 var res = await http.SendAsync(req, ct).ConfigureAwait(false);
-                if (!last && (int)res.StatusCode is 502 or 503 or 504) { MarkDown(order[i]); res.Dispose(); continue; }
+                if (!last && IsDown(res)) { MarkDown(order[i]); res.Dispose(); continue; }
                 if (order[i] == Primary) Interlocked.Exchange(ref _primaryDownUntil, 0);
                 return (res, url);
             }
@@ -41,6 +41,11 @@ public static class ServerApi
             }
         }
     }
+
+    /// <summary>502–504 без JSON — это прокси (Caddy/Cloudflare), а не ответ ROSHIQ: сам сервер лежит.
+    /// Ошибки ROSHIQ (например, «ИИ недоступен») приходят в JSON и обрабатываются вызывающим кодом.</summary>
+    private static bool IsDown(HttpResponseMessage res) =>
+        (int)res.StatusCode is 502 or 503 or 504 && res.Content.Headers.ContentType?.MediaType != "application/json";
 
     private static void MarkDown(string baseUrl)
     {

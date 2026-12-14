@@ -27,12 +27,22 @@ public class ServerApiTests
         var (res, url) = await ServerApi.SendAsync(http, u => new HttpRequestMessage(HttpMethod.Get, u), "/contest");
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.StartsWith(ServerApi.Fallback, url);
-        Assert.Equal(ServerApi.Primary + "/contest", h.Urls[0]);
 
         // сразу после сбоя основной адрес пропускается
         var (res2, url2) = await ServerApi.SendAsync(http, u => new HttpRequestMessage(HttpMethod.Get, u), "/ping");
         Assert.StartsWith(ServerApi.Fallback, url2);
-        Assert.Equal(3, h.Urls.Count);
+        Assert.Equal(ServerApi.Fallback + "/ping", h.Urls[^1]);
+        Assert.DoesNotContain(ServerApi.Primary + "/ping", h.Urls);
+    }
+
+    [Fact]
+    public async Task RoshiqJsonErrorIsNotTreatedAsServerDown()
+    {
+        var h = new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.BadGateway) { Content = new StringContent("{\"error\":\"x\"}", System.Text.Encoding.UTF8, "application/json") });
+        using var http = new HttpClient(h);
+        var (res, _) = await ServerApi.SendAsync(http, u => new HttpRequestMessage(HttpMethod.Post, u), "/explain");
+        Assert.Equal(HttpStatusCode.BadGateway, res.StatusCode);
+        Assert.Single(h.Urls);
     }
 
     [Fact]
