@@ -663,6 +663,21 @@ async function contestSummary(url, env) {
   return new Response(JSON.stringify(body, null, 2), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
+// перенос на свой сервер: все записи KV со сроками жизни (только с ключом CONTEST_KEY)
+async function kvExport(url, env) {
+  if (!env.STATS || !env.CONTEST_KEY || url.searchParams.get('key') !== env.CONTEST_KEY) return json({ error: 'Нужен ключ' }, 403, '');
+  const prefix = url.searchParams.get('prefix') || '';
+  const rows = []; let cursor;
+  do {
+    const r = await env.STATS.list({ prefix, cursor });
+    for (const k of r.keys) {
+      rows.push({ name: k.name, value: await env.STATS.get(k.name), expiration: k.expiration || undefined });
+    }
+    cursor = r.list_complete ? undefined : r.cursor;
+  } while (cursor);
+  return new Response(JSON.stringify(rows), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
@@ -675,6 +690,7 @@ export default {
     // 0.42: анонимный счётчик пользователей (KV-привязка STATS)
     if (url.pathname === '/ping' && request.method === 'POST') return usagePing(request, env);
     if (url.pathname === '/stats') return usageStats(url, env);
+    if (url.pathname === '/admin/export') return kvExport(url, env);
     if (url.pathname === '/contest/check' && request.method === 'POST') return contestCheck(request, env);
     if (url.pathname === '/contest' || url.pathname === '/contest/admin') return contestSummary(url, env);
     if (url.pathname !== '/explain' || request.method !== 'POST') return json({ error: 'Не найдено' }, 404, origin);

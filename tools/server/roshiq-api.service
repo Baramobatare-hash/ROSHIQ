@@ -1,0 +1,23 @@
+[Unit]
+Description=ROSHIQ API (api.roshiq.ru)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=roshiq
+Group=roshiq
+WorkingDirectory=/opt/roshiq
+EnvironmentFile=/etc/roshiq.env
+ExecStart=/usr/bin/node /opt/roshiq/server.mjs
+Restart=always
+RestartSec=3
+# защита: процесс видит только свои папки
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/roshiq
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

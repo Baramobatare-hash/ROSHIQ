@@ -1,0 +1,16 @@
+# api.roshiq.ru — HTTPS сертификат Caddy получит сам (Let's Encrypt), как только DNS укажет на этот сервер
+api.roshiq.ru {
+	encode gzip
+	reverse_proxy 127.0.0.1:8787
+	log {
+		output file /var/log/caddy/api.log {
+			roll_size 10MiB
+			roll_keep 3
+		}
+	}
+}
+
+# проверка по IP до настройки DNS: http://<IP>/server
+http:// {
+	reverse_proxy 127.0.0.1:8787
+}
