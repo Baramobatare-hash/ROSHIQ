@@ -127,6 +127,11 @@ public partial class AchievementsView : UserControl, IRefreshable
         if (host.SteamAccount is not long acc) { ContestStatusText.Text = L.Get("contest_need_steam"); return; }
         var contact = ContestContact.Text.Trim();
         host.Settings.Update(s => s.Data.ContestContact = contact);
+        if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() >= Services.ContestClient.EndUnix)
+        {
+            ContestStatusText.Text = L.Get("contest_ended");
+            return;
+        }
         ContestButton.IsEnabled = false;
         ContestStatusText.Text = L.Get("contest_checking");
         try
@@ -135,12 +140,12 @@ public partial class AchievementsView : UserControl, IRefreshable
             ContestItems.Children.Clear();
             if (st == null)
             {
-                ContestStatusText.Text = starts is DateTime s0 ? L.Format("contest_not_started", s0.ToLocalTime().ToString("d MMMM", Culture(L)))
+                ContestStatusText.Text = starts is DateTime s0 ? L.Format("contest_not_started", s0.AddHours(3).ToString("d MMMM yyyy, HH:mm", Culture(L)) + " MSK")
                     : L.Format("contest_error", error ?? L.Get("ai_err_net"));
                 return;
             }
             var lines = new List<string> { L.Format("contest_result", st.Done, st.Total, st.Matches) };
-            if (st.Completed) lines.Add(L.Format("contest_completed", st.EndUtc.ToLocalTime().ToString("d MMMM", Culture(L))));
+            if (st.Completed) lines.Add(L.Format("contest_completed", st.EndUtc.AddHours(3).ToString("d MMMM", Culture(L))));
             else if (st.Registered) lines.Add(L.Get("contest_registered"));
             else lines.Add(L.Get("contest_need_contact"));
             if (st.Matches == 0) lines.Add(L.Get("contest_no_matches"));

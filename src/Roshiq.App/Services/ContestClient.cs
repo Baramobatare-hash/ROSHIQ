@@ -27,7 +27,7 @@ public static class ContestClient
 
     public const string Endpoint = Roshiq.Core.Net.ServerApi.Primary + "/contest/check";
     public const string SummaryUrl = Roshiq.Core.Net.ServerApi.Primary + "/contest";
-    public const string RulesUrl = "https://baramobatare-hash.github.io/ROSHIQ/contest.html";
+    public const string RulesUrl = "https://roshiq.ru/contest.html";
 
     /// <summary>
     /// 0.44: публичный счётчик конкурса (без ников и аккаунтов): участники с ником, собравшие все 10, и все, кто проверял прогресс.
@@ -46,6 +46,7 @@ public static class ContestClient
             using var doc = JsonDocument.Parse(json);
             var r = doc.RootElement;
             int I(string n) => r.TryGetProperty(n, out var v) && v.TryGetInt32(out var x) ? x : 0;
+            if (!CurrentPeriod(r)) return null;
             return (I("participants"), I("completed"), I("checked"));
         }
         catch (Exception ex)
@@ -57,8 +58,22 @@ public static class ContestClient
 
     // ---------------------------------------------------------------- 0.44.1: факты матчей с компьютера игрока
 
-    private static readonly long StartUnix = new DateTimeOffset(2026, 12, 12, 0, 0, 0, TimeSpan.FromHours(3)).ToUnixTimeSeconds();
-    private static readonly long EndUnix = new DateTimeOffset(2027, 1, 12, 0, 0, 0, TimeSpan.FromHours(3)).ToUnixTimeSeconds();
+    private static readonly long StartUnix = new DateTimeOffset(2026, 12, 15, 15, 0, 0, TimeSpan.FromHours(3)).ToUnixTimeSeconds();
+    internal static readonly long EndUnix = new DateTimeOffset(2027, 1, 16, 0, 0, 0, TimeSpan.FromHours(3)).ToUnixTimeSeconds();
+    private static bool CurrentPeriod(JsonElement summary) =>
+        summary.GetProperty("start").GetDateTimeOffset().ToUnixTimeSeconds() == StartUnix &&
+        summary.GetProperty("end").GetDateTimeOffset().ToUnixTimeSeconds() == EndUnix;
+
+    private static async Task<bool> CheckFallbackAsync(HttpClient http)
+    {
+        var url = Roshiq.Core.Net.ServerApi.Fallback + "/contest";
+        using var reply = await http.GetAsync(url).ConfigureAwait(false);
+        reply.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await reply.Content.ReadAsStringAsync().ConfigureAwait(false));
+        NetworkLog.Record("GET", url, "OK (сроки конкурса)");
+        return CurrentPeriod(doc.RootElement);
+    }
+
     private const int RapierId = 133;
     /// <summary>Сколько полных матчей грузим за одно нажатие (для «Линия — не кладбище»); остальные — в следующий раз.</summary>
     private const int MaxDetails = 40;
@@ -215,7 +230,7 @@ public static class ContestClient
                 var req = new HttpRequestMessage(HttpMethod.Post, u) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
                 req.Headers.Add("X-Roshiq-Client", "desktop/" + version);
                 return req;
-            }, "/contest/check").ConfigureAwait(false);
+            }, "/contest/check", acceptFallback: CheckFallbackAsync).ConfigureAwait(false);
             using var resGuard = res;
             var json = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
             NetworkLog.Record("POST", url, ((int)res.StatusCode).ToString(System.Globalization.CultureInfo.InvariantCulture) + " (конкурс ачивок)");

@@ -22,8 +22,8 @@ public static class YearCard
     public const int Height = 1350;
     private const double Scale = 2.0;
     public const string ChannelLink = "https://t.me/ROSHIQHELP";
-    /// <summary>Последний день конкурса ачивок (по местному времени): после него строки конкурса на карточке нет.</summary>
-    private static readonly DateTime ContestEndLocal = new(2027, 1, 12);
+    /// <summary>Конец конкурса по московскому времени.</summary>
+    private static readonly DateTimeOffset ContestEnd = DateTimeOffset.FromUnixTimeSeconds(Services.ContestClient.EndUnix);
 
     private static readonly Color Orange = Color.FromRgb(0xFF, 0x8A, 0x3D);
     private static readonly Color Gold = Color.FromRgb(0xFF, 0xCD, 0x60);
@@ -154,7 +154,7 @@ public static class YearCard
             foot.Children.Add(qr);
         }
         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
-        if (DateTime.Now < ContestEndLocal)
+        if (DateTimeOffset.UtcNow < ContestEnd)
         {
             var c = Services.ContestClient.Last;
             left.Children.Add(new TextBlock

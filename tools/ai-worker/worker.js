@@ -509,8 +509,8 @@ async function usageStats(url, env) {
 // GET /contest — публичная сводка (сколько участников, сколько собрали всё, сколько проверяли прогресс), без ников.
 // GET /contest/admin?key=<CONTEST_KEY> — список участников с контактами (для розыгрыша).
 const CONTEST = {
-  start: Date.parse('2026-12-12T00:00:00+03:00') / 1000,
-  end: Date.parse('2027-01-12T00:00:00+03:00') / 1000,
+  start: Date.parse('2026-12-15T15:00:00+03:00') / 1000,
+  end: Date.parse('2027-01-16T00:00:00+03:00') / 1000,
   prize: 4000,
   ids: ['first_win', 'wins_10', 'careful_5', 'deathless', 'farmer', 'butcher', 'break_win', 'safe_lane_5', 'bkb_5', 'rapier_loss'],
   targets: { first_win: 1, wins_10: 10, careful_5: 5, deathless: 1, farmer: 1, butcher: 1, break_win: 1, safe_lane_5: 5, bkb_5: 5, rapier_loss: 1 },
@@ -584,6 +584,7 @@ async function contestCheck(request, env) {
   if (!Number.isInteger(acc) || acc <= 0 || acc > 4294967295) return json({ error: 'Нужен привязанный Steam-аккаунт' }, 400, '');
   const contact = typeof b.contact === 'string' ? b.contact.trim().slice(0, 64) : '';
   const now = Math.floor(Date.now() / 1000);
+  if (now >= CONTEST.end) return json({ error: 'Приём заявок завершён', end: CONTEST.end }, 200, '');
   if (now < CONTEST.start) return json({ error: 'Конкурс ещё не начался', start: CONTEST.start, end: CONTEST.end }, 200, '');
   // 0.44.1: OpenDota часто не пускает адреса Cloudflare (429), поэтому матчи скачивает программа с компьютера игрока
   // и присылает готовые факты. Для победителей номера матчей сохраняются (proof) — их проверяем вручную перед розыгрышем.
@@ -635,8 +636,8 @@ async function contestFinish(env, acc, contact, b, now, games, pending, src, unp
   await env.STATS.put(`seen:${acc}`, '1', { expirationTtl: 60 * 86400 });
   if (contact || prev) {
     const entry = {
-      contact: contact || prev.contact, done, total: CONTEST.ids.length, completed: completed || !!(prev && prev.completed),
-      completedAt: (prev && prev.completedAt) || (completed ? now : null), checked: now, v: String(b.v || '').slice(0, 12), src,
+      contact: contact || prev.contact, done, total: CONTEST.ids.length, completed: completed || !!(prev && prev.completedAt >= CONTEST.start && prev.completed),
+      completedAt: (prev && prev.completedAt >= CONTEST.start && prev.completedAt) || (completed ? now : null), checked: now, v: String(b.v || '').slice(0, 12), src,
       proof: Object.fromEntries(CONTEST.ids.filter(id => res[id].done).map(id => [id, res[id].mid])),
     };
     await env.STATS.put(key, JSON.stringify(entry));
@@ -655,7 +656,10 @@ async function contestSummary(url, env) {
   const keys = await listAll(env, 'c:');
   const checked = (await listAll(env, 'seen:')).length;
   const entries = [];
-  for (const k of keys) { const e = JSON.parse((await env.STATS.get(k)) || 'null'); if (e) entries.push({ account: k.slice(2), ...e }); }
+  for (const k of keys) { const e = JSON.parse((await env.STATS.get(k)) || 'null'); if (e) {
+    if (e.checked < CONTEST.start) Object.assign(e, {done:0, completed:false, completedAt:null, proof:{}});
+    entries.push({ account: k.slice(2), ...e });
+  } }
   const body = admin
     ? { participants: entries.length, checked, completed: entries.filter(e => e.completed).sort((a, b) => a.completedAt - b.completedAt), others: entries.filter(e => !e.completed).sort((a, b) => b.done - a.done) }
     : { start: new Date(CONTEST.start * 1000).toISOString(), end: new Date(CONTEST.end * 1000).toISOString(), prize: CONTEST.prize,

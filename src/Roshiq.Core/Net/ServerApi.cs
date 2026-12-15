@@ -20,7 +20,7 @@ public static class ServerApi
     /// <paramref name="make"/> создаёт новый запрос для полного адреса (запрос нельзя отправить дважды).
     /// </summary>
     public static async Task<(HttpResponseMessage Response, string Url)> SendAsync(HttpClient http, Func<string, HttpRequestMessage> make,
-        string path, CancellationToken ct = default)
+        string path, CancellationToken ct = default, Func<HttpClient, Task<bool>>? acceptFallback = null)
     {
         var order = Order;
         for (int i = 0; ; i++)
@@ -29,6 +29,8 @@ public static class ServerApi
             bool last = i == order.Length - 1;
             try
             {
+                if (order[i] == Fallback && acceptFallback != null && !await acceptFallback(http).ConfigureAwait(false))
+                    throw new HttpRequestException("Contest dates differ on the fallback server.");
                 using var req = make(url);
                 var res = await http.SendAsync(req, ct).ConfigureAwait(false);
                 if (!last && IsDown(res)) { MarkDown(order[i]); res.Dispose(); continue; }
