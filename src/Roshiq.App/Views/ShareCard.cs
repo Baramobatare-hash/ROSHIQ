@@ -22,9 +22,9 @@ public static class ShareCard
     public const int Width = 1200;
     public const int Height = 630;
     private const double Scale = 2.0;
-    public const string SiteUrl = "baramobatare-hash.github.io/ROSHIQ";
+    public const string SiteUrl = "roshiq.ru";
     /// <summary>0.39: адрес в QR-коде и в ссылке для Telegram.</summary>
-    public const string SiteLink = "https://baramobatare-hash.github.io/ROSHIQ/";
+    public const string SiteLink = "https://roshiq.ru/";
 
     private static readonly Color Bg = Color.FromRgb(0x16, 0x14, 0x12);
     private static readonly Color PanelBg = Color.FromRgb(0x22, 0x1F, 0x1C);

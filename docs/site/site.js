@@ -28,7 +28,7 @@ document.addEventListener('click',function(e){
 var langBtn=document.getElementById('lang');
 var RU_LANGS=/^(ru|uk|be|kk|ky|tg|uz|tk|hy|az|ka|mn)\b/i;
 var BOT=/bot|crawl|spider|slurp|yandex|google|bing|lighthouse|headless/i.test(navigator.userAgent||'');
-var SITE='https://baramobatare-hash.github.io/ROSHIQ/';
+var SITE='https://roshiq.ru/';
 function storedLang(){try{return localStorage.getItem('roshiq-site-lang')}catch(_){return null}}
 function browserLang(){
   if(BOT)return null;

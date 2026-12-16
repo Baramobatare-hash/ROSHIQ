@@ -6,11 +6,11 @@ ROSHIQ is a free, open-source (MIT) Dota 2 assistant for Windows 10/11: in-game 
 
 ## Основное
 
-- [Сайт](https://baramobatare-hash.github.io/ROSHIQ/): что умеет программа и скриншоты
+- [Сайт](https://roshiq.ru/): что умеет программа и скриншоты
 - [Скачать](https://github.com/Baramobatare-hash/ROSHIQ/releases/latest): установщик и портативная версия для Windows
 - [Исходный код на GitHub](https://github.com/Baramobatare-hash/ROSHIQ)
-- [Помощь и частые вопросы](https://baramobatare-hash.github.io/ROSHIQ/help.html)
-- [Что видит программа и безопасность](https://baramobatare-hash.github.io/ROSHIQ/transparency.html)
+- [Помощь и частые вопросы](https://roshiq.ru/help.html)
+- [Что видит программа и безопасность](https://roshiq.ru/transparency.html)
 
 ## Сообщество
 
