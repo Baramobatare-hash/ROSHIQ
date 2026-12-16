@@ -50,6 +50,10 @@
   <ItemGroup>
     <Content Include="Assets\Tessdata\*.traineddata" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="tessdata\%(Filename)%(Extension)" />
     <Content Include="Assets\Tessdata\LICENSE.txt;Assets\Tessdata\SOURCES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="tessdata\%(Filename)%(Extension)" />
+    <!-- 0.45: ffmpeg для клипов — отдельная программа рядом с Roshiq.exe (скачивает tools\fetch-ffmpeg.ps1, вызывается из build.ps1) -->
+    <Content Include="Assets\ffmpeg\ffmpeg.exe" Condition="Exists('Assets\ffmpeg\ffmpeg.exe')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="ffmpeg\ffmpeg.exe" />
+    <Content Include="Assets\ffmpeg\LICENSE.txt" Condition="Exists('Assets\ffmpeg\LICENSE.txt')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="ffmpeg\LICENSE.txt" />
+    <Content Include="Assets\ffmpeg-NOTICE.txt" Condition="Exists('Assets\ffmpeg\ffmpeg.exe')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="ffmpeg\NOTICE.txt" />
   </ItemGroup>
   <!-- The OCR wrapper locates its native DLLs relative to Tesseract.dll; it needs a real on-disk assembly path. -->
   <Target Name="KeepTesseractFilesBesideExe" BeforeTargets="_ComputeFilesToBundle">

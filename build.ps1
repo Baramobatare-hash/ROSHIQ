@@ -128,6 +128,9 @@ try { & (Join-Path $PSScriptRoot 'tools\fetch-hero-art.ps1') 2>&1 | Tee-Object -
 catch { Write-Host "Портреты не обновлены: $($_.Exception.Message)" -ForegroundColor Yellow }
 $global:LASTEXITCODE = 0
 
+# ffmpeg для клипов встраивается в программу (игрокам ничего не нужно докачивать). Без него сборку не продолжаем
+Step "ffmpeg для клипов" { & (Join-Path $PSScriptRoot 'tools\fetch-ffmpeg.ps1') }
+
 Step "Восстановление пакетов" { dotnet restore Roshiq.sln }
 Step "Сборка (Release)" { dotnet build Roshiq.sln -c Release --no-restore }
 

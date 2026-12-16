@@ -8,8 +8,8 @@ using Roshiq.Core.Diagnostics;
 namespace Roshiq.App.Services;
 
 /// <summary>
-/// 0.45: ffmpeg для клипов. В установщик не входит (это ~110 МБ): скачивается один раз, когда игрок включает клипы.
-/// Берём официальную сборку для Windows с gyan.dev и проверяем SHA-256 архива — подменённый файл не запустится.
+/// 0.45: ffmpeg для клипов. В релизах он встроен в программу (папка ffmpeg рядом с Roshiq.exe) — игрокам ничего не нужно докачивать.
+/// Загрузка ниже — запасной путь для сборок без него: официальная сборка с gyan.dev с проверкой SHA-256 архива.
 /// </summary>
 public static class FfmpegTool
 {
@@ -23,10 +23,13 @@ public static class FfmpegTool
         "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
     };
 
-    /// <summary>%LocalAppData%\Roshiq\tools — не в роуминге: файл большой и привязан к компьютеру.</summary>
+    /// <summary>ffmpeg, встроенный в программу (лежит рядом с Roshiq.exe, кладёт build.ps1). Обычный путь в релизах.</summary>
+    public static string BundledPath => Path.Combine(AppContext.BaseDirectory, "ffmpeg", "ffmpeg.exe");
+    /// <summary>Запасной путь для сборок без встроенного ffmpeg: %LocalAppData%\Roshiq\tools (не роуминг — файл большой).</summary>
     public static string ToolsDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Roshiq", "tools");
-    public static string ExePath => Path.Combine(ToolsDir, "ffmpeg.exe");
-    public static bool Installed => File.Exists(ExePath);
+    private static string DownloadedPath => Path.Combine(ToolsDir, "ffmpeg.exe");
+    public static string ExePath => File.Exists(BundledPath) ? BundledPath : DownloadedPath;
+    public static bool Installed => File.Exists(BundledPath) || File.Exists(DownloadedPath);
 
     /// <summary>Скачать, проверить и распаковать. progress — доля 0..1 (или -1, если размер неизвестен).</summary>
     public static async Task InstallAsync(IProgress<double>? progress, CancellationToken ct)
@@ -96,14 +99,14 @@ public static class FfmpegTool
         using var archive = ZipFile.OpenRead(zip);
         var entry = archive.Entries.FirstOrDefault(e => e.FullName.EndsWith("/bin/ffmpeg.exe", StringComparison.OrdinalIgnoreCase))
                     ?? throw new InvalidDataException("ffmpeg.exe not found in archive");
-        var tmp = ExePath + ".tmp";
+        var tmp = DownloadedPath + ".tmp";
         entry.ExtractToFile(tmp, overwrite: true);
-        File.Move(tmp, ExePath, overwrite: true);
+        File.Move(tmp, DownloadedPath, overwrite: true);
     }
 
     public static void Uninstall()
     {
-        try { if (File.Exists(ExePath)) File.Delete(ExePath); } catch (Exception ex) { Log.Warn("Клипы: не удалось удалить ffmpeg: " + ex.Message); }
+        try { if (File.Exists(DownloadedPath)) File.Delete(DownloadedPath); } catch (Exception ex) { Log.Warn("Клипы: не удалось удалить ffmpeg: " + ex.Message); }
     }
 
     /// <summary>Запуск ffmpeg без окна; возвращает код выхода и хвост stderr.</summary>

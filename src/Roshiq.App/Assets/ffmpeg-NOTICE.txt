@@ -1,0 +1,10 @@
+ffmpeg.exe в этой папке — отдельная программа FFmpeg 9.1 (сборка «essentials» с https://www.gyan.dev/ffmpeg/builds/),
+без изменений. ROSHIQ запускает её как отдельный процесс для записи клипов.
+
+FFmpeg распространяется по лицензии GNU GPL версии 3 (текст — в LICENSE.txt рядом).
+Исходный код FFmpeg 9.1: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+Сборочные скрипты и исходники библиотек этой сборки: https://www.gyan.dev/ffmpeg/builds/ и https://github.com/GyanD/codexffmpeg
+
+ffmpeg.exe in this folder is FFmpeg 9.1, an unmodified separate program ("essentials" build from https://www.gyan.dev/ffmpeg/builds/).
+ROSHIQ runs it as a separate process to record clips. FFmpeg is licensed under the GNU GPL v3 (see LICENSE.txt next to it).
+Source: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz

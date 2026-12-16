@@ -25,3 +25,6 @@ docs/site/screens/*-new.png
 install.log
 update-local.log
 tools/workflow/
+
+# ffmpeg для клипов скачивается при сборке (tools/fetch-ffmpeg.ps1)
+src/Roshiq.App/Assets/ffmpeg/
