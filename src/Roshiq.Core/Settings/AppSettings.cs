@@ -52,6 +52,8 @@ public sealed class AppSettings
     public SoundSettings Sounds { get; set; } = new();
     /// <summary>0.36: режим для стримеров — оверлей для OBS и скрытие ника.</summary>
     public StreamerSettings Streamer { get; set; } = new();
+    /// <summary>0.45: клипы — запись последних секунд игры по горячей клавише.</summary>
+    public ClipSettings Clips { get; set; } = new();
     /// <summary>Пройден мастер первого запуска (1). 0 — ещё нет.</summary>
     public int SetupVersion { get; set; }
     /// <summary>Версия ROSHIQ, для которой уже показано окно «Что нового».</summary>
@@ -114,6 +116,8 @@ public sealed class AppSettings
         Vision.Normalize();
         Streamer ??= new();
         Streamer.Normalize(Gsi.Port);
+        Clips ??= new();
+        Clips.Normalize();
         return this;
     }
 }
@@ -140,6 +144,8 @@ public sealed class OverlaySettings
     public string SkipItemHotkey { get; set; } = "Ctrl+F9";
     /// <summary>Вернуть последний пропущенный предмет.</summary>
     public string UndoSkipHotkey { get; set; } = "Ctrl+Shift+F9";
+    /// <summary>0.45: сохранить клип — последние секунды игры.</summary>
+    public string ClipHotkey { get; set; } = "Ctrl+F10";
     public string TargetProcess { get; set; } = "dota2";
     public bool HideWhenGameNotFocused { get; set; } = false;
     /// <summary>Положение панели для каждого разрешения окна игры ("2560x1440" → прямоугольник).</summary>
@@ -166,6 +172,7 @@ public sealed class OverlaySettings
         if (string.IsNullOrWhiteSpace(GlyphHotkey)) GlyphHotkey = "Ctrl+Shift+G";
         if (string.IsNullOrWhiteSpace(SkipItemHotkey)) SkipItemHotkey = "Ctrl+F9";
         if (string.IsNullOrWhiteSpace(UndoSkipHotkey)) UndoSkipHotkey = "Ctrl+Shift+F9";
+        if (string.IsNullOrWhiteSpace(ClipHotkey)) ClipHotkey = "Ctrl+F10";
         Scale = Math.Clamp(double.IsFinite(Scale) ? Scale : 1.0, 0.8, 2.0);
         if (string.IsNullOrWhiteSpace(TargetProcess)) TargetProcess = "dota2";
         if (!Enum.IsDefined(Mode)) Mode = OverlayMode.Minimal;
@@ -522,5 +529,34 @@ public static class HintPresets
         if (full) s.Timers.Disabled.Clear();
         else if (minimal) s.Timers.Disabled = new() { "lotus", "daynight", "water_rune", "wisdom_rune", "stack" };
         else s.Timers.Disabled = new() { "lotus", "daynight", "water_rune" };
+    }
+}
+
+/// <summary>0.45: клипы. Пока Dota 2 запущена, программа держит в памяти диска последние секунды игры
+/// и сохраняет их в файл только по горячей клавише. Сама по себе ничего не сохраняет.</summary>
+public sealed class ClipSettings
+{
+    public static readonly int[] Lengths = { 15, 30, 45, 60, 90, 120 };
+
+    public bool Enabled { get; set; }
+    /// <summary>Длина клипа в секундах: сколько последних секунд сохранить по клавише.</summary>
+    public int LengthSec { get; set; } = 30;
+    public int Fps { get; set; } = 60;
+    /// <summary>Качество: 0 — экономное, 1 — обычное, 2 — высокое.</summary>
+    public int Quality { get; set; } = 1;
+    /// <summary>Записывать звук игры (всё, что слышно в колонках или наушниках).</summary>
+    public bool Audio { get; set; } = true;
+    /// <summary>Папка для клипов; пусто — «Видео\ROSHIQ».</summary>
+    public string? Folder { get; set; }
+    /// <summary>Кодировщик, который прошёл проверку на этом компьютере (h264_nvenc, h264_amf, h264_qsv, h264_mf).</summary>
+    public string? Encoder { get; set; }
+
+    public void Normalize()
+    {
+        if (!Lengths.Contains(LengthSec)) LengthSec = 30;
+        if (Fps != 30 && Fps != 60) Fps = 60;
+        Quality = Math.Clamp(Quality, 0, 2);
+        if (string.IsNullOrWhiteSpace(Folder)) Folder = null;
+        if (Encoder is not ("h264_nvenc" or "h264_amf" or "h264_qsv" or "h264_mf")) Encoder = null;
     }
 }

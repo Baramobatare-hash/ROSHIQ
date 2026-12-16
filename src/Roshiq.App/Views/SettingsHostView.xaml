@@ -17,6 +17,9 @@
             <RadioButton x:Name="TabKeys" Style="{StaticResource TabSegment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="keys">
                 <TextBlock Text="{app:T set_tab_keys}" />
             </RadioButton>
+            <RadioButton x:Name="TabClips" Style="{StaticResource TabSegment}" GroupName="SettingsTabs" Checked="Tab_Checked" Tag="clips">
+                <TextBlock Text="{app:T set_tab_clips}" />
+            </RadioButton>
         </StackPanel>
         </Border>
         <ContentControl x:Name="TabHost" Focusable="False" />

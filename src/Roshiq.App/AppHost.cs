@@ -28,6 +28,11 @@ public sealed class AppHost : IDisposable
     private string _lastDetailsHotkey = "";
     private string _lastRoshanHotkey = "";
     private string _lastGlyphHotkey = "";
+    private string _lastHotkeySig = "";
+
+    /// <summary>Остальные клавиши (сборка, клипы) и включение клипов: при изменении — перерегистрация.</summary>
+    private static string HotkeySignature(AppSettings s) =>
+        string.Join("|", s.Overlay.SkipItemHotkey, s.Overlay.UndoSkipHotkey, s.Overlay.ClipHotkey, s.Clips.Enabled);
     private readonly TimerAnnouncer _timerAnnouncer = new();
     private readonly MatchRecorder _recorder = new();
     private readonly HashSet<int> _notedEnemies = new();
@@ -126,6 +131,9 @@ public sealed class AppHost : IDisposable
         Overlay.EnemyGlyphMarked += (_, _) => _dispatcher.InvokeAsync(ToggleGlyphMark);
         Overlay.SkipItemRequested += (_, _) => _dispatcher.InvokeAsync(() => SkipNextItem());
         Overlay.UndoSkipRequested += (_, _) => _dispatcher.InvokeAsync(() => UndoSkipItem());
+        Clips = new ClipService(Settings, () => CurrentHero?.DisplayName(Loc.Instance.Language), a => _dispatcher.Invoke(a));
+        Overlay.ClipRequested += (_, _) => Clips.RequestSave();
+        Clips.Saved += (_, r) => _dispatcher.InvokeAsync(() => OnClipSaved(r));
 
         _tick = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
         _tick.Tick += (_, _) => OnTick();
@@ -321,6 +329,18 @@ public sealed class AppHost : IDisposable
     public VisionService Vision { get; }
     /// <summary>Звуки уведомлений (по желанию).</summary>
     public SoundService Sound { get; }
+    /// <summary>0.45: запись клипов по горячей клавише.</summary>
+    public ClipService Clips { get; }
+
+    /// <summary>Клип сохранён или не получился — короткое сообщение поверх игры.</summary>
+    private void OnClipSaved(ClipSaveResult r)
+    {
+        var L = Loc.Instance;
+        var text = r.Ok
+            ? L.Format("clip_saved_toast", r.Seconds, Path.GetFileName(Path.GetDirectoryName(r.Path) ?? ""))
+            : L.Get(r.ErrorKey ?? "clip_err_save");
+        Overlay.ShowToast(L.Get("clip_toast_header").ToUpperInvariant(), text, warning: !r.Ok);
+    }
     public ProcessMonitor Monitor { get; }
     public GsiServer? Gsi { get; private set; }
     public ItemCostCache Costs { get; }
@@ -437,6 +457,7 @@ public sealed class AppHost : IDisposable
         _lastDetailsHotkey = Settings.Current.Overlay.DetailsHotkey;
         _lastRoshanHotkey = Settings.Current.Overlay.RoshanHotkey;
         _lastGlyphHotkey = Settings.Current.Overlay.GlyphHotkey;
+        _lastHotkeySig = HotkeySignature(Settings.Current);
         RestartGsiIfNeeded(force: true);
         RecomputeBuild();
         _tick.Start();
@@ -818,9 +839,11 @@ public sealed class AppHost : IDisposable
         Loc.Instance.Language = s.Language;
         Reminders.ApplySettings(s.Notifications);
         ApplyPool();
+        var hotkeySig = HotkeySignature(s);
         if (s.Overlay.ToggleHotkey != _lastToggleHotkey || s.Overlay.EditHotkey != _lastEditHotkey || s.Overlay.DetailsHotkey != _lastDetailsHotkey
-            || s.Overlay.RoshanHotkey != _lastRoshanHotkey || s.Overlay.GlyphHotkey != _lastGlyphHotkey)
+            || s.Overlay.RoshanHotkey != _lastRoshanHotkey || s.Overlay.GlyphHotkey != _lastGlyphHotkey || hotkeySig != _lastHotkeySig)
         {
+            _lastHotkeySig = hotkeySig;
             _lastRoshanHotkey = s.Overlay.RoshanHotkey;
             _lastGlyphHotkey = s.Overlay.GlyphHotkey;
             _lastDetailsHotkey = s.Overlay.DetailsHotkey;
@@ -2802,6 +2825,7 @@ public sealed class AppHost : IDisposable
         catch { }
         try { Settings.Save(); } catch { }
         Gsi?.Dispose();
+        try { Clips.Dispose(); } catch { }
         Overlay.Dispose();
     }
 }

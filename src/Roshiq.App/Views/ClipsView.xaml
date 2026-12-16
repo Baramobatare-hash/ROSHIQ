@@ -1,0 +1,75 @@
+<UserControl x:Class="Roshiq.App.Views.ClipsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:Roshiq.App">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,6,20">
+            <TextBlock Text="{app:T clip_intro}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+            <!-- Включение и состояние -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T clip_title, Upper=True}" /></TextBlock>
+                    <CheckBox x:Name="EnabledBox" Content="{app:T clip_enable}" Checked="Enabled_Changed" Unchecked="Enabled_Changed" />
+                    <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="0,10,0,0" />
+                    <StackPanel x:Name="InstallPanel" Margin="0,10,0,0">
+                        <TextBlock Text="{app:T clip_need_ffmpeg}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="InstallButton" Content="{app:T clip_install}" Click="Install_Click" />
+                            <Button x:Name="CancelInstallButton" Style="{StaticResource GhostButton}" Content="{app:T cancel}" Click="CancelInstall_Click" Margin="8,0,0,0" />
+                        </StackPanel>
+                        <ProgressBar x:Name="InstallBar" Height="6" Maximum="1" Margin="0,10,0,0" Width="360" HorizontalAlignment="Left" />
+                    </StackPanel>
+                    <Button x:Name="RecheckButton" Style="{StaticResource GhostButton}" Content="{app:T clip_recheck}" Click="Recheck_Click" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Что сохранять -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T clip_what, Upper=True}" /></TextBlock>
+                    <TextBlock Text="{app:T clip_length}" Style="{StaticResource FieldLabel}" />
+                    <WrapPanel x:Name="LengthPanel" Margin="0,0,0,12" />
+                    <TextBlock Text="{app:T clip_quality}" Style="{StaticResource FieldLabel}" />
+                    <WrapPanel Margin="0,0,0,12">
+                        <RadioButton x:Name="Q0" Style="{StaticResource Segment}" GroupName="ClipQ" Content="{app:T clip_q0}" Checked="Options_Changed" />
+                        <RadioButton x:Name="Q1" Style="{StaticResource Segment}" GroupName="ClipQ" Content="{app:T clip_q1}" Checked="Options_Changed" />
+                        <RadioButton x:Name="Q2" Style="{StaticResource Segment}" GroupName="ClipQ" Content="{app:T clip_q2}" Checked="Options_Changed" />
+                    </WrapPanel>
+                    <TextBlock Text="{app:T clip_fps}" Style="{StaticResource FieldLabel}" />
+                    <WrapPanel Margin="0,0,0,12">
+                        <RadioButton x:Name="Fps30" Style="{StaticResource Segment}" GroupName="ClipFps" Content="30" Checked="Options_Changed" />
+                        <RadioButton x:Name="Fps60" Style="{StaticResource Segment}" GroupName="ClipFps" Content="60" Checked="Options_Changed" />
+                    </WrapPanel>
+                    <CheckBox x:Name="AudioBox" Content="{app:T clip_audio}" Checked="Options_Changed" Unchecked="Options_Changed" />
+                    <TextBlock Text="{app:T clip_audio_hint}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="24,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Клавиша и папка -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T clip_where, Upper=True}" /></TextBlock>
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{app:T kb_open}" Click="OpenKeys_Click" VerticalAlignment="Center" />
+                        <TextBlock x:Name="HotkeyText" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Text="{app:T clip_folder}" Style="{StaticResource FieldLabel}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{app:T clip_folder_open}" Click="OpenFolder_Click" Margin="8,0,0,0" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{app:T clip_folder_pick}" Click="PickFolder_Click" Margin="8,0,0,0" />
+                        <TextBox x:Name="FolderBox" IsReadOnly="True" FontFamily="{StaticResource MonoFont}" />
+                    </DockPanel>
+                    <TextBlock Text="{app:T clip_privacy}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

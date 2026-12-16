@@ -66,6 +66,16 @@
                     </UniformGrid>
                 </StackPanel>
             </Border>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource CardTitle}"><Run Text="{app:T kb_group_clips, Upper=True}" /></TextBlock>
+                    <StackPanel HorizontalAlignment="Left" Width="220">
+                        <TextBlock Text="{app:T ov_hotkey_clip}" Style="{StaticResource FieldLabel}" />
+                        <v:HotkeyBox x:Name="ClipHotkey" FontFamily="{StaticResource MonoFont}" />
+                    </StackPanel>
+                    <TextBlock Text="{app:T kb_clip_hint}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
             <DockPanel Margin="0,4,0,0">
                 <Button DockPanel.Dock="Left" Content="{app:T save}" Click="Save_Click" />
                 <Button DockPanel.Dock="Left" Style="{StaticResource GhostButton}" Content="{app:T hk_reset}" Click="Reset_Click" Margin="8,0,0,0" />

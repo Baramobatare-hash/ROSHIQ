@@ -23,6 +23,7 @@ public partial class KeybindsView : UserControl, IRefreshable
         yield return ("undo", UndoSkipHotkey, o => o.UndoSkipHotkey, (o, v) => o.UndoSkipHotkey = v);
         yield return ("roshan", RoshanHotkey, o => o.RoshanHotkey, (o, v) => o.RoshanHotkey = v);
         yield return ("glyph", GlyphHotkey, o => o.GlyphHotkey, (o, v) => o.GlyphHotkey = v);
+        yield return ("clip", ClipHotkey, o => o.ClipHotkey, (o, v) => o.ClipHotkey = v);
     }
 
     public void Refresh()

@@ -16,6 +16,8 @@
     <PackageReference Include="Velopack" Version="1.2.161" />
     <!-- 0.39: QR-код со ссылкой на сайт на карточке «Поделиться» (MIT) -->
     <PackageReference Include="QRCoder" Version="1.6.0" />
+    <!-- 0.45: звук игры для клипов (WASAPI loopback), MIT -->
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <ProjectReference Include="..\Roshiq.Core\Roshiq.Core.csproj" />
     <ProjectReference Include="..\Roshiq.Data\Roshiq.Data.csproj" />
     <ProjectReference Include="..\Roshiq.Draft\Roshiq.Draft.csproj" />

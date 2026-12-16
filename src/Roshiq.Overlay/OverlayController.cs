@@ -70,6 +70,10 @@ public sealed class OverlayController : IDisposable
     public event EventHandler? SkipItemRequested;
     /// <summary>Нажата клавиша «Вернуть пропущенный предмет».</summary>
     public event EventHandler? UndoSkipRequested;
+    /// <summary>0.45: игрок нажал клавишу «Сохранить клип».</summary>
+    public event EventHandler? ClipRequested;
+    /// <summary>Клавиша клипа зарегистрирована (false — занята другой программой).</summary>
+    public bool ClipHotkeyOk { get; private set; }
 
     public event EventHandler? StateChanged;
     public event EventHandler? DraftRoleRequested;
@@ -103,6 +107,13 @@ public sealed class OverlayController : IDisposable
             if (!GlyphHotkeyOk) failed.Add(o.GlyphHotkey);
             if (!_hotkeys.Register(o.SkipItemHotkey, () => SkipItemRequested?.Invoke(this, EventArgs.Empty))) failed.Add(o.SkipItemHotkey);
             if (!_hotkeys.Register(o.UndoSkipHotkey, () => UndoSkipRequested?.Invoke(this, EventArgs.Empty))) failed.Add(o.UndoSkipHotkey);
+            // клавишу клипа занимаем, только когда клипы включены: иначе она не нужна и может мешать другим программам
+            ClipHotkeyOk = false;
+            if (_settings.Current.Clips.Enabled)
+            {
+                ClipHotkeyOk = _hotkeys.Register(o.ClipHotkey, () => ClipRequested?.Invoke(this, EventArgs.Empty));
+                if (!ClipHotkeyOk) failed.Add(o.ClipHotkey);
+            }
             FailedHotkeys = failed;
         }
         catch (Exception ex)
