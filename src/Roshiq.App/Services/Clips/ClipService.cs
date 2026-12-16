@@ -31,6 +31,9 @@ public sealed class ClipService : IDisposable
     private string? _sessionDir;
     private string _runSignature = "";
     private int _failures;
+    /// <summary>Запись со звуком падает — до выключения клипов или выхода из игры пишем без звука.</summary>
+    private bool _audioBroken;
+    private bool _lastRunHadAudio;
     private DateTime _retryAfter = DateTime.MinValue;
     private readonly StringBuilder _stderr = new();
     private CancellationTokenSource? _installCts;
@@ -112,9 +115,9 @@ public sealed class ClipService : IDisposable
         {
             var c = _settings.Current.Clips;
             if (State == ClipState.Installing) return;
-            if (!c.Enabled) { StopRecording(); SetState(ClipState.Off); return; }
+            if (!c.Enabled) { StopRecording(); _audioBroken = false; SetState(ClipState.Off); return; }
             if (!FfmpegTool.Installed) { StopRecording(); if (State != ClipState.Error) SetState(ClipState.NeedFfmpeg); return; }
-            if (!GameRunning()) { StopRecording(); _failures = 0; SetState(ClipState.WaitingForGame); return; }
+            if (!GameRunning()) { StopRecording(); _failures = 0; _audioBroken = false; SetState(ClipState.WaitingForGame); return; }
 
             var sig = $"{c.Fps}|{c.Quality}|{c.Audio}|{c.Encoder}";
             if (_ffmpeg is { HasExited: false })
@@ -170,11 +173,21 @@ public sealed class ClipService : IDisposable
 
     private void OnFfmpegDied()
     {
+        if (State == ClipState.Recording) SetState(ClipState.Checking);
         string tail;
         lock (_stderr) tail = _stderr.ToString();
         Log.Warn($"Клипы: ffmpeg остановился (код {SafeExit(_ffmpeg)}). {Tail(tail, 600)}");
         StopRecording();
         _failures++;
+        if (_lastRunHadAudio && !_audioBroken && _failures >= 2)
+        {
+            // сначала жертвуем звуком: картинка важнее
+            _audioBroken = true;
+            _failures = 0;
+            _retryAfter = DateTime.UtcNow.AddSeconds(3);
+            Log.Warn("Клипы: со звуком запись не идёт — пишу без звука");
+            return;
+        }
         if (_failures >= 2 && _settings.Current.Clips.Encoder is string bad)
         {
             // кодировщик перестал работать (новый драйвер, другая видеокарта) — проверим заново
@@ -246,11 +259,12 @@ public sealed class ClipService : IDisposable
         _sessionDir = Path.Combine(BufferRoot, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         Directory.CreateDirectory(_sessionDir);
 
-        _audio = c.Audio ? LoopbackAudioPump.TryCreate() : null;
+        _audio = c.Audio && !_audioBroken ? LoopbackAudioPump.TryCreate() : null;
+        _lastRunHadAudio = _audio != null;
         var sb = new StringBuilder("-hide_banner -loglevel warning ");
         sb.Append($"-filter_complex \"{VideoFilter(enc, fps)}[v]\" ");
         if (_audio != null)
-            sb.Append($"-thread_queue_size 4096 -f {_audio.SampleFormat} -ar {_audio.SampleRate} -ac {_audio.Channels} -i \"{_audio.PipePath}\" ");
+            sb.Append($"-f {_audio.SampleFormat} -ar {_audio.SampleRate} -ac {_audio.Channels} -i \"{_audio.PipePath}\" ");
         sb.Append("-map \"[v]\" ");
         if (_audio != null) sb.Append("-map 0:a -c:a aac -b:a 160k -ac 2 -ar 48000 ");
         sb.Append(EncoderArgs(enc, fps, Bitrate(c, enc))).Append(' ');
@@ -290,6 +304,14 @@ public sealed class ClipService : IDisposable
                 Log.Warn("Клипы: ffmpeg не открыл канал звука: " + ex.Message);
             }
         }
+        // «Идёт запись» показываем, только когда ffmpeg жив и уже пишет кусочки — иначе игрок увидит запись, которой нет
+        for (int i = 0; i < 40; i++)
+        {
+            if (p.HasExited) return;   // следующий тик разберётся: OnFfmpegDied
+            if (Directory.Exists(_sessionDir) && Directory.EnumerateFiles(_sessionDir, "s*.ts").Any()) break;
+            await Task.Delay(250);
+        }
+        if (p.HasExited) return;
         SetState(ClipState.Recording);
     }
 
