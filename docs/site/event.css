@@ -1,0 +1,42 @@
+.contest [hidden]{display:none!important}
+.contest .page-h{padding:62px 0 0}
+.arenaGrid,.eventSplit{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:6%}
+.contest .hero h1{font-size:clamp(48px,5.2vw,82px);letter-spacing:-.06em}
+.contest .hero p{max-width:49ch}
+.dates,.prize span,.counters span,#hint,.eventSplit p,#notice,#feedback{font-size:14px;line-height:1.6;color:var(--soft)}
+.dates{margin-top:18px}
+.prize,.eventSplit aside,.player,.counters{background:linear-gradient(125deg,#181716f7,#0b0c0ff5);border:1px solid #ffffff21;border-radius:20px}
+.prize{isolation:isolate;position:relative;overflow:hidden;display:grid;justify-items:center;text-align:center;padding:26px 16px;border-color:#febe584f;background:radial-gradient(ellipse at 50% 18%,#563012db,transparent 64%),#0d0c0bf2;box-shadow:0 12px 60px #0006}
+.prize:before{content:'';position:absolute;z-index:-1;inset:-100%;background:repeating-conic-gradient(#ffcc620a 0 6deg,transparent 6deg 15deg);mask-image:radial-gradient(ellipse,#000,transparent 44%);animation:orbit 80s linear infinite}
+.prize svg{width:108px;color:#ffce77;filter:drop-shadow(0 0 20px #ff9a3455);animation:floatCup 4s ease-in-out infinite}
+.prize strong{font-size:clamp(54px,6vw,88px);font-weight:850;letter-spacing:-.055em;line-height:1.12;background:linear-gradient(115deg,#ffb34d,#fff4c6 40%,#ffb44d 70%);background-clip:text;color:transparent;margin:3px 0 8px}
+.timer{margin-top:21px;padding-top:16px;width:90%;border-top:1px solid #ffdc8533}
+.timer b{display:block;font-size:clamp(22px,2vw,31px);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.counters,.counters>div,.player,.leader{display:flex;gap:14px;align-items:center}
+.counters{padding:18px 30px;margin-top:42px;gap:6%;background:#101113ed;border-radius:15px}
+.counters b{font-size:30px;line-height:1.3}
+.counters a,.eventSplit a{margin-left:auto;color:var(--lime);font-size:15px;font-weight:670;text-decoration:none}
+.player{justify-content:space-between;padding:22px;margin-top:24px;flex-wrap:wrap}
+.player .btn{flex:none}
+#share,#signout{color:var(--text);border:1px solid #ffffff39;background:var(--surf2);border-radius:10px;font:inherit;font-size:14px;font-weight:600;padding:12px 16px;cursor:pointer}
+#share{margin-top:16px;font-size:15px}
+#share:hover,#signout:hover{border-color:var(--lime)}
+.eventSplit{align-items:start}
+.eventSplit aside{padding:32px;background:linear-gradient(135deg,#ef9e2f14,transparent),var(--surf)}
+.eventSplit p{margin:14px 0 20px;font-size:16px}
+#leaders{color:var(--soft);font-size:15px;border-top:1px solid #ffffff20;padding-top:16px}
+.leader{padding:12px 0;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+.leader img{width:38px;border-radius:50%}
+.leader b{margin-left:auto;white-space:nowrap;color:var(--lime)}
+.contest #list .cols{margin-top:18px}
+.contest #list details{transition:border-color .2s,box-shadow .2s;background:linear-gradient(110deg,#ffffff06,transparent),var(--surf)}
+.contest #list details:hover,.contest #list details[open]{border-color:var(--lime);box-shadow:0 0 22px color-mix(in srgb,var(--lime) 12%,transparent)}
+.contest #list summary:before{display:grid;place-items:center;flex:none;width:40px;height:44px;background:color-mix(in srgb,var(--lime) 13%,var(--surf));clip-path:polygon(50% 0,100% 23%,100% 76%,50% 100%,0 76%,0 23%)}
+.contest #list .earned{border-color:#5bd98a80}
+.contest #list .earned summary:before{content:'✓';color:#101511;background:var(--good);font-size:22px}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes floatCup{50%{transform:translateY(-5px);filter:drop-shadow(0 0 18px #ffad4480)}}
+html:has(#motionToggle[aria-pressed=false]) .prize:before,html:has(#motionToggle[aria-pressed=false]) .prize svg{animation:none}
+@media(prefers-reduced-motion:reduce){.prize:before,.prize svg{animation:none}}
+@media(max-width:960px){.arenaGrid,.eventSplit{grid-template-columns:1fr;gap:28px}.contest .page-h{padding:40px 0 0}.prize{padding:18px}.prize svg{width:74px}.timer{margin-top:12px;padding-top:10px}.counters{margin-top:14px;padding:16px;gap:12px;flex-wrap:wrap}.counters>div{display:grid;gap:0}.counters span,.counters a{font-size:13px}.counters b{font-size:24px}}
+@media(max-width:520px){.contest .hero h1{font-size:clamp(36px,10vw,50px)}.counters{justify-content:space-between}.eventSplit aside,.player{padding:18px}.dates{font-size:13px}.contest #list summary{padding:14px}.player .btn{width:100%}}

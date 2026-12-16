@@ -1,0 +1,59 @@
+.inner .w{width:min(1240px,88%)}
+.inner .nav{background:color-mix(in srgb,var(--ink) 95%,transparent)}
+.inner .nav-in{height:74px}
+.inner .logo{font-size:21px;letter-spacing:-.035em}
+.inner .logo img{width:36px;height:36px}
+.inner .nav-links{margin-inline:auto}
+.inner .nav-links a{font-size:14px}
+.inner .page-h{padding:clamp(60px,6vw,100px) 0 56px;border:0}
+.help{--focus:23%}.contest{--focus:62%}.transparency{--focus:42%}
+.page-h h1{font-size:clamp(44px,5vw,76px);max-width:20ch;line-height:1.04;font-weight:800;letter-spacing:-.05em;text-wrap:balance}
+.inner .page-h p{font-size:clamp(16px,1.3vw,19px);line-height:1.6;color:#e1e1e3;max-width:58ch;text-shadow:0 1px 6px #000;margin-top:20px}
+.toc{gap:10px;margin-top:28px}
+.toc a{font-size:14px;border-radius:9px;background:#101216d9;color:var(--text);border-color:#ffffff3b;padding:10px 16px}
+.toc a:first-child{background:var(--lime);border-color:transparent;color:#0b0c0e;font-weight:740}
+.toc a:hover{border-color:var(--lime)}
+.inner .hsec{padding:64px 0}
+.inner .hsec:first-of-type{padding-top:38px}
+.inner h2{font-size:clamp(29px,3vw,44px);font-weight:780;letter-spacing:-.04em;line-height:1.12;max-width:30ch}
+.inner .cols,.steps,.qa{margin-top:30px;gap:18px;border:0}
+.inner .col,.inner .col+.col,.steps li,.contest details,.qa,.report{padding:26px;border-radius:16px;background:color-mix(in srgb,var(--surf) 94%,transparent);border:1px solid #ffffff17;box-shadow:0 12px 38px #0002}
+.inner .cols,.contest #list .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+.contest #how .cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+.inner .col h3,.steps h3{font-size:20px;line-height:1.3}
+.steps li:before{border-radius:10px;width:38px;height:38px;margin-bottom:20px}
+.inner .qa{padding:0 26px;max-width:1000px}
+.qa details:last-child{border:0}
+.inner summary{font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.qa summary:after{top:50%;transform:translateY(-50%)}
+.inner details p,.inner .col li,.steps p{font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+.inner details p a,.inner .col a{color:var(--lime);text-underline-offset:4px}
+.inner .report{max-width:1000px;border-color:color-mix(in srgb,var(--lime) 26%,var(--line))}
+.contest .cols{align-items:start;gap:14px}
+.contest details{padding:0;overflow:hidden}
+.contest summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px}
+.contest summary::-webkit-details-marker{display:none}
+.contest summary:after{content:'+';color:var(--lime);font-size:22px;line-height:1}
+.contest details[open] summary:after{content:'−'}
+.contest details p{padding:0 22px 22px;color:var(--soft);margin:0}
+.contest #list .cols{counter-reset:award}
+.contest #list summary{counter-increment:award;justify-content:flex-start}
+.contest #list summary:before{content:counter(award,decimal-leading-zero);color:var(--lime);font-weight:750;font-size:14px;letter-spacing:.04em}
+.contest #list summary:after{margin-left:auto}
+.inner .foot{padding:46px 0 56px}
+.inner .foot-in{color:var(--soft)}
+@media(max-width:1100px){.inner .w{width:92%}.inner .nav-in{gap:12px}.inner .nav-links{gap:14px}.inner .logo{font-size:18px}.inner .logo img{width:30px;height:30px}}
+@media(max-width:960px){.inner .nav-in{height:64px}.inner .nav-links{gap:0}.contest #how .cols,.steps{grid-template-columns:1fr}}
+@media(max-width:720px){
+ .inner .w{width:calc(100% - 36px)}.inner .nav-in{gap:7px}.inner .logo{font-size:16px}
+ .inner .page-h{padding:48px 0 28px}.page-h h1{font-size:clamp(34px,9.8vw,50px)}
+ .toc{gap:7px;margin-top:22px}.toc a{padding:9px 11px;font-size:13px}
+ .inner .cols,.contest #list .cols{grid-template-columns:1fr}
+ .inner .hsec{padding:42px 0}.inner .hsec:first-of-type{padding-top:24px}
+ .inner .col,.inner .col+.col,.steps li,.inner .report{padding:20px}
+ .inner .qa{padding:0 16px}.qa summary,.contest summary{font-size:16px}
+ .contest summary{padding:17px}.contest details p{padding:0 17px 17px}
+ .inner .cols,.steps,.qa{margin-top:21px;gap:12px}.inner details p,.inner .col li,.steps p{font-size:15px}
+ .inner .foot{padding:36px 0}.inner .report .btn{font-size:15px;padding:14px}
+}
+@media(max-width:370px){.inner .logo img{width:22px;height:22px}.inner .logo{font-size:14px}.inner .nav-in{gap:4px}}

@@ -1,0 +1,15 @@
+[Unit]
+Description=ROSHIQ contest progress
+After=network.target
+[Service]
+User=roshiq
+ExecStart=/usr/bin/node /opt/roshiq/event.mjs
+StateDirectory=roshiq-event
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

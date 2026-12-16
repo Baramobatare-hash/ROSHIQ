@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 450">
+<defs>
+ <linearGradient id="land" x2="1" y2="-.2" y1=".8"><stop stop-color="#163e35"/><stop offset=".5" stop-color="#192728"/><stop offset="1" stop-color="#4e2926"/></linearGradient>
+ <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#fff" stroke-opacity=".08"/></pattern>
+ <path id="hill" d="M-140 -2 Q-130 -75 -75 -76T8 -99Q84 -140 104 -55T136 12Q164 70 75 77T-28 102Q-128 104 -140 -2Z"/>
+ <g id="contours" fill="none" stroke="#b6e4ce" stroke-opacity=".15"><use href="#hill"/><use href="#hill" transform="scale(.88)"/><use href="#hill" transform="scale(.76)"/><use href="#hill" transform="scale(.64)"/><use href="#hill" transform="scale(.52)"/><use href="#hill" transform="scale(.4)"/><use href="#hill" transform="scale(.28)"/></g>
+ <path id="river" d="M102 -40Q128 50 245 98T346 206Q353 264 466 305T615 482"/>
+ <path id="lane" d="M-10 450L91 358 201 323 345 220 479 151 562 84 740 -20M91 358L85 123Q85 69 140 69L562 84M91 358L547 389Q623 390 623 329L625 36"/>
+ <g id="dot"><circle r="15" fill="currentColor" opacity=".17"/><circle r="7" fill="currentColor" stroke="#101918" stroke-width="2"/></g>
+</defs>
+<path fill="url(#land)" d="M0 0H720V450H0z"/>
+<use href="#contours" transform="translate(120 194) rotate(-32) scale(1.36)"/><use href="#contours" transform="translate(520 36) scale(1.6)"/><use href="#contours" transform="translate(613 290) rotate(38)"/><use href="#contours" transform="translate(280 418) scale(1.4)"/>
+<g fill="none"><use href="#river" stroke="#719caa" stroke-opacity=".3" stroke-width="48"/><use href="#river" stroke="#173b45" stroke-width="44"/><use href="#river" stroke="#498294" stroke-width="2" stroke-dasharray="12 9"/>
+<use href="#lane" stroke="#fff1c3" stroke-width="15" opacity=".09"/><use href="#lane" stroke="#ffe9b9" stroke-width="2" opacity=".55" stroke-dasharray="5 6"/></g>
+<path fill="url(#grid)" d="M0 0H720V450H0z"/>
+<g color="#59eda5"><use href="#dot" x="85" y="148"/><use href="#dot" x="117" y="96"/><use href="#dot" x="273" y="270"/></g>
+<g color="#ff7264"><use href="#dot" x="205" y="70"/><use href="#dot" x="367" y="203"/><use href="#dot" x="412" y="178"/><use href="#dot" x="593" y="322"/></g>
+<g transform="translate(305 225)" stroke="#ffad5b"><circle r="54" fill="#ffa04c" fill-opacity=".08" stroke-dasharray="4 6"/><circle r="26" fill="#111a1d" stroke-width="2"/><path fill="#ffad5b" d="M12 -13L5 12 -2 3 -14 -1Z"/></g>
+</svg>

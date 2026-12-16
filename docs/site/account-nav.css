@@ -1,0 +1,59 @@
+@media(min-width:961px) and (max-width:1300px){.home .nav-in,.inner .nav-in,.nav-in .nav-links{gap:12px}.nav-in .nav-links a{font-size:13px}.nav-in .nav-tools{gap:6px}}
+@media(min-width:961px) and (max-width:1110px){.home .nav-in,.inner .nav-in{width:96%}.nav-in .nav-links{gap:9px}.nav-in .nav-links a{font-size:12px}.nav-in .logo{font-size:16px}.nav-tools .btn.btn-s{padding:8px 10px}}
+.nav-tools .steamEntry,.reviewNav .steamEntry,.account .hero #steam,.contest .player #signin{
+ display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;gap:9px;color:var(--lime);background:color-mix(in srgb,var(--lime) 12%,var(--ink));border:1px solid var(--lime);border-radius:9px;box-shadow:0 2px 15px color-mix(in srgb,var(--lime) 10%,transparent);text-decoration:none;white-space:nowrap;padding:0 15px;min-height:43px;font:700 14px/1.2 Inter,system-ui,sans-serif;transition:filter .18s,box-shadow .18s
+}
+.account .hero #steam{min-height:58px;font-size:18px;padding:0 28px;gap:12px}
+.account .hero #steam svg{width:26px;height:26px}
+.account .hero #steam[hidden],.contest .player #signin[hidden],.steamEntry .shortLabel{display:none}
+.nav-tools .steamEntry:hover,.reviewNav .steamEntry:hover,.account .hero #steam:hover,.contest .player #signin:hover{filter:brightness(1.09);box-shadow:0 3px 18px color-mix(in srgb,var(--lime) 22%,transparent)}
+@media(min-width:961px) and (max-width:1390px){
+ .home .nav-in,.inner .nav-in,.nav-in .nav-links{gap:14px}
+ .nav-in .nav-tools{gap:7px}
+ .nav-in .nav-tools .steamEntry{padding:0 12px}
+}
+@media(min-width:961px) and (max-width:1210px){
+ .home .nav-in,.inner .nav-in{width:96%;gap:10px}
+ .nav-in .nav-links{gap:10px}
+ .nav-in .nav-links a{font-size:13px}
+ .nav-tools .tp>button span{display:none}
+ .nav-in .nav-tools .btn-s{display:none}
+}
+@media(min-width:961px) and (max-width:1050px),(max-width:640px){
+ .steamEntry .wideLabel{display:none}.steamEntry .shortLabel{display:inline}
+ .nav-tools .steamEntry,.reviewNav .steamEntry{padding:0 11px;min-height:40px;font-size:14px;gap:7px}
+}
+@media(max-width:640px){
+ .nav-in .menu-btn{position:relative;width:36px;min-width:36px;height:38px;padding:0}
+ .nav-in .menu-btn span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .nav-in .menu-btn:after{content:'';display:block;margin:auto;width:16px;height:2px;background:currentColor;box-shadow:0 5px currentColor,0 -5px currentColor}
+ .nav-in .nav-tools,.nav-in .logo{gap:5px}
+ .nav-in .nav-tools .lang{padding:6px}
+ .reviewNav .frame{gap:8px}.reviewNav .back{display:none}
+}
+@media(max-width:420px){
+ .nav-in .logo span{display:none}.nav-in .logo .lg{width:32px;height:32px}
+ .reviewNav .brand{font-size:0;gap:0}
+ .account .hero #steam{padding:0 12px;font-size:16px}
+}
+@media(max-width:365px){
+ .nav-in .nav-tools .steamEntry,.reviewNav .steamEntry{padding:0 8px;gap:5px;font-size:13px}
+ .nav-in .nav-tools .steamEntry svg{width:18px}
+ .reviewNav #motionToggle{padding:6px}
+}
+@media(min-width:961px) and (max-width:1210px){
+ .nav-in .nav-tools .btn-s{display:inline-flex}
+ .steamEntry .wideLabel{display:none}.steamEntry .shortLabel{display:inline}
+ .nav-in .nav-tools .steamEntry{padding:0 10px}
+}
+@media(min-width:385px) and (max-width:420px){
+ .nav-in .logo span{display:inline;font-size:14px}
+ .nav-in .logo .lg{width:26px;height:26px}
+}
+.account .hero #steam,.contest .player #signin,.nav-tools .steamEntry:hover,.reviewNav .steamEntry:hover{background:var(--lime);color:#0b0c0e}
+.inner .page-h.hero:has(.returnRow),main>.hero:has(.returnRow){padding-top:22px}
+.hero .returnRow{margin-bottom:28px}
+.hero .returnLink{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;min-height:42px;border:1px solid #ffffff45;border-radius:9px;background:#0c0d10df;color:#fff;font:650 14px/1.4 Inter,system-ui,sans-serif;text-decoration:none;transition:border-color .16s,color .16s}
+.hero .returnLink svg{color:var(--lime)}
+.hero .returnLink:hover,.hero .returnLink:focus-visible{color:var(--lime);border-color:var(--lime)}
+@media(max-width:720px){.inner .page-h.hero:has(.returnRow),main>.hero:has(.returnRow){padding-top:14px}.hero .returnRow{margin-bottom:20px}}

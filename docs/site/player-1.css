@@ -1,0 +1,50 @@
+#myGame[hidden],.matchTools>.scoreboard[hidden],.pf-dialog [hidden]{display:none!important}
+#myGame,.pf-panel{color:var(--text,#fff);border:1px solid #ffffff29;border-radius:20px;background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--lime) 10%,transparent),transparent 54%),#121215;box-shadow:0 20px 60px #0006;padding:clamp(16px,1.65vw,26px);display:grid;gap:16px;min-width:0}
+#myGame{grid-template-columns:minmax(0,1fr)}
+.pf-head,.pf-match,.pf-actions,.pf-tabs{display:flex;gap:12px;align-items:center}
+.pf-head,.pf-match,.pf-metrics a{text-decoration:none;color:inherit}
+.pf-head>div,.pf-match>div{min-width:0}
+.pf-head strong,.pf-match strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px;font-weight:790;letter-spacing:-.04em}
+.pf-face{width:46px;height:46px;flex:none;background:#2a2725;border-radius:14px;overflow:hidden;position:relative;display:grid;place-items:center;font-size:22px;font-weight:800;color:var(--lime)}
+.pf-face img{position:absolute;width:100%;height:100%;object-fit:cover}
+#myGame small,.pf-panel small{font-size:12px;line-height:1.5;color:#c3c3ca;display:block}
+.pf-next{margin-left:auto;font-size:20px;color:var(--lime)}
+.pf-match{padding:13px;border-radius:14px;background:#08080999;border:1px solid #ffffff1a}
+.pf-match img{object-fit:cover;width:27%;aspect-ratio:1.5;border-radius:9px}
+.pf-match strong{font-size:21px;margin:3px 0}
+.pf-win,.pf-loss{font-weight:730;font-size:14px;color:#70e4a7}.pf-loss{color:#ff9083}
+.pf-metrics{display:flex;gap:12px}.pf-metrics>*{flex:1;min-width:0}.pf-metrics>*+*{padding-left:16px;border-left:1px solid #ffffff26}
+.pf-metrics strong{font-size:20px;letter-spacing:-.04em}.pf-metrics a strong{color:var(--lime)}.pf-metrics span{font-size:13px;color:#b5b5bb}
+#myGame .pf-tip{font-size:14px;color:#e2e2e6;line-height:1.5;padding-left:12px;border-left:3px solid var(--lime);margin:0}
+.pf-actions{justify-content:space-between;flex-wrap:wrap;gap:8px}
+.pf-btn,#advice #shareGame,.pf-tabs button,.pf-close{font:inherit;font-size:14px;font-weight:720;line-height:1.25;color:#f7f7f9;cursor:pointer;background:#ffffff08;border:1px solid #ffffff30;border-radius:10px;min-height:44px;padding:10px 14px;text-align:center;text-decoration:none;display:inline-flex;justify-content:center;align-items:center}
+.pf-actions>.pf-btn{flex:1}.pf-actions>.pf-main,.pf-tabs button[aria-pressed=true]{background:var(--lime);color:#0d0d0e;border-color:transparent}
+.pf-btn:hover,.pf-match:hover,.pf-tabs button:hover,#advice #shareGame:hover{border-color:var(--lime);box-shadow:0 0 18px color-mix(in srgb,var(--lime) 13%,transparent)}
+#advice #shareGame{margin:12px 8px 0 0;color:var(--lime)}
+.pf-dialog{padding:0;border:0;background:transparent;margin:auto;width:min(540px,95vw);max-width:95vw;max-height:94dvh;overscroll-behavior:contain;border-radius:20px;color:white}
+.pf-dialog::backdrop{background:#030306cc;backdrop-filter:blur(7px)}
+.pf-panel{gap:12px;grid-template-columns:minmax(0,1fr)}
+.pf-panel canvas{width:100%;border-radius:12px;display:block;max-height:52dvh;object-fit:contain}
+.pf-panel label{font-size:14px;cursor:pointer}.pf-panel input{accent-color:var(--lime);vertical-align:middle;width:17px;height:17px}
+.pf-tabs{flex-wrap:wrap;gap:6px}.pf-tabs button{min-height:36px;padding:8px 10px;font-size:13px}
+.pf-close{font-size:24px;padding:0 12px}.pf-panel small:empty{display:none}
+.pf-loading{height:246px;background:linear-gradient(100deg,#ffffff08 20%,#ffffff17 50%,#ffffff08 80%) 0 0/240% 100%;border-radius:12px}
+@media(max-width:540px){
+ .pf-head strong,.pf-match strong,.pf-metrics strong{font-size:16px}.pf-match{gap:9px;padding:10px}.pf-match img{width:24%;aspect-ratio:1}.pf-match .pf-next{display:none}
+ #myGame small{font-size:11px}.pf-actions .pf-btn{font-size:13px;padding:10px 7px}.pf-tabs button{flex:1 0 40%}.pf-metrics span{font-size:11px}
+}
+@keyframes pf-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes pf-shine{to{background-position:-240% 0}}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation-duration:.13s}::view-transition-new(root){animation-duration:.22s}
+ html:has(#motionToggle[aria-pressed=false])::view-transition-group(*),html:has(#motionToggle[aria-pressed=false])::view-transition-old(*),html:has(#motionToggle[aria-pressed=false])::view-transition-new(*){animation:none!important}
+ html:has(#motionToggle[aria-pressed=true]) :is(#myGame,.pf-metrics strong,#metrics>div,.pf-panel,.pane:not([hidden]),.pf-match,#pointText,.feature){animation:pf-enter .3s ease-out both}
+ html:has(#motionToggle[aria-pressed=true]) .pf-loading{animation:pf-shine 1.4s linear infinite}
+ html:has(#motionToggle[aria-pressed=true]) :is(.pf-match,.pf-btn,.heroPaths a,.feature,.statRow img,.game img,.slot img){transition:transform .2s ease,border-color .2s,box-shadow .2s}
+ @media(hover:hover){
+ html:has(#motionToggle[aria-pressed=true]) :is(.pf-match,.pf-btn,.heroPaths a,.feature):hover{transform:translateY(-3px)}
+ html:has(#motionToggle[aria-pressed=true]) :is(.statRow,.game,.slot):hover img{transform:scale(1.08)}
+ }
+}
+.pf-dialog button{position:static;width:auto;height:auto}.pf-dialog .pf-close{flex:none}.pf-dialog .pf-tabs button{border-radius:9px}.pf-dialog:not([open]){display:none}.pf-metrics strong{display:inline-block}

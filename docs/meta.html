@@ -1,0 +1,72 @@
+<!doctype html><html lang="ru"><head><script>if(location.hostname.endsWith("github.io"))location.replace("https://roshiq.ru"+location.pathname.replace(/^\/ROSHIQ/,"")+location.search+location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://roshiq.ru/meta.html"><meta name="description" content="Статистика героев Dota 2 по рангам и позициям. Подбор контрпиков, союзников и предметов для драфта.">
+<meta name="referrer" content="no-referrer"><title>Мета и контрпики Dota 2 · ROSHIQ</title>
+<link rel="icon" href="site/favicon.png">
+<script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
+<link rel="stylesheet" href="site/site.css?v=261215">
+<link rel="preload" as="image" href="site/dota-heroes.jpg">
+<link rel="stylesheet" href="site/ambient.css?v=1">
+<link rel="stylesheet" href="site/sections.css?v=1">
+<link rel="stylesheet" href="site/meta.css?v=1">
+
+<link rel="stylesheet" href="site/account-nav.css?v=3">
+<link rel="stylesheet" href="site/player-1.css"></head>
+<body class="inner meta">
+<a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
+<nav class="nav" aria-label="Главное меню">
+  <div class="w nav-in">
+    <a class="logo" href="./" aria-label="ROSHIQ — на главную"><img class="lg" src="site/logo-orange.png" alt="" width="28" height="28"><span>ROSHIQ</span></a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks"><span data-en="Menu">Меню</span></button>
+    <div class="nav-links" id="navLinks">
+<a href="./" data-en="Home">На главную</a>
+<a href="app/" data-en="Match review">Разбор матча</a>
+<a href="contest.html" data-en="Contest">Конкурс</a>
+<a href="help.html" data-en="Help">Помощь</a>
+</div>
+<div class="nav-tools">
+      <div class="tp"><button type="button" id="tpBtn" aria-expanded="false" aria-controls="tpp"><i></i><span data-en="Theme">Тема</span></button>
+        <div class="tpp" id="tpp" hidden><b data-en="Colour">Цвет</b><div id="tpAcc"></div><b data-en="Background">Фон</b><div id="tpBg"></div><button class="bgb" id="motionToggle" type="button" aria-pressed="true" data-en="Animated background">Анимация фона</button></div></div>
+      <button class="lang" type="button" id="lang" aria-label="Switch to English">EN</button>
+      <a class="btn btn-s" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-en="Download">Скачать</a>
+    <a class="steamEntry" href="/event-api/login?next=account" aria-label="Войти через Steam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 0A12 12 0 0 0 .02 11.3l6.44 2.67a3.4 3.4 0 0 1 2.07-.69l2.87-4.16v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.1 2.94a3.43 3.43 0 0 1-6.8.68L.33 15.3A12 12 0 1 0 12 0ZM7.1 18.46l-1.39-.57a2.61 2.61 0 1 0 1.43-3.42l1.44.6a1.84 1.84 0 0 1-1.48 3.39Zm5.82-9.4a3.02 3.02 0 1 0 6.04 0 3.02 3.02 0 0 0-6.04 0Zm.76 0a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 1 1-4.52 0Z" fill-rule="evenodd"/></svg><span class="wideLabel">Войти через Steam</span><span class="shortLabel">Войти</span></a></div>
+  </div>
+</nav>
+
+<main id="main">
+<header class="page-h hero"><div class="w returnRow"><a class="returnLink" href="/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back">Назад</span></a></div><div class="w metaTitle"><div><div class="eyebrow" data-en="Dota 2 · Ranked matches">Dota 2 · Рейтинговые матчи</div>
+<h1 id="title">Мета героев</h1><p id="sub"></p></div>
+<div class="modes"><a href="#meta" id="metaTab" data-en="Hero stats">Мета</a><a href="#draft" id="draftTab" data-en="Counterpicks">Контрпики</a></div></div></header>
+<div class="midfield"><div class="w field">
+<div id="loading" role="status" data-en="Loading statistics…">Загружаем статистику…</div>
+<div id="ready" hidden>
+<div class="filters">
+<div id="positions"></div>
+<select id="rankFilter" aria-label="Ранг"><option value="ALL" data-en="All ranks">Все ранги</option><option value="HG" data-en="Herald – Guardian">Рекрут – Страж</option><option value="CA" data-en="Crusader – Archon">Рыцарь – Герой</option><option value="LA" data-en="Legend – Ancient">Легенда – Властелин</option><option value="DI" data-en="Divine – Immortal">Божество – Титан</option></select></div>
+<section id="metaPanel">
+<div id="podium"></div>
+<div class="tools"><h2 data-en="All heroes">Все герои</h2><input type="search" id="search" autocomplete="off" placeholder="Найти героя"><select id="tierFilter" aria-label="Тир"><option value="" data-en="All tiers">Все тиры</option><option>S</option><option>A</option><option>B</option><option>C</option><option>D</option><option value="—" data-en="Small sample">Мало данных</option></select></div>
+<div id="head"></div><div id="table"></div><button id="more"></button>
+</section>
+<section id="draftPanel" hidden>
+<div class="sides"><article><h2 data-en="Opponents">Противники</h2><div id="enemies"></div></article><article><h2 data-en="Allies">Союзники</h2><div id="friends"></div></article></div>
+<div class="actions"><p id="summary" role="status"></p><button id="clear" data-en="Reset draft">Сбросить драфт</button></div>
+<div id="suggestions"></div><div id="avoid"></div>
+</section>
+<details id="method"><summary data-en="Sources and methodology">Источники и методика</summary><div id="notes"></div></details>
+</div></div></div>
+<dialog id="modal"><div class="dialogHead"><h2 id="modalTitle"></h2><button id="close" aria-label="Закрыть">×</button></div><div id="content"></div></dialog>
+</main><footer class="foot final">
+  <div class="w foot-in">
+    <span>ROSHIQ</span>
+    <a href="./" data-en="Home">На главную</a>
+    <a href="https://t.me/ROSHIQHELP" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://discord.gg/BhZTcTFwuM" target="_blank" rel="noopener">Discord</a>
+    <a href="https://vk.ru/roshiq" target="_blank" rel="noopener" data-en="VK">ВКонтакте</a>
+    <p data-en="ROSHIQ is not affiliated with Valve. Dota 2 is a trademark of Valve Corporation.">ROSHIQ не связан с Valve. Dota 2 — товарный знак Valve Corporation.</p>
+  </div>
+</footer>
+<script src="site/site.js?v=261215"></script>
+<script src="site/embers.js?v=1"></script>
+<script src="site/signin.js?v=4"></script>
+<script src="site/meta.js?v=1"></script></body></html>

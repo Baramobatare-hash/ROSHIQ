@@ -1,6 +1,19 @@
-# api.roshiq.ru — HTTPS сертификат Caddy получит сам (Let's Encrypt), как только DNS укажет на этот сервер
+(security) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+}
+
 api.roshiq.ru {
+	import security
 	encode gzip
+	# служебная проверка — только с самого сервера
+	@server path /server
+	respond @server 404
 	reverse_proxy 127.0.0.1:8787
 	log {
 		output file /var/log/caddy/api.log {
@@ -10,7 +23,30 @@ api.roshiq.ru {
 	}
 }
 
-# проверка по IP до настройки DNS: http://<IP>/server
-http:// {
-	reverse_proxy 127.0.0.1:8787
+roshiq.ru {
+	import security
+	header X-Frame-Options "DENY"
+	encode zstd gzip
+	handle /robots.txt {
+		header Content-Type "text/plain; charset=utf-8"
+		respond "User-agent: *
+Allow: /
+Disallow: /event-api/
+Disallow: /account.html
+
+Sitemap: https://roshiq.ru/sitemap.xml
+" 200
+	}
+	handle /event-api/* {
+		reverse_proxy 127.0.0.1:8794
+	}
+	handle {
+		root * /var/www/roshiq
+		file_server
+	}
+}
+
+www.roshiq.ru {
+	import security
+	redir https://roshiq.ru{uri} permanent
 }

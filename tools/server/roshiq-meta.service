@@ -1,0 +1,14 @@
+[Unit]
+Description=ROSHIQ hero statistics
+After=network-online.target
+[Service]
+Type=oneshot
+User=roshiq
+StateDirectory=roshiq-meta
+ExecStart=/usr/bin/python3 /opt/roshiq/meta-update.py
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+TimeoutStartSec=300
+

@@ -9,3 +9,21 @@
 - Секреты (`CONTEST_KEY`, `STATS_KEY`) лежат на сервере в `/etc/roshiq.env`, в репозиторий не попадают.
 
 Установка и обновление: `dist\server\deploy-server.cmd` (копирует файлы по SSH и запускает `setup.sh`). Ключ SSH — `%USERPROFILE%\.ssh\roshiq_vps`.
+
+## Что сейчас работает на сервере (снято 16.12.2026)
+
+Файлы в этой папке — точная копия того, что запущено на сервере.
+
+| Файл | Где на сервере | Служба |
+|---|---|---|
+| `server.mjs`, `kv.mjs`, `worker.mjs`, `import.mjs` | `/opt/roshiq/` | `roshiq-api` (порт 8787, `api.roshiq.ru`) |
+| `event.mjs` | `/opt/roshiq/` | `roshiq-event` (порт 8794, вход через Steam, `/event-api/*`) |
+| `meta-update.py` | `/opt/roshiq/` | `roshiq-meta` → `/var/lib/roshiq-meta/meta.json` |
+| `public/update.py`, `public/names.json` | `/opt/roshiq-public/` | `roshiq-public` → `/var/www/roshiq/site/pulse/` |
+| `*.service` | `/etc/systemd/system/` | |
+| `Caddyfile` | `/etc/caddy/Caddyfile` | заголовки безопасности, robots.txt, `/server` закрыт снаружи |
+
+Сайт `roshiq.ru` (`/var/www/roshiq`) — это папка `docs/` репозитория. Папка `docs/site/pulse/` генерируется на сервере и в репозиторий не попадает.
+Копия на GitHub Pages перенаправляет посетителей на `roshiq.ru`.
+
+`setup.sh` / `deploy-server.cmd` ставят только `roshiq-api`; `event.mjs`, `meta-update.py` и `public/` копируются на сервер вручную.

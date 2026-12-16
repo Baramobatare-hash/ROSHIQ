@@ -1,0 +1,35 @@
+/* Ambient light behind the main content. */
+.midfield,.final{position:relative;isolation:isolate}
+.midfield{background:
+ radial-gradient(ellipse 48% 23% at 0% 17%,color-mix(in srgb,var(--lime) 11%,transparent),transparent),
+ radial-gradient(ellipse 39% 24% at 100% 39%,#26597938,transparent),
+ radial-gradient(ellipse 47% 26% at 3% 68%,#21495c36,transparent),
+ radial-gradient(ellipse 50% 26% at 100% 82%,color-mix(in srgb,var(--lime) 10%,transparent),transparent),var(--ink)}
+.midfield .coach{background:linear-gradient(120deg,#ffffff03,#0001)}
+.midfield section{border-color:#ffffff12}
+.atmosphere{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:clip;user-select:none}
+.embers{height:100%;position:relative;opacity:.68;overflow:hidden}
+.midfield .embers{position:sticky;top:0;height:100vh;height:100lvh;opacity:1}
+.embers i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:calc(var(--size) * 1.65);border-radius:70% 20% 70% 30%;background:currentColor;color:var(--lime);box-shadow:0 0 4px currentColor,0 0 12px currentColor;animation:floatUp var(--speed) linear var(--phase) infinite}
+.embers i:nth-child(5n){color:#ffe8ab}
+.embers i:nth-child(7n){color:#88c8df}
+.midfield .embers:before,.midfield .embers:after{content:"";position:absolute;width:57%;height:75%;left:-30%;top:27%;background:radial-gradient(ellipse,color-mix(in srgb,var(--lime) 12%,transparent),transparent 69%);animation:glowDrift 13s ease-in-out infinite alternate}
+.midfield .embers:after{left:72%;top:0;animation-delay:-9s;background:radial-gradient(ellipse,#5087af26,transparent 70%)}
+.embers:not(.active) i,.embers:not(.active):before,.embers:not(.active):after{animation-play-state:paused}
+@keyframes floatUp{
+ 0%{opacity:0;transform:translate3d(0,80px,0) rotate(16deg)}
+ 20%{opacity:var(--power);transform:translate3d(calc(var(--drift) * .25),35px,0) rotate(35deg)}
+ 52%{opacity:calc(var(--power) * .55);transform:translate3d(calc(var(--drift) * .8),-30px,0) rotate(-6deg)}
+ 74%{opacity:var(--power);transform:translate3d(calc(var(--drift) * .62),-80px,0) rotate(16deg)}
+ 100%{opacity:0;transform:translate3d(var(--drift),-145px,0) rotate(42deg)}
+}
+@keyframes glowDrift{from{opacity:.35;transform:translateY(14%)}to{opacity:1;transform:translateY(-24%)}}
+#motionToggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;padding:9px 10px}
+#motionToggle:after{content:"";width:24px;height:14px;border-radius:10px;background:radial-gradient(circle at 7px 50%,white 4px,transparent 5px),#45474c}
+#motionToggle[aria-pressed=true]:after{background:radial-gradient(circle at 17px 50%,#131415 4px,transparent 5px),var(--lime)}
+@media(prefers-reduced-motion:reduce){.atmosphere,#motionToggle{display:none}}
+.hero{position:relative;isolation:isolate;background:linear-gradient(0deg,var(--ink),transparent 52%),linear-gradient(90deg,#080a0eef 0%,#080a0ec9 38%,#080a0e46 90%),url(dota-heroes.jpg) center var(--focus,38%)/cover no-repeat}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--lime);font:750 11px/1.5 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 16px}
+.eyebrow:before{content:"";width:28px;height:2px;background:linear-gradient(90deg,currentColor 65%,transparent 65% 77%,currentColor 77%)}
+.final{background:linear-gradient(180deg,var(--ink),#080a0cf0 76%),url(dota-heroes.jpg) center 85%/cover no-repeat}
+@media(max-width:720px){.hero{background:linear-gradient(0deg,var(--ink),transparent 85%),linear-gradient(90deg,#080a0ed9,#080a0e80),url(dota-heroes.jpg) 62% var(--focus,40%)/cover no-repeat}}

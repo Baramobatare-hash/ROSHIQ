@@ -1,0 +1,90 @@
+<!doctype html><html lang="ru"><head><script>if(location.hostname.endsWith("github.io"))location.replace("https://roshiq.ru"+location.pathname.replace(/^\/ROSHIQ/,"")+location.search+location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer"><title>Личный кабинет · ROSHIQ</title>
+<link rel="icon" href="site/favicon.png">
+<script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
+<link rel="stylesheet" href="site/site.css?v=261215">
+<link rel="preload" as="image" href="site/dota-heroes.jpg">
+<link rel="stylesheet" href="site/ambient.css?v=1">
+<link rel="stylesheet" href="site/sections.css?v=1">
+<link rel="stylesheet" href="site/account.css?v=4">
+
+<link rel="stylesheet" href="site/account-nav.css?v=3">
+<style>.nav-in .metaLink{color:var(--lime)}@media(min-width:961px) and (max-width:1450px){.nav-in .nav-links{gap:12px}.nav-in .nav-links a{font-size:13px}.home .nav-in,.inner .nav-in{gap:12px;width:95%}}</style><link rel="stylesheet" href="site/player-1.css"></head>
+<body class="inner account">
+<a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
+<nav class="nav" aria-label="Главное меню">
+  <div class="w nav-in">
+    <a class="logo" href="./" aria-label="ROSHIQ — на главную"><img class="lg" src="site/logo-orange.png" alt="" width="28" height="28"><span>ROSHIQ</span></a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks"><span data-en="Menu">Меню</span></button>
+    <div class="nav-links" id="navLinks">
+<a class="metaLink" href="meta.html" data-en="Meta">Мета</a>
+<a href="./" data-en="Home">На главную</a>
+<a href="app/" data-en="Match review">Разбор матча</a>
+<a href="contest.html" data-en="Contest">Конкурс</a>
+<a href="help.html" data-en="Help">Помощь</a>
+</div>
+<div class="nav-tools">
+      <div class="tp"><button type="button" id="tpBtn" aria-expanded="false" aria-controls="tpp"><i></i><span data-en="Theme">Тема</span></button>
+        <div class="tpp" id="tpp" hidden><b data-en="Colour">Цвет</b><div id="tpAcc"></div><b data-en="Background">Фон</b><div id="tpBg"></div><button class="bgb" id="motionToggle" type="button" aria-pressed="true" data-en="Animated background">Анимация фона</button></div></div>
+      <button class="lang" type="button" id="lang" aria-label="Switch to English">EN</button>
+      <a class="btn btn-s" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-en="Download">Скачать</a>
+    <a class="steamEntry" href="/event-api/login?next=account" aria-label="Войти через Steam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 0A12 12 0 0 0 .02 11.3l6.44 2.67a3.4 3.4 0 0 1 2.07-.69l2.87-4.16v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.1 2.94a3.43 3.43 0 0 1-6.8.68L.33 15.3A12 12 0 1 0 12 0ZM7.1 18.46l-1.39-.57a2.61 2.61 0 1 0 1.43-3.42l1.44.6a1.84 1.84 0 0 1-1.48 3.39Zm5.82-9.4a3.02 3.02 0 1 0 6.04 0 3.02 3.02 0 0 0-6.04 0Zm.76 0a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 1 1-4.52 0Z" fill-rule="evenodd"/></svg><span class="wideLabel">Войти через Steam</span><span class="shortLabel">Войти</span></a></div>
+  </div>
+</nav>
+
+<main id="main">
+<header class="page-h hero"><div class="w returnRow"><a class="returnLink" href="/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back">Назад</span></a></div><div class="w" id="intro">
+<div class="eyebrow" data-en="Player account">Личный кабинет</div>
+<h1 data-en="Your Dota 2 matches">Ваши матчи в Dota 2</h1>
+<p data-en="Sign in through Steam to see your recent results, compare heroes and get advice from the AI coach.">Войдите через Steam, чтобы посмотреть последние игры, сравнить результаты на разных героях и получить советы ИИ-тренера.</p>
+<a class="btn steam" href="/event-api/login?next=account" id="steam" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 0A12 12 0 0 0 .02 11.3l6.44 2.67a3.4 3.4 0 0 1 2.07-.69l2.87-4.16v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.1 2.94a3.43 3.43 0 0 1-6.8.68L.33 15.3A12 12 0 1 0 12 0ZM7.1 18.46l-1.39-.57a2.61 2.61 0 1 0 1.43-3.42l1.44.6a1.84 1.84 0 0 1-1.48 3.39Zm5.82-9.4a3.02 3.02 0 1 0 6.04 0 3.02 3.02 0 0 0-6.04 0Zm.76 0a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 1 1-4.52 0Z" fill-rule="evenodd"/></svg><span data-en="Sign in through Steam">Войти через Steam</span></a>
+<small data-en="Sign in on steamcommunity.com. Your session lasts one hour. Match data comes from OpenDota.">Вход на steamcommunity.com. Сессия действует один час. Данные матчей загружаются из OpenDota.</small>
+</div>
+<div class="w" id="member" hidden>
+<div class="identity"><div class="playerTitle"><div id="avatar"></div><div><div class="eyebrow" data-en="My account · Steam">Личный кабинет · Steam</div><h1 id="nickname"></h1><div class="tagLine"><div id="tag"></div><div id="rank"></div></div></div></div>
+<div class="actions"><button id="reload" data-en="Refresh">Обновить</button><button id="exit" data-en="Sign out">Выйти</button></div></div>
+<div id="metrics"></div></div>
+<div class="w" role="status" id="message"></div>
+</header>
+<div class="midfield"><div class="w" id="guest">
+<div class="invite"><div><h2 data-en="What’s in your account">Что будет в кабинете</h2><p data-en="Win rate, average KDA and form over your last 20 public matches. Select a game to review it from your perspective.">Винрейт, средний KDA и результаты последних 20 открытых матчей. Выберите игру, чтобы разобрать её со своей позиции.</p></div>
+<a href="app/" data-en="Review a match without signing in ↗">Разобрать матч без входа ↗</a></div>
+</div>
+<div class="w" id="overview" hidden>
+<section class="trends">
+<div class="trendHead"><h2 data-en="Performance">Динамика</h2><div id="switches"></div></div>
+<p id="plotNote"></p><div id="plot"></div>
+<div class="pointLabel"><span id="pointText"></span><button id="openPoint" data-en="Review ↗">Разобрать ↗</button></div>
+<div class="formHead"><b data-en="Recent form">Форма игрока</b><small data-en="Latest on the right →">Последний справа →</small></div>
+<div id="formStrip"></div>
+</section>
+<section class="series"><div class="eyebrow" data-en="AI coach · overview">ИИ-тренер · обзор</div>
+<h2 data-en="Series review">Разбор серии</h2><p id="scope"></p><div id="compare"></div>
+<button class="btn" id="analyze" data-en="Analyze series">Разобрать серию</button><div id="report" role="status"></div>
+</section></div>
+<div class="w" id="dashboard" hidden>
+<section id="games"><div class="rowHead"><h2 data-en="Match history">История матчей</h2><select id="filter" aria-label="Герой"></select></div>
+<div id="rows"></div></section>
+<div class="rightCol"><section id="advice"><div class="eyebrow" data-en="AI coach · selected match">ИИ-тренер · выбранный матч</div><h2 id="selected"></h2><div id="description"></div>
+<button class="btn" id="ask" data-en="Get advice">Получить совет</button>
+<div id="answer" role="status"></div>
+<button type="button" id="shareGame" data-en="Share stats">Поделиться статистикой</button><a id="detail" data-en="Full match review ↗">Полный разбор матча ↗</a></section>
+<section id="favourites"><h2 data-en="Your heroes">Ваши герои</h2><div id="heroSort"><button data-en="Most played" id="byCount">По играм</button><button data-en="Win rate · 2+ games" id="byWin">По винрейту · от 2 игр</button></div><div id="top"></div></section>
+<a id="challenge" href="contest.html#list"></a></div>
+</div></div>
+</main><footer class="foot final">
+  <div class="w foot-in">
+    <span>ROSHIQ</span>
+    <a href="./" data-en="Home">На главную</a>
+    <a href="https://t.me/ROSHIQHELP" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://discord.gg/BhZTcTFwuM" target="_blank" rel="noopener">Discord</a>
+    <a href="https://vk.ru/roshiq" target="_blank" rel="noopener" data-en="VK">ВКонтакте</a>
+    <p data-en="ROSHIQ is not affiliated with Valve. Dota 2 is a trademark of Valve Corporation.">ROSHIQ не связан с Valve. Dota 2 — товарный знак Valve Corporation.</p>
+  </div>
+</footer>
+<script src="site/site.js?v=261215"></script>
+<script src="site/embers.js?v=1"></script>
+<script src="site/player-account-1.js"></script><script src="site/signin.js?v=4"></script>
+<script src="site/player-1.js"></script></body></html>

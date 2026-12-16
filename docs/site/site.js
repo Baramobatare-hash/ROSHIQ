@@ -9,7 +9,7 @@ var moved={'#start':'#start','#help':'#fix','#faq':'#faq','#questions':'#faq'};
 if(moved[location.hash]&&!document.getElementById(location.hash.slice(1)))location.replace('help.html'+moved[location.hash]);
 
 // --- Метрика: цели по кликам; на локальной копии пишем в консоль ---
-var production=location.hostname==='baramobatare-hash.github.io';
+var production=(location.hostname==='baramobatare-hash.github.io'||location.hostname==='roshiq.ru'||location.hostname==='www.roshiq.ru');
 function trackGoal(goal,params){
   params=params||{};
   if(!production){console.debug('[ROSHIQ goal] '+JSON.stringify(Object.assign({goal:goal},params)));return}
@@ -36,11 +36,12 @@ function browserLang(){
   for(var i=0;i<ls.length;i++){if(RU_LANGS.test(ls[i]))return 'ru'}
   return ls[0]?'en':null;
 }
+function saveRussian(){return urlLang==='ru'||window.siteLang==='ru'&&browserLang()==='en'}
 function withLang(href,l){
   // внутренние ссылки сайта несут язык дальше: help.html?lang=en, ./?lang=en
   var hash='',i=href.indexOf('#');if(i>=0){hash=href.slice(i);href=href.slice(0,i)}
   href=href.replace(/([?&])lang=(en|ru)&?/,'$1').replace(/[?&]$/,'');
-  if(l==='en')href+=(href.indexOf('?')>=0?'&':'?')+'lang=en';
+  if(l==='en'||saveRussian())href+=(href.indexOf('?')>=0?'&':'?')+'lang='+l;
   return href+hash;
 }
 function applyLang(l,save){
@@ -56,7 +57,7 @@ function applyLang(l,save){
   if(langBtn){langBtn.textContent=l==='en'?'RU':'EN';langBtn.setAttribute('aria-label',l==='en'?'Переключить на русский':'Switch to English')}
   document.querySelectorAll('a[href]').forEach(function(a){
     var h=a.getAttribute('href');
-    if(/^(\.\/|index\.html|help\.html|app\/|\.\.\/)/.test(h)||h==='./')a.setAttribute('href',withLang(h,l));
+    if(/^(\.\/|index\.html|help\.html|transparency\.html|contest\.html|app\/|\.\.\/)/.test(h)||h==='./')a.setAttribute('href',withLang(h,l));
   });
   var og=document.querySelector('meta[property="og:locale"]');if(og)og.setAttribute('content',l==='en'?'en_US':'ru_RU');
   var can=document.querySelector('link[rel="canonical"]');
@@ -111,13 +112,13 @@ function relApply(r){
   document.querySelectorAll('a[data-goal="download"]').forEach(function(l){l.href=r.setup;l.setAttribute('download','')});
   if(r.portable)document.querySelectorAll('a[data-portable]').forEach(function(l){l.href=r.portable;l.setAttribute('download','')});
   if(meta){
-    meta.dataset.ru='Windows 10 и 11, версия '+r.v+', '+r.mb+' МБ. Бесплатно, права администратора не нужны.';
-    meta.dataset.en='Windows 10 and 11, version '+r.v+', '+r.mb+' MB. Free, no admin rights needed.';
+    meta.dataset.ru='Windows 10 и 11 · Версия '+r.v+' · '+r.mb+' МБ · Без прав администратора';
+    meta.dataset.en='Windows 10 and 11 · Version '+r.v+' · '+r.mb+' MB · No admin rights needed';
     meta.innerHTML=window.siteLang==='en'?meta.dataset.en:meta.dataset.ru;
   }
 }
 var cached=null;try{cached=JSON.parse(localStorage.getItem('roshiq-site-rel')||'null')}catch(_){}
-relApply(cached);
+if(cached && Date.now()-cached.savedAt < 86400000)relApply(cached);
 var relList=document.getElementById('rel'),dlCount=document.getElementById('dlCount');
 var vtLinks=document.querySelectorAll('a[data-vt]');
 if(meta||relList||dlCount||vtLinks.length){
@@ -126,7 +127,7 @@ if(meta||relList||dlCount||vtLinks.length){
     var latest=list.find(function(x){return !x.prerelease&&!x.draft})||list[0];
     var as=latest.assets||[];
     var setup=as.find(function(x){return /^Roshiq-Setup-.*\.exe$/i.test(x.name)}),port=as.find(function(x){return /^Roshiq-Portable-.*\.zip$/i.test(x.name)});
-    if(setup){var r={setup:setup.browser_download_url,portable:port?port.browser_download_url:null,mb:Math.round(setup.size/1048576),v:(latest.tag_name||'').replace(/^v/i,'')};
+    if(setup){var r={savedAt:Date.now(),setup:setup.browser_download_url,portable:port?port.browser_download_url:null,mb:Math.round(setup.size/1048576),v:(latest.tag_name||'').replace(/^v/i,'')};
       relApply(r);try{localStorage.setItem('roshiq-site-rel',JSON.stringify(r))}catch(_){}}
     if(dlCount){
       var n=0;list.forEach(function(x){(x.assets||[]).forEach(function(a){if(/\.(exe|zip)$/i.test(a.name))n+=a.download_count||0})});
@@ -170,5 +171,25 @@ if(relList){
     if(out.length){changes=out;fillChangelog()}
   }).catch(function(){});
 }
-if(startLang==='en')applyLang('en',false);
+if(menuBtn){
+  document.addEventListener('click',function(e){if(!menuBtn.contains(e.target)&&!links.contains(e.target))menu(false)});
+  document.addEventListener('focusin',function(e){if(!menuBtn.contains(e.target)&&!links.contains(e.target))menu(false)});
+  matchMedia('(max-width: 960px)').addEventListener('change',function(){menu(false)});
+}
+var quick=document.getElementById('quick');
+if(quick){
+  var input=quick.elements.match,err=document.getElementById('matchError');
+  function translateInput(){input.placeholder=window.siteLang==='en'?'Match ID or link':'ID матча или ссылка'}
+  document.addEventListener('langchange',translateInput);
+  input.addEventListener('input',function(){err.hidden=true;input.removeAttribute('aria-invalid')});
+  quick.addEventListener('submit',function(e){
+    e.preventDefault();
+    var value=input.value.trim(),match=value.match(/^(?:.*?match(?:es)?\/)?(\d{6,19})(?:[/?#].*)?$/i);
+    if(!match){err.hidden=false;input.setAttribute('aria-invalid','true');input.focus();return}
+    trackGoal('webapp',{place:'coach',language:window.siteLang});
+    location.assign((location.protocol==='file:'?'app/index.html':'app/')+'?match='+match[1]+'&lang='+window.siteLang);
+  });
+}
+if(location.protocol==='file:')document.querySelectorAll('a[href^="app/"]').forEach(a=>a.href=a.getAttribute('href').replace('app/','app/index.html'));
+applyLang(startLang,false);
 })();

@@ -8,9 +8,9 @@
 <meta name="description" data-en="Dota 2 match review by match ID or profile: how the game went, gold advantage, deaths with and without a trade. Free, OpenDota data." content="Разбор матча Dota 2 по ID или профилю: ход матча, перевес по золоту, смерти с разменом и без. Бесплатно, данные OpenDota.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../site/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+
+
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--ink:#0B0B0A;--panel:#151413;--panel2:#1D1B19;--line:#2A2724;--text:#F2F0EC;--grey:#A9A6A2;--faint:#6E6A66;--acc:#FF8A3D;--bad:#FF6B57;--good:#7BD88F}
@@ -63,12 +63,24 @@ footer{color:var(--faint);font-size:12px;margin-top:22px}
 footer a{color:var(--grey)}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
+<script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
+<link rel="preload" as="image" href="../site/dota-heroes.jpg">
+<link rel="stylesheet" href="../site/ambient.css?v=1">
+<link rel="stylesheet" href="../site/review.css?v=1">
+<link rel="stylesheet" href="../site/account-nav.css?v=3">
 </head>
 <body>
+<nav class="reviewNav"><div class="frame">
+<a class="brand" href="../"><img src="../site/logo-orange.png" alt="" width="32" height="32">ROSHIQ</a>
+<a class="back" href="../" data-en="Home">На главную</a>
+<button class="bgb" id="motionToggle" type="button" aria-pressed="true" data-en="Animation">Анимация</button>
+<a class="steamEntry" href="/event-api/login?next=account" aria-label="Войти через Steam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 0A12 12 0 0 0 .02 11.3l6.44 2.67a3.4 3.4 0 0 1 2.07-.69l2.87-4.16v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.1 2.94a3.43 3.43 0 0 1-6.8.68L.33 15.3A12 12 0 1 0 12 0ZM7.1 18.46l-1.39-.57a2.61 2.61 0 1 0 1.43-3.42l1.44.6a1.84 1.84 0 0 1-1.48 3.39Zm5.82-9.4a3.02 3.02 0 1 0 6.04 0 3.02 3.02 0 0 0-6.04 0Zm.76 0a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 1 1-4.52 0Z" fill-rule="evenodd"/></svg><span class="wideLabel">Войти через Steam</span><span class="shortLabel">Войти</span></a></div></nav>
 <main>
-  <header><img src="../site/logo-orange.png" alt=""><b>ROSHIQ</b><span data-en="Dota 2 match review">разбор матча Dota 2</span></header>
+<div class="hero"><div class="frame returnRow"><a class="returnLink" href="/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back">Назад</span></a></div><div class="frame">
+<div class="eyebrow" data-en="Dota 2 match review">Разбор матча Dota 2</div>
   <h1 data-en="Where the game went wrong">Где игра пошла не туда</h1>
   <p class="lead" data-en="Paste a match ID or a profile link. I’ll show the gold advantage, your deaths with and without a trade, towers and Roshan — from the match replay.">Вставь ID матча или ссылку на профиль. Покажу перевес по золоту, твои смерти с разменом и без, вышки и Рошана — по записи матча.</p>
+  <div class="searchBox">
   <div class="seg" role="group" aria-label="Что разбираем" data-en-label="What to review">
     <button type="button" id="modeMatch" aria-pressed="true" data-en="Match">Матч</button>
     <button type="button" id="modeProfile" aria-pressed="false" data-en="Profile">Профиль</button>
@@ -78,8 +90,9 @@ footer a{color:var(--grey)}
     <button class="go" type="submit" data-en="Review">Разобрать</button>
   </form>
   <p class="hint" id="hint">Например 9086076880 или dotabuff.com/matches/9086076880</p>
-  <div id="out" aria-live="polite"></div>
-  <footer data-en="Data — <a href=&quot;https://www.opendota.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>OpenDota</a>. ROSHIQ is an independent project; Valve has not reviewed or endorsed it. We store nothing on a server: requests go from your browser straight to OpenDota (and, if you ask for an AI explanation, to the ROSHIQ AI server without your nickname or ID).">Данные — <a href="https://www.opendota.com" target="_blank" rel="noopener">OpenDota</a>. ROSHIQ — независимый проект, Valve его не проверяла и не одобряла. Мы ничего не сохраняем на сервере: запросы идут из твоего браузера напрямую в OpenDota.</footer>
+  </div></div></div>
+  <div class="midfield"><div class="frame"><div id="out" aria-live="polite"></div></div></div>
+  <footer class="final"><div class="frame" data-en="Data — <a href=&quot;https://www.opendota.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>OpenDota</a>. ROSHIQ is an independent project; Valve has not reviewed or endorsed it. We store nothing on a server: requests go from your browser straight to OpenDota (and, if you ask for an AI explanation, to the ROSHIQ AI server without your nickname or ID).">Данные — <a href="https://www.opendota.com" target="_blank" rel="noopener">OpenDota</a>. ROSHIQ — независимый проект, Valve его не проверяла и не одобряла. Мы ничего не сохраняем на сервере: запросы идут из твоего браузера напрямую в OpenDota.</div></footer>
 </main>
 <script>
 const API='https://api.opendota.com/api';
@@ -102,7 +115,7 @@ let mode='match';
 function setMode(m){mode=m;$('modeMatch').setAttribute('aria-pressed',m==='match');$('modeProfile').setAttribute('aria-pressed',m==='profile');
   $('q').placeholder=m==='match'?T('ID матча или ссылка Dotabuff / OpenDota / STRATZ','Match ID or a Dotabuff / OpenDota / STRATZ link'):T('Ссылка на профиль Steam / Dotabuff / OpenDota / STRATZ или Steam ID','Steam / Dotabuff / OpenDota / STRATZ profile link or Steam ID');
   $('hint').textContent=m==='match'?T('Например 9086076880 или dotabuff.com/matches/9086076880','For example 9086076880 or dotabuff.com/matches/9086076880'):T('Например dotabuff.com/players/123456789 или steamcommunity.com/profiles/7656…  Профиль должен быть открыт для OpenDota.','For example dotabuff.com/players/123456789 or steamcommunity.com/profiles/7656…  The profile must be public for OpenDota.');}
-if(EN)setMode('match');
+if(new URLSearchParams(location.search).get('mode')==='profile')setMode('profile');else if(EN)setMode('match');
 $('modeMatch').onclick=()=>setMode('match');$('modeProfile').onclick=()=>setMode('profile');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clock=s=>{const n=s<0,a=Math.abs(s);return (n?'-':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0')};
@@ -117,7 +130,14 @@ function parseAccount(t){t=(t||'').trim();if(/steamcommunity\.com\/id\//i.test(t
 async function get(path){const r=await fetch(API+path);if(r.status===429)throw new Error(T('OpenDota просит подождать минуту — слишком много запросов.','OpenDota asks to wait a minute — too many requests.'));if(!r.ok)throw new Error(r.status===404?T('Не найдено в OpenDota.','Not found on OpenDota.'):T('OpenDota ответила ошибкой ','OpenDota returned error ')+r.status+'.');return r.json()}
 let heroes=null;
 async function heroMap(){if(heroes)return heroes;try{const c=JSON.parse(localStorage.getItem('rq-heroes')||'null');if(c&&Date.now()-c.t<7*864e5){heroes=c.h;return heroes}}catch(e){}
-  const list=await get('/constants/heroes');heroes={};for(const k in list){const h=list[k];heroes[h.id]={name:h.localized_name,npc:h.name}}
+  let list;
+  try{list=await get('/constants/heroes');if(!list||!Object.keys(list).length)throw Error()}
+  catch(e){
+    // Справочник OpenDota на случай недоступности /constants/heroes.
+    heroes={"1":{"name":"Anti-Mage","npc":"npc_dota_hero_antimage"},"2":{"name":"Axe","npc":"npc_dota_hero_axe"},"3":{"name":"Bane","npc":"npc_dota_hero_bane"},"4":{"name":"Bloodseeker","npc":"npc_dota_hero_bloodseeker"},"5":{"name":"Crystal Maiden","npc":"npc_dota_hero_crystal_maiden"},"6":{"name":"Drow Ranger","npc":"npc_dota_hero_drow_ranger"},"7":{"name":"Earthshaker","npc":"npc_dota_hero_earthshaker"},"8":{"name":"Juggernaut","npc":"npc_dota_hero_juggernaut"},"9":{"name":"Mirana","npc":"npc_dota_hero_mirana"},"10":{"name":"Morphling","npc":"npc_dota_hero_morphling"},"11":{"name":"Shadow Fiend","npc":"npc_dota_hero_nevermore"},"12":{"name":"Phantom Lancer","npc":"npc_dota_hero_phantom_lancer"},"13":{"name":"Puck","npc":"npc_dota_hero_puck"},"14":{"name":"Pudge","npc":"npc_dota_hero_pudge"},"15":{"name":"Razor","npc":"npc_dota_hero_razor"},"16":{"name":"Sand King","npc":"npc_dota_hero_sand_king"},"17":{"name":"Storm Spirit","npc":"npc_dota_hero_storm_spirit"},"18":{"name":"Sven","npc":"npc_dota_hero_sven"},"19":{"name":"Tiny","npc":"npc_dota_hero_tiny"},"20":{"name":"Vengeful Spirit","npc":"npc_dota_hero_vengefulspirit"},"21":{"name":"Windranger","npc":"npc_dota_hero_windrunner"},"22":{"name":"Zeus","npc":"npc_dota_hero_zuus"},"23":{"name":"Kunkka","npc":"npc_dota_hero_kunkka"},"25":{"name":"Lina","npc":"npc_dota_hero_lina"},"26":{"name":"Lion","npc":"npc_dota_hero_lion"},"27":{"name":"Shadow Shaman","npc":"npc_dota_hero_shadow_shaman"},"28":{"name":"Slardar","npc":"npc_dota_hero_slardar"},"29":{"name":"Tidehunter","npc":"npc_dota_hero_tidehunter"},"30":{"name":"Witch Doctor","npc":"npc_dota_hero_witch_doctor"},"31":{"name":"Lich","npc":"npc_dota_hero_lich"},"32":{"name":"Riki","npc":"npc_dota_hero_riki"},"33":{"name":"Enigma","npc":"npc_dota_hero_enigma"},"34":{"name":"Tinker","npc":"npc_dota_hero_tinker"},"35":{"name":"Sniper","npc":"npc_dota_hero_sniper"},"36":{"name":"Necrophos","npc":"npc_dota_hero_necrolyte"},"37":{"name":"Warlock","npc":"npc_dota_hero_warlock"},"38":{"name":"Beastmaster","npc":"npc_dota_hero_beastmaster"},"39":{"name":"Queen of Pain","npc":"npc_dota_hero_queenofpain"},"40":{"name":"Venomancer","npc":"npc_dota_hero_venomancer"},"41":{"name":"Faceless Void","npc":"npc_dota_hero_faceless_void"},"42":{"name":"Wraith King","npc":"npc_dota_hero_skeleton_king"},"43":{"name":"Death Prophet","npc":"npc_dota_hero_death_prophet"},"44":{"name":"Phantom Assassin","npc":"npc_dota_hero_phantom_assassin"},"45":{"name":"Pugna","npc":"npc_dota_hero_pugna"},"46":{"name":"Templar Assassin","npc":"npc_dota_hero_templar_assassin"},"47":{"name":"Viper","npc":"npc_dota_hero_viper"},"48":{"name":"Luna","npc":"npc_dota_hero_luna"},"49":{"name":"Dragon Knight","npc":"npc_dota_hero_dragon_knight"},"50":{"name":"Dazzle","npc":"npc_dota_hero_dazzle"},"51":{"name":"Clockwerk","npc":"npc_dota_hero_rattletrap"},"52":{"name":"Leshrac","npc":"npc_dota_hero_leshrac"},"53":{"name":"Nature's Prophet","npc":"npc_dota_hero_furion"},"54":{"name":"Lifestealer","npc":"npc_dota_hero_life_stealer"},"55":{"name":"Dark Seer","npc":"npc_dota_hero_dark_seer"},"56":{"name":"Clinkz","npc":"npc_dota_hero_clinkz"},"57":{"name":"Omniknight","npc":"npc_dota_hero_omniknight"},"58":{"name":"Enchantress","npc":"npc_dota_hero_enchantress"},"59":{"name":"Huskar","npc":"npc_dota_hero_huskar"},"60":{"name":"Night Stalker","npc":"npc_dota_hero_night_stalker"},"61":{"name":"Broodmother","npc":"npc_dota_hero_broodmother"},"62":{"name":"Bounty Hunter","npc":"npc_dota_hero_bounty_hunter"},"63":{"name":"Weaver","npc":"npc_dota_hero_weaver"},"64":{"name":"Jakiro","npc":"npc_dota_hero_jakiro"},"65":{"name":"Batrider","npc":"npc_dota_hero_batrider"},"66":{"name":"Chen","npc":"npc_dota_hero_chen"},"67":{"name":"Spectre","npc":"npc_dota_hero_spectre"},"68":{"name":"Ancient Apparition","npc":"npc_dota_hero_ancient_apparition"},"69":{"name":"Doom","npc":"npc_dota_hero_doom_bringer"},"70":{"name":"Ursa","npc":"npc_dota_hero_ursa"},"71":{"name":"Spirit Breaker","npc":"npc_dota_hero_spirit_breaker"},"72":{"name":"Gyrocopter","npc":"npc_dota_hero_gyrocopter"},"73":{"name":"Alchemist","npc":"npc_dota_hero_alchemist"},"74":{"name":"Invoker","npc":"npc_dota_hero_invoker"},"75":{"name":"Silencer","npc":"npc_dota_hero_silencer"},"76":{"name":"Outworld Devourer","npc":"npc_dota_hero_obsidian_destroyer"},"77":{"name":"Lycan","npc":"npc_dota_hero_lycan"},"78":{"name":"Brewmaster","npc":"npc_dota_hero_brewmaster"},"79":{"name":"Shadow Demon","npc":"npc_dota_hero_shadow_demon"},"80":{"name":"Lone Druid","npc":"npc_dota_hero_lone_druid"},"81":{"name":"Chaos Knight","npc":"npc_dota_hero_chaos_knight"},"82":{"name":"Meepo","npc":"npc_dota_hero_meepo"},"83":{"name":"Treant Protector","npc":"npc_dota_hero_treant"},"84":{"name":"Ogre Magi","npc":"npc_dota_hero_ogre_magi"},"85":{"name":"Undying","npc":"npc_dota_hero_undying"},"86":{"name":"Rubick","npc":"npc_dota_hero_rubick"},"87":{"name":"Disruptor","npc":"npc_dota_hero_disruptor"},"88":{"name":"Nyx Assassin","npc":"npc_dota_hero_nyx_assassin"},"89":{"name":"Naga Siren","npc":"npc_dota_hero_naga_siren"},"90":{"name":"Keeper of the Light","npc":"npc_dota_hero_keeper_of_the_light"},"91":{"name":"Io","npc":"npc_dota_hero_wisp"},"92":{"name":"Visage","npc":"npc_dota_hero_visage"},"93":{"name":"Slark","npc":"npc_dota_hero_slark"},"94":{"name":"Medusa","npc":"npc_dota_hero_medusa"},"95":{"name":"Troll Warlord","npc":"npc_dota_hero_troll_warlord"},"96":{"name":"Centaur Warrunner","npc":"npc_dota_hero_centaur"},"97":{"name":"Magnus","npc":"npc_dota_hero_magnataur"},"98":{"name":"Timbersaw","npc":"npc_dota_hero_shredder"},"99":{"name":"Bristleback","npc":"npc_dota_hero_bristleback"},"100":{"name":"Tusk","npc":"npc_dota_hero_tusk"},"101":{"name":"Skywrath Mage","npc":"npc_dota_hero_skywrath_mage"},"102":{"name":"Abaddon","npc":"npc_dota_hero_abaddon"},"103":{"name":"Elder Titan","npc":"npc_dota_hero_elder_titan"},"104":{"name":"Legion Commander","npc":"npc_dota_hero_legion_commander"},"105":{"name":"Techies","npc":"npc_dota_hero_techies"},"106":{"name":"Ember Spirit","npc":"npc_dota_hero_ember_spirit"},"107":{"name":"Earth Spirit","npc":"npc_dota_hero_earth_spirit"},"108":{"name":"Underlord","npc":"npc_dota_hero_abyssal_underlord"},"109":{"name":"Terrorblade","npc":"npc_dota_hero_terrorblade"},"110":{"name":"Phoenix","npc":"npc_dota_hero_phoenix"},"111":{"name":"Oracle","npc":"npc_dota_hero_oracle"},"112":{"name":"Winter Wyvern","npc":"npc_dota_hero_winter_wyvern"},"113":{"name":"Arc Warden","npc":"npc_dota_hero_arc_warden"},"114":{"name":"Monkey King","npc":"npc_dota_hero_monkey_king"},"119":{"name":"Dark Willow","npc":"npc_dota_hero_dark_willow"},"120":{"name":"Pangolier","npc":"npc_dota_hero_pangolier"},"121":{"name":"Grimstroke","npc":"npc_dota_hero_grimstroke"},"123":{"name":"Hoodwink","npc":"npc_dota_hero_hoodwink"},"126":{"name":"Void Spirit","npc":"npc_dota_hero_void_spirit"},"128":{"name":"Snapfire","npc":"npc_dota_hero_snapfire"},"129":{"name":"Mars","npc":"npc_dota_hero_mars"},"131":{"name":"Ring Master","npc":"npc_dota_hero_ringmaster"},"135":{"name":"Dawnbreaker","npc":"npc_dota_hero_dawnbreaker"},"136":{"name":"Marci","npc":"npc_dota_hero_marci"},"137":{"name":"Primal Beast","npc":"npc_dota_hero_primal_beast"},"138":{"name":"Muerta","npc":"npc_dota_hero_muerta"},"145":{"name":"Kez","npc":"npc_dota_hero_kez"},"150":{"name":"Bex","npc":"npc_dota_hero_bex"},"155":{"name":"Largo","npc":"npc_dota_hero_largo"}};
+    return heroes;
+  }
+  heroes={};for(const k in list){const h=list[k];heroes[h.id]={name:h.localized_name,npc:h.name}}
   try{localStorage.setItem('rq-heroes',JSON.stringify({t:Date.now(),h:heroes}))}catch(e){}return heroes}
 const heroName=id=>(heroes&&heroes[id]&&heroes[id].name)||'?';
 
@@ -136,6 +156,7 @@ async function showProfile(acc){
 async function showMatch(id,acc,slot){
   status(T('Загружаю матч…','Loading the match…'));
   const [h,m]=await Promise.all([heroMap(),get('/matches/'+id)]);
+  if(!Array.isArray(m?.players)||!m.players.length)throw new Error(T('Для этого матча пока нет данных об игроках. Попробуйте позже.','Player data is not available yet. Try again later.'));
   let me=null;
   if(slot!=null)me=m.players.find(p=>p.player_slot==slot);
   else if(acc)me=m.players.find(p=>String(p.account_id)===String(acc));
@@ -184,9 +205,10 @@ function timeline(m,me){
   return {gold,xp,ev,key,deaths:dl};
 }
 function chart(gold,xp,deaths){
-  const W=600,H=200,L=56,B=26,T=10,pw=W-L-8,ph=H-B-T,n=gold.length;
+  const compact=matchMedia('(max-width:640px)').matches;
+  const W=compact?390:700,H=compact?220:235,L=compact?55:60,B=32,topPad=14,pw=W-L-16,ph=H-B-topPad,n=gold.length;
   let max=Math.max(1000,...gold.map(Math.abs),...xp.map(Math.abs));max=Math.ceil(max/5000)*5000;
-  const X=i=>L+pw*i/Math.max(1,n-1),Y=v=>T+ph/2-v/max*(ph/2);
+  const X=i=>L+pw*i/Math.max(1,n-1),Y=v=>topPad+ph/2-v/max*(ph/2);
   const area=f=>`M${X(0)},${Y(0)} `+gold.map((v,i)=>`L${X(i).toFixed(1)},${Y(f(v)).toFixed(1)}`).join(' ')+` L${X(n-1)},${Y(0)} Z`;
   const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
   const k=v=>(v>0?'+':v<0?'−':'')+(Math.abs(v)/1000)+'k';
@@ -197,7 +219,8 @@ function chart(gold,xp,deaths){
   s+=`<path d="${line(gold)}" fill="none" stroke="var(--text)" stroke-width="1.8"/>`;
   const lab=(t,x,y,a)=>`<text x="${x}" y="${y}" fill="var(--faint)" font-size="15" text-anchor="${a||'start'}" dominant-baseline="middle">${t}</text>`;
   s+=lab(k(max),L-6,Y(max),'end')+lab('0',L-6,Y(0),'end')+lab(k(-max),L-6,Y(-max),'end');
-  for(let m=0;m<n;m+=10)s+=lab(m+':00',X(m),H-7,'middle');
+  const interval=Math.max(10,Math.ceil(n/(compact?5:9)/10)*10);
+  for(let m=0;m<n;m+=interval)s+=lab(m+':00',X(m),H-12,X(m)>W-32?'end':'middle');
   for(const d of deaths)s+=`<line x1="${X(d.t/60)}" x2="${X(d.t/60)}" y1="${H-B-12}" y2="${H-B}" stroke="${d.s<0?'var(--bad)':'var(--grey)'}" stroke-width="3"/>`;
   return s+'</svg>';
 }
@@ -284,14 +307,23 @@ async function explain(m,me,tl){
 }
 function cta(){return `<div class="card"><h2>${T('Подсказки прямо во время игры','Tips right during the game')}</h2><p class="verdict">${T('ROSHIQ для Windows подсказывает в матче — драфт, сборки, таймеры, Рошан — и сам делает такой разбор после игры. Бесплатно.','ROSHIQ for Windows helps during the match — draft, builds, timers, Roshan — and makes this review for you after the game. Free.')}</p><div class="cta"><a class="btn" href="${SITE}${EN?'?lang=en':''}" target="_blank" rel="noopener">${T('ROSHIQ для ПК','ROSHIQ for PC')}</a></div></div>`}
 
-async function run(fn){try{await fn()}catch(e){status(e.message||T('Что-то пошло не так. Попробуй ещё раз.','Something went wrong. Try again.'),true)}}
+async function run(fn){try{await fn()}catch(e){status(e.message==='Failed to fetch' ? T('Не удалось получить данные OpenDota. Проверьте соединение и повторите попытку.','Could not load OpenDota data. Check your connection and try again.') : e.message||T('Что-то пошло не так. Попробуй ещё раз.','Something went wrong. Try again.'),true)}}
 $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value;
   if(mode==='match'){const id=parseMatch(t);if(!id){status(T('Не похоже на ID матча. Пример: 9086076880.','That doesn’t look like a match ID. Example: 9086076880.'),true);return}run(()=>showMatch(id))}
   else{const a=parseAccount(t);if(!a){status(T('Не нашёл Steam ID в ссылке.','No Steam ID found in the link.'),true);return}if(a.vanity){status(T('Ссылка вида steamcommunity.com/id/имя не содержит номера. Открой профиль на Dotabuff или OpenDota и вставь ту ссылку.','A steamcommunity.com/id/name link has no number. Open the profile on Dotabuff or OpenDota and paste that link instead.'),true);return}run(()=>showProfile(a.id))}};
 // открытие по ссылке: ?match=…, ?player=… или t.me/бот/app?startapp=m9086076880 / p123456789
 (function(){const q=new URLSearchParams(location.search);let sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||q.get('startapp')||'';
   const m=q.get('match')||(sp[0]==='m'?sp.slice(1):null),p=q.get('player')||(sp[0]==='p'?sp.slice(1):null);
-  if(m&&parseMatch(m)){$('q').value=m;run(()=>showMatch(parseMatch(m)))}else if(p&&parseAccount(p)&&parseAccount(p).id){setMode('profile');$('q').value=p;run(()=>showProfile(parseAccount(p).id))}})();
+  if(m&&parseMatch(m)){$('q').value=m;const slot=q.get('slot');run(()=>showMatch(parseMatch(m),null,/^(?:[0-4]|12[89]|13[0-2])$/.test(slot)?Number(slot):null))}else if(p&&parseAccount(p)&&parseAccount(p).id){setMode('profile');$('q').value=p;run(()=>showProfile(parseAccount(p).id))}})();
 </script>
+<script>
+document.querySelectorAll('.reviewNav a:not(.steamEntry)').forEach(a=>a.href=(location.protocol==='file:'?'../index.html':'../')+'?lang='+LANG);
+const accentLogo={lime:'green',crimson:'red',azure:'blue',violet:'violet',teal:'teal',gold:'gold'}[document.documentElement.dataset.acc];
+if(accentLogo)document.querySelector('.brand img').src='../site/logo-'+accentLogo+'.png';
+</script>
+<script src="../site/embers.js?v=1"></script>
+<script src="../site/signin.js?v=3"></script>
 </body>
 </html>
+
+

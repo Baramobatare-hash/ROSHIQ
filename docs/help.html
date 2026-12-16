@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
-if(location.hostname==='baramobatare-hash.github.io'){
+if((location.hostname==='baramobatare-hash.github.io'||location.hostname==='roshiq.ru'||location.hostname==='www.roshiq.ru')){
 (function(m,e,t,r,i,k,a){
 m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
 m[i].l=1*new Date();
@@ -28,9 +28,9 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 <meta property="og:title" data-en="ROSHIQ help — first launch, troubleshooting and FAQ" content="Помощь ROSHIQ — первый запуск, проблемы и вопросы">
 <meta property="og:image" content="https://roshiq.ru/site/og.png">
 <link rel="icon" type="image/png" href="site/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap" rel="stylesheet">
+
+
+
 <script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Нужен ли интернет?","acceptedAnswer":{"@type":"Answer","text":"Нет. Без интернета работают драфт, сборки, таймеры, подсказки и итог матча. Интернет нужен для статистики OpenDota, ИИ-тренера и обновлений, его можно выключить одной галочкой."}},
@@ -38,9 +38,13 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 {"@type":"Question","name":"Сколько стоит?","acceptedAnswer":{"@type":"Answer","text":"Нисколько. Ни подписок, ни рекламы, ни платных функций. Код открыт — любой может посмотреть, что внутри."}},
 {"@type":"Question","name":"Что ИИ-тренер отправляет на сервер?","acceptedAnswer":{"@type":"Answer","text":"Цифры разбора и урезанную копию матча из OpenDota — без ников и Steam ID. Ответ сохраняется вместе с разбором, повторно нейросеть не спрашивается."}}
 ]}</script>
-<link rel="stylesheet" href="site/site.css?v=0410">
-</head>
-<body>
+<link rel="stylesheet" href="site/site.css?v=261215">
+<link rel="preload" as="image" href="site/dota-heroes.jpg">
+<link rel="stylesheet" href="site/ambient.css?v=1">
+<link rel="stylesheet" href="site/sections.css?v=1">
+<link rel="stylesheet" href="site/account-nav.css?v=3">
+<link rel="stylesheet" href="site/player-1.css"></head>
+<body class="inner help">
 <a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
 <nav class="nav" aria-label="Главное меню">
   <div class="w nav-in">
@@ -54,16 +58,17 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
     </div>
     <div class="nav-tools">
       <div class="tp"><button type="button" id="tpBtn" aria-expanded="false" aria-controls="tpp"><i></i><span data-en="Theme">Тема</span></button>
-        <div class="tpp" id="tpp" hidden><b data-en="Colour">Цвет</b><div id="tpAcc"></div><b data-en="Background">Фон</b><div id="tpBg"></div></div></div>
+        <div class="tpp" id="tpp" hidden><b data-en="Colour">Цвет</b><div id="tpAcc"></div><b data-en="Background">Фон</b><div id="tpBg"></div><button class="bgb" id="motionToggle" type="button" aria-pressed="true" data-en="Animated background">Анимация фона</button></div></div>
       <button class="lang" type="button" id="lang" aria-label="Switch to English">EN</button>
       <a class="btn btn-s" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-en="Download">Скачать</a>
-    </div>
+    <a class="steamEntry" href="/event-api/login?next=account" aria-label="Войти через Steam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 0A12 12 0 0 0 .02 11.3l6.44 2.67a3.4 3.4 0 0 1 2.07-.69l2.87-4.16v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.1 2.94a3.43 3.43 0 0 1-6.8.68L.33 15.3A12 12 0 1 0 12 0ZM7.1 18.46l-1.39-.57a2.61 2.61 0 1 0 1.43-3.42l1.44.6a1.84 1.84 0 0 1-1.48 3.39Zm5.82-9.4a3.02 3.02 0 1 0 6.04 0 3.02 3.02 0 0 0-6.04 0Zm.76 0a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 1 1-4.52 0Z" fill-rule="evenodd"/></svg><span class="wideLabel">Войти через Steam</span><span class="shortLabel">Войти</span></a></div>
   </div>
 </nav>
 
 <main id="main">
-<header class="page-h">
+<header class="page-h hero"><div class="w returnRow"><a class="returnLink" href="/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back">Назад</span></a></div>
   <div class="w">
+    <div class="eyebrow" data-en="Support">Поддержка</div>
     <h1 data-en="Help">Помощь</h1>
     <p data-en="Setting up takes a couple of minutes. If something doesn’t work, the answer is most likely below.">Настройка занимает пару минут. Если что-то не работает, ответ, скорее всего, ниже.</p>
     <div class="toc">
@@ -74,6 +79,7 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
     </div>
   </div>
 </header>
+<div class="midfield">
 
 <section class="hsec" id="start">
   <div class="w">
@@ -135,9 +141,10 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
     </div>
   </div>
 </section>
+</div>
 </main>
 
-<footer class="foot">
+<footer class="foot final">
   <div class="w foot-in">
     <span>ROSHIQ</span>
     <a href="./" data-en="Home">На главную</a>
@@ -148,6 +155,8 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
     <p data-en="ROSHIQ is not affiliated with Valve. Dota 2 is a trademark of Valve Corporation. Site visits are counted by Yandex Metrica (cookies).">ROSHIQ не связан с Valve. Dota 2 — товарный знак Valve Corporation. Посещения сайта считает Яндекс Метрика (cookie).</p>
   </div>
 </footer>
-<script src="site/site.js?v=0410"></script>
+<script src="site/site.js?v=261215"></script>
+<script src="site/embers.js?v=1"></script>
+<script src="site/signin.js?v=3"></script>
 </body>
 </html>

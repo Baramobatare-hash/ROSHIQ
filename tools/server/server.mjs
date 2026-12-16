@@ -64,3 +64,18 @@ http.createServer(async (req, res) => {
 }).listen(PORT, '127.0.0.1', () => console.log('ROSHIQ api on 127.0.0.1:' + PORT));
 
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { kv.flush(); process.exit(0); });
+
+import {chmodSync,rmSync} from 'node:fs';
+import {webContest} from './worker.mjs';
+const local=process.env.CONTEST_SOCKET||'/var/lib/roshiq/contest.sock';
+rmSync(local,{force:true});
+http.createServer(async(req,res)=>{
+ const reply=(v)=>res.end(JSON.stringify(v));
+ try{
+  if(req.method!=='POST'||req.url!=='/')return reply({error:'invalid'});
+  const input=JSON.parse((await readBody(req)).toString());
+  const result=await webContest(env,input);
+  if(!result.error)kv.flush();
+  reply(result);
+ }catch{reply({error:'service'})}
+}).listen(local,()=>chmodSync(local,0o600));
