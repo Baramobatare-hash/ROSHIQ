@@ -397,7 +397,9 @@ public sealed class ClipService : IDisposable
             return;
         }
         int len = c.LengthSec;
-        string tmp = Path.Combine(dir, "clip-" + Guid.NewGuid().ToString("N")[..8] + ".tmp.ts");
+        var id = Guid.NewGuid().ToString("N")[..8];
+        string tmp = Path.Combine(dir, "clip-" + id + ".tmp.ts");
+        string full = Path.Combine(dir, "clip-" + id + ".full.mp4");
         try
         {
             // ждём, пока ffmpeg допишет текущую секунду: нажатие обычно сразу после момента, который хочется сохранить
@@ -408,28 +410,37 @@ public sealed class ClipService : IDisposable
                 if (segs.Count == 0) throw new IOException("no segments");
                 int take = (int)Math.Ceiling(len / (double)SegmentSec) + 1;
                 using var outFs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None);
-                foreach (var f in segs.Skip(Math.Max(0, segs.Count - take)))
+                var chosen = segs.Skip(Math.Max(0, segs.Count - take)).ToList();
+                foreach (var f in chosen)
                 {
-                    // последний кусок ещё пишется — читаем то, что уже есть
+                    // последний кусок ещё пишется — берём только целые пакеты MPEG-TS (по 188 байт), без обрывка в конце
                     using var fs = new FileStream(f.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                    fs.CopyTo(outFs);
+                    long bytes = f == chosen[^1] ? fs.Length / 188 * 188 : fs.Length;
+                    CopyBytes(fs, outFs, bytes);
                 }
             }
 
             Directory.CreateDirectory(Folder);
             var file = UniqueName(Folder, ClipName());
             var inv = System.Globalization.CultureInfo.InvariantCulture;
+            // 1) склеенные куски → mp4 без перекодирования
             var (code, err) = await FfmpegTool.RunAsync(
-                $"-hide_banner -loglevel error -nostdin -sseof -{len.ToString(inv)} -i \"{tmp}\" -map 0 -c copy -movflags +faststart -y \"{file}\"",
+                $"-hide_banner -loglevel error -nostdin -i \"{tmp}\" -map 0 -c copy -movflags +faststart -y \"{full}\"",
                 TimeSpan.FromMinutes(2));
-            if (code != 0 || !File.Exists(file) || new FileInfo(file).Length < 1024)
+            if (code != 0 || !File.Exists(full)) throw new IOException(Tail(err, 300));
+            // 2) точная длина есть только у mp4 (у MPEG-TS она оценочная) — по ней отрезаем лишнее начало
+            double dur = await DurationAsync(full);
+            bool trimmed = false;
+            if (dur > len + 0.5)
             {
-                Log.Warn("Клипы: обрезка не удалась, сохраняю целиком: " + Tail(err, 300));
+                var start = (dur - len).ToString("0.###", inv);
                 (code, err) = await FfmpegTool.RunAsync(
-                    $"-hide_banner -loglevel error -nostdin -i \"{tmp}\" -map 0 -c copy -movflags +faststart -y \"{file}\"",
+                    $"-hide_banner -loglevel error -nostdin -ss {start} -i \"{full}\" -map 0 -c copy -avoid_negative_ts make_zero -movflags +faststart -y \"{file}\"",
                     TimeSpan.FromMinutes(2));
+                trimmed = code == 0 && File.Exists(file) && new FileInfo(file).Length > 1024;
+                if (!trimmed) Log.Warn("Клипы: обрезка не удалась, сохраняю целиком: " + Tail(err, 300));
             }
-            if (code != 0 || !File.Exists(file)) throw new IOException(Tail(err, 300));
+            if (!trimmed) File.Move(full, file, overwrite: true);
             Log.Info("Клипы: сохранён " + file);
             Saved?.Invoke(this, new ClipSaveResult(true, file, len, null));
         }
@@ -441,7 +452,30 @@ public sealed class ClipService : IDisposable
         finally
         {
             try { File.Delete(tmp); } catch { }
+            try { File.Delete(full); } catch { }
         }
+    }
+
+    private static void CopyBytes(Stream src, Stream dst, long count)
+    {
+        var buf = new byte[1 << 16];
+        while (count > 0)
+        {
+            int n = src.Read(buf, 0, (int)Math.Min(buf.Length, count));
+            if (n <= 0) break;
+            dst.Write(buf, 0, n);
+            count -= n;
+        }
+    }
+
+    /// <summary>Длительность файла из строки «Duration: 00:00:43.40» (ffmpeg без выходного файла печатает её и выходит с ошибкой — это нормально).</summary>
+    private static async Task<double> DurationAsync(string file)
+    {
+        var (_, err) = await FfmpegTool.RunAsync($"-hide_banner -nostdin -i \"{file}\"", TimeSpan.FromSeconds(30));
+        var m = System.Text.RegularExpressions.Regex.Match(err, @"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)");
+        if (!m.Success) return 0;
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return int.Parse(m.Groups[1].Value, inv) * 3600 + int.Parse(m.Groups[2].Value, inv) * 60 + double.Parse(m.Groups[3].Value, inv);
     }
 
     private string ClipName()
