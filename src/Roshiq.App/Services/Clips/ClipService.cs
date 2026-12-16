@@ -37,6 +37,10 @@ public sealed class ClipService : IDisposable
     private DateTime _retryAfter = DateTime.MinValue;
     private readonly StringBuilder _stderr = new();
     private CancellationTokenSource? _installCts;
+    /// <summary>Защита от записи чужих окон: когда Dota была на экране (отметка раз в полсекунды, последние 3 минуты).</summary>
+    private readonly System.Threading.Timer _focusTimer;
+    private readonly Queue<(DateTime At, bool InGame)> _focus = new();
+    private const int MinClipSec = 5;
     private bool _disposed;
 
     private readonly Action<Action> _ui;
@@ -49,6 +53,55 @@ public sealed class ClipService : IDisposable
         _heroName = heroName;
         CleanupBuffers(all: true);
         _timer = new System.Threading.Timer(_ => _ = TickAsync(), null, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
+        _focusTimer = new System.Threading.Timer(_ => SampleFocus(), null, TimeSpan.FromMilliseconds(500), TimeSpan.FromMilliseconds(500));
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+    /// <summary>Окно на переднем плане — это Dota 2?</summary>
+    private bool GameInFront()
+    {
+        try
+        {
+            var hwnd = GetForegroundWindow();
+            if (hwnd == IntPtr.Zero) return false;
+            GetWindowThreadProcessId(hwnd, out var pid);
+            if (pid == 0) return false;
+            using var p = Process.GetProcessById((int)pid);
+            var name = _settings.Current.Overlay.TargetProcess;
+            return string.Equals(p.ProcessName, string.IsNullOrWhiteSpace(name) ? "dota2" : name, StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
+    }
+
+    private void SampleFocus()
+    {
+        if (_ffmpeg == null) { lock (_focus) _focus.Clear(); return; }
+        bool inGame = GameInFront();
+        var now = DateTime.UtcNow;
+        lock (_focus)
+        {
+            _focus.Enqueue((now, inGame));
+            while (_focus.Count > 0 && now - _focus.Peek().At > TimeSpan.FromMinutes(3)) _focus.Dequeue();
+        }
+    }
+
+    /// <summary>Сколько последних секунд до момента pressed Dota непрерывно была на экране (не больше wanted).
+    /// 0 — в момент нажатия игра не на экране.</summary>
+    private double SecondsInGame(DateTime pressed, int wanted)
+    {
+        if (!GameInFront()) return 0;
+        lock (_focus)
+        {
+            var from = pressed - TimeSpan.FromSeconds(wanted);
+            DateTime? lastOut = null;
+            foreach (var (at, inGame) in _focus)
+                if (!inGame && at >= from && at <= pressed && (lastOut == null || at > lastOut)) lastOut = at;
+            if (lastOut == null) return wanted;
+            // отметки раз в полсекунды — отступаем ещё на секунду, чтобы в клип точно не попал кадр чужого окна
+            return Math.Max(0, (pressed - lastOut.Value).TotalSeconds - 1.0);
+        }
     }
 
     public ClipState State { get; private set; } = ClipState.Off;
@@ -396,7 +449,21 @@ public sealed class ClipService : IDisposable
             Saved?.Invoke(this, new ClipSaveResult(false, null, 0, State == ClipState.WaitingForGame ? "clip_err_no_game" : "clip_err_not_recording"));
             return;
         }
-        int len = c.LengthSec;
+        // защита от записи чужих окон: сохраняем только то время, когда на экране была сама игра
+        var pressed = DateTime.UtcNow;
+        // запас в несколько секунд: быстрая обрезка без перекодирования начинает клип с опорного кадра — чуть раньше нужного
+        const int margin = 4;
+        double inGame = SecondsInGame(pressed, c.LengthSec + margin);
+        bool clean = inGame >= c.LengthSec + margin;
+        if (inGame < MinClipSec)
+        {
+            Log.Info($"Клипы: не сохраняю — Dota не на экране ({inGame:0.#} с в игре)");
+            Saved?.Invoke(this, new ClipSaveResult(false, null, 0, inGame <= 0 ? "clip_err_not_in_game" : "clip_err_just_switched"));
+            return;
+        }
+        int len = (int)Math.Floor(Math.Min(inGame, c.LengthSec));
+        var encoder = ActiveEncoder;
+        if (len < c.LengthSec) Log.Info($"Клипы: недавно было открыто другое окно — клип укорочен до {len} с");
         var id = Guid.NewGuid().ToString("N")[..8];
         string tmp = Path.Combine(dir, "clip-" + id + ".tmp.ts");
         string full = Path.Combine(dir, "clip-" + id + ".full.mp4");
@@ -404,6 +471,7 @@ public sealed class ClipService : IDisposable
         {
             // ждём, пока ffmpeg допишет текущую секунду: нажатие обычно сразу после момента, который хочется сохранить
             await Task.Delay(1200);
+            DateTime copiedAt;
             lock (_saveLock)
             {
                 var segs = Segments(dir).ToList();
@@ -418,6 +486,7 @@ public sealed class ClipService : IDisposable
                     long bytes = f == chosen[^1] ? fs.Length / 188 * 188 : fs.Length;
                     CopyBytes(fs, outFs, bytes);
                 }
+                copiedAt = DateTime.UtcNow;
             }
 
             Directory.CreateDirectory(Folder);
@@ -430,17 +499,34 @@ public sealed class ClipService : IDisposable
             if (code != 0 || !File.Exists(full)) throw new IOException(Tail(err, 300));
             // 2) точная длина есть только у mp4 (у MPEG-TS она оценочная) — по ней отрезаем лишнее начало
             double dur = await DurationAsync(full);
-            bool trimmed = false;
-            if (dur > len + 0.5)
+            bool trimmed = false, attempted = false;
+            // после нажатия ffmpeg успел дописать ~1 с — она остаётся в конце, а отсчёт длины идёт от момента нажатия
+            double tail = Math.Max(0, (copiedAt - pressed).TotalSeconds - 0.3);
+            tail = Math.Min(tail, 1.5);
+            if (dur > len + tail + 0.5)
             {
-                var start = (dur - len).ToString("0.###", inv);
+                var start = (dur - len - tail).ToString("0.###", inv);
+                // всё время до клипа была игра — режем быстро, без перекодирования.
+                // недавно было другое окно — перекодируем: так начало точное до кадра и чужое окно не попадёт в клип
+                attempted = true;
+                var codec = clean || encoder == null
+                    ? "-c copy -avoid_negative_ts make_zero"
+                    : EncoderArgs(encoder, c.Fps, Bitrate(c, encoder)) + " -c:a aac -b:a 160k";
                 (code, err) = await FfmpegTool.RunAsync(
-                    $"-hide_banner -loglevel error -nostdin -ss {start} -i \"{full}\" -map 0 -c copy -avoid_negative_ts make_zero -movflags +faststart -y \"{file}\"",
-                    TimeSpan.FromMinutes(2));
+                    $"-hide_banner -loglevel error -nostdin -ss {start} -i \"{full}\" -map 0 {codec} -movflags +faststart -y \"{file}\"",
+                    TimeSpan.FromMinutes(3));
                 trimmed = code == 0 && File.Exists(file) && new FileInfo(file).Length > 1024;
                 if (!trimmed) Log.Warn("Клипы: обрезка не удалась, сохраняю целиком: " + Tail(err, 300));
             }
-            if (!trimmed) File.Move(full, file, overwrite: true);
+            if (!trimmed)
+            {
+                if (!clean && attempted)
+                {
+                    try { File.Delete(file); } catch { }
+                    throw new IOException("не удалось точно обрезать клип — не сохраняю, чтобы не попали чужие окна");
+                }
+                File.Move(full, file, overwrite: true);
+            }
             Log.Info("Клипы: сохранён " + file);
             Saved?.Invoke(this, new ClipSaveResult(true, file, len, null));
         }
@@ -510,6 +596,7 @@ public sealed class ClipService : IDisposable
     {
         _disposed = true;
         _timer.Dispose();
+        _focusTimer.Dispose();
         _installCts?.Cancel();
         StopRecording();
         CleanupBuffers(all: true);
