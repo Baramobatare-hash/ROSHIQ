@@ -59,18 +59,40 @@ public sealed class ClipService : IDisposable
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
 
-    /// <summary>Окно на переднем плане — это Dota 2?</summary>
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+    [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
+
+    [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; }
+
+    /// <summary>На экране сама игра: окно Dota 2 активно, видно, не свёрнуто и закрывает весь основной монитор
+    /// (записывается именно он). Пока Dota запускается, её окно уже активно, но на экране ещё рабочий стол — это не считается.</summary>
     private bool GameInFront()
     {
         try
         {
             var hwnd = GetForegroundWindow();
-            if (hwnd == IntPtr.Zero) return false;
+            if (hwnd == IntPtr.Zero || !IsWindowVisible(hwnd) || IsIconic(hwnd)) return false;
             GetWindowThreadProcessId(hwnd, out var pid);
             if (pid == 0) return false;
-            using var p = Process.GetProcessById((int)pid);
-            var name = _settings.Current.Overlay.TargetProcess;
-            return string.Equals(p.ProcessName, string.IsNullOrWhiteSpace(name) ? "dota2" : name, StringComparison.OrdinalIgnoreCase);
+            using (var p = Process.GetProcessById((int)pid))
+            {
+                var name = _settings.Current.Overlay.TargetProcess;
+                if (!string.Equals(p.ProcessName, string.IsNullOrWhiteSpace(name) ? "dota2" : name, StringComparison.OrdinalIgnoreCase)) return false;
+            }
+            var mon = MonitorFromWindow(hwnd, 2 /* MONITOR_DEFAULTTONEAREST */);
+            var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+            if (!GetMonitorInfo(mon, ref mi) || (mi.dwFlags & 1 /* MONITORINFOF_PRIMARY */) == 0) return false;
+            if (!GetWindowRect(hwnd, out var w)) return false;
+            var m = mi.rcMonitor;
+            long ix = Math.Max(0, Math.Min(w.Right, m.Right) - Math.Max(w.Left, m.Left));
+            long iy = Math.Max(0, Math.Min(w.Bottom, m.Bottom) - Math.Max(w.Top, m.Top));
+            long area = (long)(m.Right - m.Left) * (m.Bottom - m.Top);
+            return area > 0 && ix * iy >= area * 0.9;
         }
         catch { return false; }
     }

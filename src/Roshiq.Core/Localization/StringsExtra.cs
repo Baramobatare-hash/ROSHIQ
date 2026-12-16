@@ -1572,7 +1572,7 @@ internal static class StringsExtra
         ["clip_err_save"] = ("Не получилось сохранить клип.", "Couldn't save the clip."),
         ["clip_err_no_game"] = ("Клипы пишутся, только пока запущена Dota 2.", "Clips are recorded only while Dota 2 is running."),
         ["clip_err_not_recording"] = ("Запись ещё не идёт — загляните в «Настройки → Клипы».", "Not recording yet: check Settings → Clips."),
-        ["clip_err_not_in_game"] = ("Клип не сохранён: Dota 2 не на экране. Записываем только игру, чтобы в клип не попали чужие окна.", "Clip not saved: Dota 2 is not on screen. Only the game is recorded so other windows never end up in a clip."),
+        ["clip_err_not_in_game"] = ("Клип не сохранён: Dota 2 должна быть открыта на весь основной монитор (полный экран или «окно без рамки»). Так в клип не попадут чужие окна.", "Clip not saved: Dota 2 must fill the main monitor (fullscreen or borderless window). This keeps other windows out of your clips."),
         ["clip_err_just_switched"] = ("Клип не сохранён: вы только что вернулись в игру. Подождите несколько секунд.", "Clip not saved: you just switched back to the game. Wait a few seconds."),
         ["clip_toast_header"] = ("Клип", "Clip"),
         ["clip_saved_toast"] = ("Сохранено {0} с — папка «{1}»", "Saved {0} s to the \"{1}\" folder"),
