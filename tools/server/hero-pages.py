@@ -219,8 +219,10 @@ def clean_note(s):
 
 def note_list(x):
     if not isinstance(x, list): return []
-    return [(int(n.get('indent_level') or 0), clean_note(n['note'])) for n in x
-            if isinstance(n, dict) and clean_note(n.get('note'))]
+    out = [(int(n.get('indent_level') or 0), clean_note(n['note'])) for n in x
+           if isinstance(n, dict) and clean_note(n.get('note'))]
+    base = min((lv for lv, _ in out), default=0)      # у Valve основные пункты часто идут с отступом 1
+    return [(lv - base, txt) for lv, txt in out]
 
 
 def hero_groups(e, abil):
