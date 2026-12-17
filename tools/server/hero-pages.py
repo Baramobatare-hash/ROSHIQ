@@ -58,7 +58,11 @@ def frame(site: Path):
     css = re.findall(r'<link rel="stylesheet" href="site/[^"]+">', src[:head_end])
     css = [c.replace('href="site/', 'href="/site/') for c in css if 'meta.css' not in c and 'player-1' not in c]
     theme = re.search(r'<script>try\{var a=localStorage.*?</script>', src[:head_end])
-    return nav, foot, '\n'.join(css), theme.group(0) if theme else ''
+    # счётчик Яндекс Метрики — тот же, что на главной (он сам проверяет домен)
+    idx = (site / 'index.html').read_text(encoding='utf-8')
+    ym = re.search(r'<!-- Yandex\.Metrika counter -->.*?<!-- /Yandex\.Metrika counter -->', idx, re.S)
+    theme_html = (theme.group(0) if theme else '') + ('\n' + ym.group(0) if ym else '')
+    return nav, foot, '\n'.join(css), theme_html
 
 
 def page(title, desc, canonical, body, frame_parts, ld=None):
@@ -76,7 +80,7 @@ def page(title, desc, canonical, body, frame_parts, ld=None):
 <link rel="icon" href="/site/favicon.png">
 {theme}
 {css}
-<link rel="stylesheet" href="/site/heroes.css?v=2">
+<link rel="stylesheet" href="/site/heroes.css?v=3">
 {ldj}
 </head>
 <body class="inner heroes">
@@ -114,6 +118,65 @@ def lanes(h, by_id):
         rows.append((v, g, w / g, l / g, (w - l) / g))
     rows.sort(key=lambda r: -r[4])
     return rows[:6], list(reversed(rows[-6:])) if len(rows) >= 12 else rows[::-1][:6]
+
+
+def overall(h):
+    """Общая сила героя за неделю: поправка на винрейт с учётом объёма выборки (как в meta.js)."""
+    g = sum(x[0] for x in h['stats'].get('ALL', {}).values()); w = sum(x[1] for x in h['stats'].get('ALL', {}).values())
+    return (100 * w / g - 50) * .18 * g / (g + 1500) if g else 0.0
+
+
+def short_why(text, name):
+    """«…против: Juggernaut» → «…»: имя героя на его же странице не нужно."""
+    text = re.sub(r':\s*' + re.escape(name) + r'$', '', text)
+    return re.sub(r'\s+(против|vs|of|from)$', '', text)
+
+
+def rule_hits(rules, enemy, cand):
+    """Как matches() в meta.js: правило срабатывает, если у врага есть признак a, а у кандидата — признак b."""
+    out = []
+    for a, b, w, ru, en in rules:
+        if b in cand['tags'] and a in enemy['tags']:
+            out.append((float(w), ru.replace('{e}', enemy['name']).replace('{a}', enemy['name']),
+                        en.replace('{e}', enemy['name']).replace('{a}', enemy['name'])))
+    return sorted(out, key=lambda r: -r[0])
+
+
+def top_sum(hits):
+    return sum(r[0] / (i + 1) for i, r in enumerate(hits[:3]))
+
+
+def lane_edge(h, v):
+    """(w - l) / (n + 350) — линия героя h против v, как в meta.js; плюс доля выигранных линий."""
+    r = h['lanes'].get(str(v['id'])) or h['lanes'].get(v['id'])
+    if not r: return 0.0, None
+    n, w, d_, l = r
+    return (w - l) / (n + 350), (w / n if n >= MIN_LANES else None)
+
+
+def counters(h, heroes, d):
+    """Кто контрит героя, кого контрит он и с кем он хорошо играет — по правилам признаков и статистике линий."""
+    vs_him, him_vs, allies = [], [], []
+    for c in heroes:
+        if c is h: continue
+        # c против h
+        hit = rule_hits(d['counter'], h, c); back = rule_hits(d['counter'], c, h)
+        le, lw = lane_edge(c, h)
+        val = top_sum(hit) - .65 * top_sum(back) + 2.4 * le + .25 * overall(c)
+        if hit or (lw and lw > .5): vs_him.append((val, c, hit, lw))
+        # h против c
+        hit2 = rule_hits(d['counter'], c, h)
+        le2, lw2 = lane_edge(h, c)
+        val2 = top_sum(hit2) - .65 * top_sum(rule_hits(d['counter'], h, c)) + 2.4 * le2 + .25 * overall(c)
+        if hit2 or (lw2 and lw2 > .5): him_vs.append((val2, c, hit2, lw2))
+        # союзники: правила синергии в обе стороны
+        syn = rule_hits(d['synergy'], c, h) + rule_hits(d['synergy'], h, c)
+        syn.sort(key=lambda r: -r[0])
+        if syn: allies.append((top_sum(syn) + .25 * overall(c), c, syn, None))
+    key = lambda r: -r[0]
+    return (sorted([r for r in vs_him if r[0] > 0], key=key)[:6],
+            sorted([r for r in him_vs if r[0] > 0], key=key)[:6],
+            sorted(allies, key=key)[:6])
 
 
 def hero_body(h, d, by_id, patch, neighbours):
@@ -180,6 +243,30 @@ def hero_body(h, d, by_id, patch, neighbours):
                       f'<div><h3>{t("Чаще проигрывает линию против", "Usually loses lane vs")}</h3><ul>{"".join(lane_li(r, False) for r in hard)}</ul></div></div>'
                       f'<p class="note">{t("Доля выигранных и проигранных линий за неделю, пары от 150 линий.", "Share of lanes won and lost over the last week, pairs with 150+ lanes.")}</p></section>')
 
+    # контрпики и союзники
+    cv, cw, ca = counters(h, list(by_id.values()), d)
+    def cli(r, lane_txt):
+        val, v, hits, lw = r
+        if hits:
+            why = f'<small data-en="{esc(short_why(short_why(hits[0][2], en), v["name"]))}">{esc(short_why(short_why(hits[0][1], en), v["name"]))}</small>'
+        elif lw:
+            why = f'<small data-en="{esc(lane_txt[1])} {fmt(lw * 100)}%">{esc(lane_txt[0])} {fmt(lw * 100)}%</small>'
+        else:
+            why = ''
+        return (f'<li><a href="/heroes/{esc(v_key(v))}/"><img src="{portrait(v)}" alt="" width="72" height="40" loading="lazy">'
+                f'<span><b>{esc(v["name"])}</b>{why}</span></a></li>')
+    counters_html = ''
+    if cv or cw:
+        cols = []
+        if cv: cols.append(f'<div class="bad"><h3>{t(f"Кто контрит {en}", f"Who counters {en}")}</h3><ul>'
+                           + ''.join(cli(r, ("Линия выиграна:", "Lane won:")) for r in cv) + '</ul></div>')
+        if cw: cols.append(f'<div class="good"><h3>{t(f"Кого контрит {en}", f"{en} counters")}</h3><ul>'
+                           + ''.join(cli(r, ("Линия выиграна:", "Lane won:")) for r in cw) + '</ul></div>')
+        if ca: cols.append(f'<div class="ally"><h3>{t(f"С кем хорошо играет", f"Good allies")}</h3><ul>'
+                           + ''.join(cli(r, ("", "")) for r in ca) + '</ul></div>')
+        counters_html = (f'<section class="hcard counters"><h2>{t(f"Контрпики {en}", f"{en} counters")}</h2><div class="three">{"".join(cols)}</div>'
+                         f'<p class="note">{t("Подбор по свойствам героев (иллюзии, невидимость, мобильность и т. д.) и статистике линий за неделю — так же, как в драфт-помощнике ROSHIQ.", "Based on hero traits (illusions, invisibility, mobility and so on) and last week’s laning stats — the same logic as the ROSHIQ draft helper.")}</p></section>')
+
     prev_h, next_h = neighbours
     nav_html = (f'<nav class="hnav"><a href="/heroes/{v_key(prev_h)}/">← <span>{esc(prev_h["name"])}</span></a>'
                 f'<a href="/heroes/">{t("Все герои", "All heroes")}</a>'
@@ -197,12 +284,13 @@ def hero_body(h, d, by_id, patch, neighbours):
 <img class="hportrait" src="{portrait(h)}" alt="{esc(ru)}" width="256" height="144">
 <div><div class="eyebrow"><span data-en="Dota 2 · {esc(attr_en)}">Dota 2 · {esc(attr_ru)}</span></div>
 <h1>{esc(en)}</h1>
-<p class="hsub" data-en="Build, positions and laning · patch {esc(patch)}">Сборка, позиции и линии · патч {esc(patch)}</p>
+<p class="hsub" data-en="Build, counters and laning · patch {esc(patch)}">Сборка, контрпики и линии · патч {esc(patch)}</p>
 <p class="lead" data-en="{esc(lead_en)}">{esc(lead_ru)}</p></div></div></header>
 <div class="midfield"><div class="w hbody">
 <section class="hcard"><h2>{t("Позиции", "Positions")}</h2><ul class="poss">{pos_html}</ul></section>
 {rank_html}
 {builds_html}
+{counters_html}
 {lanes_html}
 {cta}
 {nav_html}
@@ -252,10 +340,10 @@ def main():
     for i, h in enumerate(heroes):
         if a.only and h['key'] != a.only: continue
         nb = (heroes[i - 1], heroes[(i + 1) % len(heroes)])
-        title = f'{h["name"]} — сборка, позиции и линии в Dota 2 {a.patch} · ROSHIQ'
+        title = f'{h["name"]} — сборка, контрпики и линии в Dota 2 {a.patch} · ROSHIQ'
         pos, _ = hero_positions(h)
         desc = (f'{h["name"]} в патче {a.patch}: ' + (f'чаще всего {POS[pos[0][0]][0].lower()}, винрейт {fmt(pct(pos[0][2], pos[0][1]))}%. ' if pos else '')
-                + 'Сборка по позициям, винрейт по рангам, с кем легко и тяжело стоять на линии. Обновляется каждую неделю.')
+                + 'Сборка по позициям, кто контрит героя, винрейт по рангам и линии. Обновляется каждую неделю.')
         url = f'{SITE}/heroes/{h["key"]}/'
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "inLanguage": "ru", "url": url,
               "dateModified": d.get('date'), "publisher": {"@type": "Organization", "name": "ROSHIQ", "url": SITE},
@@ -265,7 +353,7 @@ def main():
         (out / h['key'] / 'index.html').write_text(page(title, desc, url, body, fp, ld), encoding='utf-8')
         urls.append(url)
     if not a.only:
-        (out / 'index.html').write_text(page(f'Герои Dota 2 {a.patch}: сборки, позиции и линии · ROSHIQ',
+        (out / 'index.html').write_text(page(f'Герои Dota 2 {a.patch}: сборки, контрпики и линии · ROSHIQ',
                                              f'Сборки и статистика всех героев Dota 2 в патче {a.patch}: позиции, винрейт по рангам, лёгкие и тяжёлые линии. Обновляется каждую неделю.',
                                              f'{SITE}/heroes/', index_body(heroes, d, a.patch), fp), encoding='utf-8')
         today = d.get('date') or datetime.date.today().isoformat()
