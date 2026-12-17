@@ -39,7 +39,7 @@ public partial class SettingsView : UserControl, IRefreshable
         FestiveBox.IsChecked = FestiveSeason.IsOn(s.Festive, DateTime.Now);
         // 0.33.3: анимированный фон; подписи — на текущем языке
         AmbientBox.Items.Clear();
-        foreach (var (key, label) in new[] { ("both", "set_ambient_both"), ("particles", "set_ambient_particles"), ("grid", "set_ambient_grid"), ("off", "set_ambient_off") })
+        foreach (var (key, label) in new[] { ("site", "set_ambient_site"), ("both", "set_ambient_both"), ("particles", "set_ambient_particles"), ("grid", "set_ambient_grid"), ("off", "set_ambient_off") })
             AmbientBox.Items.Add(new Choice<string>(key, Loc.T(label)));
         Ui.SelectValue(AmbientBox, s.AmbientFx);
         UiScaleSlider.Value = s.UiScale;

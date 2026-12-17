@@ -103,6 +103,7 @@ public partial class MainWindow : Window
     private void SetupBackdrop()
     {
         Backdrop.Mode = App.Host.Settings.Current.AmbientFx;
+        Art.Visibility = Backdrop.Mode == "site" ? Visibility.Visible : Visibility.Collapsed;
         Backdrop.Paused = () =>
         {
             if (WindowState == WindowState.Minimized || !IsActive || !IsVisible) return true;
@@ -114,6 +115,7 @@ public partial class MainWindow : Window
         App.Host.Settings.Changed += (_, _) => Dispatcher.InvokeAsync(() =>
         {
             if (Backdrop.Mode != App.Host.Settings.Current.AmbientFx) Backdrop.Mode = App.Host.Settings.Current.AmbientFx;
+            Art.Visibility = Backdrop.Mode == "site" ? Visibility.Visible : Visibility.Collapsed;
             ApplyFestive();
         });
     }

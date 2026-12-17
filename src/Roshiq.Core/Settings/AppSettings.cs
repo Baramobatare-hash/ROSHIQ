@@ -21,8 +21,10 @@ public sealed class AppSettings
     public bool ReduceMotion { get; set; }
     /// <summary>Мягкое свечение за курсором в цвете темы (главное окно).</summary>
     public bool CursorGlow { get; set; } = true;
-    /// <summary>0.33.3: анимированный фон главного окна: both (сетка и частицы), particles, grid, off.</summary>
-    public string AmbientFx { get; set; } = "both";
+    /// <summary>Анимированный фон главного окна: site (0.46, как на сайте: арт героев, свет и искры), both (сетка и частицы), particles, grid, off.</summary>
+    public string AmbientFx { get; set; } = "site";
+    /// <summary>0.46: фон «Как на сайте» уже предложен — прежний вариант по умолчанию «both» переключается на него один раз.</summary>
+    public bool AmbientSiteApplied { get; set; }
     /// <summary>0.44.1: новогоднее оформление (гирлянда и снег): null — само по сезону (1 декабря – 14 января).</summary>
     public bool? Festive { get; set; }
 
@@ -71,7 +73,8 @@ public sealed class AppSettings
         if (!Enum.IsDefined(UsageContext)) UsageContext = UsageContext.Reference;
         if (Theme is not ("lime" or "crimson" or "violet" or "azure" or "teal" or "gold" or "orange" or "newyear")) Theme = "lime";
         if (Background is not ("standard" or "deep" or "black")) Background = "standard";
-        if (AmbientFx is not ("both" or "particles" or "grid" or "off")) AmbientFx = "both";
+        if (AmbientFx is not ("site" or "both" or "particles" or "grid" or "off")) AmbientFx = "site";
+        if (!AmbientSiteApplied) { if (AmbientFx == "both") AmbientFx = "site"; AmbientSiteApplied = true; }
         UiScale = Math.Clamp(double.IsFinite(UiScale) ? UiScale : 1.0, 0.85, 1.6);
         FavoriteHeroKeys = (FavoriteHeroKeys ?? new()).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         PersonalBuilds = (PersonalBuilds ?? new()).Where(x => x != null && !string.IsNullOrWhiteSpace(x.Id)

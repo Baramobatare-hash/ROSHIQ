@@ -325,8 +325,9 @@ internal static class StringsExtra
         // ---------- свечение
         ["set_cursor_glow"] = ("Свечение за курсором", "Cursor glow"),
         ["set_ambient"] = ("Анимация фона", "Background animation"),
-        ["set_ambient_hint"] = ("Тонкая сетка и медленно плывущие искры в цвете темы. Останавливается, когда окно свёрнуто или неактивно и во время матча — не отнимает кадры у игры.",
-            "A thin grid and slowly drifting sparks in the theme colour. Pauses when the window is minimised or inactive and during a match, so it doesn't cost game FPS."),
+        ["set_ambient_hint"] = ("«Как на сайте» — арт героев в шапке, мягкий свет и искры, как на roshiq.ru. Остальные варианты — сетка и искры в цвете темы. Анимация останавливается, когда окно свёрнуто или неактивно и во время матча — не отнимает кадры у игры.",
+            "“Like the website” — hero art at the top, soft light and sparks, as on roshiq.ru. The other options are a grid and sparks in the theme colour. Animation pauses when the window is minimised or inactive and during a match, so it doesn't cost game FPS."),
+        ["set_ambient_site"] = ("Как на сайте", "Like the website"),
         ["set_ambient_both"] = ("Сетка и искры", "Grid and sparks"),
         ["set_ambient_particles"] = ("Только искры", "Sparks only"),
         ["set_ambient_grid"] = ("Только сетка", "Grid only"),
@@ -949,8 +950,8 @@ internal static class StringsExtra
         ["contest_error"] = ("Не удалось проверить: {0}", "Couldn't check: {0}"),
         ["contest_count"] = ("Участвуют: {0} · собрали все 10: {1} · проверяли прогресс: {2}", "Taking part: {0} · collected all 10: {1} · checked progress: {2}"),
         ["set_festive"] = ("Новогоднее оформление: гирлянда и снег", "New Year look: garland and snow"),
-        ["set_festive_hint"] = ("Гирлянда по верху окна и снег вместо искр на фоне. С 1 декабря по 14 января включается само; снег зависит от «Анимации фона». Для полного эффекта выберите тему «Новогодняя».",
-            "A garland along the top of the window and snow instead of sparks in the background. Turns on by itself from December 1 to January 14; snow follows Background animation. For the full look pick the New Year theme."),
+        ["set_festive_hint"] = ("Гирлянда по верху окна и снег вместо искр на фоне. Включается этой галочкой; снег зависит от «Анимации фона». Для полного эффекта выберите тему «Новогодняя».",
+            "A garland along the top of the window and snow instead of sparks in the background. Turned on with this checkbox; snow follows Background animation. For the full look pick the New Year theme."),
         ["contest_count_none"] = ("Участников пока нет — стань первым!", "No participants yet — be the first!"),
         // 0.44: итоги года
         ["yr_title"] = ("Итоги {0}", "Your {0} recap"),

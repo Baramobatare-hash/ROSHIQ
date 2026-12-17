@@ -44,6 +44,8 @@
         </Grid.RowDefinitions>
 
         <!-- 0.33.3: анимированный фон (сетка и частицы) под всеми карточками; мышь не перехватывает -->
+        <!-- 0.46: фон «Как на сайте»: арт героев в шапке и пятна света (неподвижные; искры рисует Backdrop) -->
+        <app:SiteArt x:Name="Art" Grid.RowSpan="4" />
         <app:AmbientBackdrop x:Name="Backdrop" Grid.RowSpan="4" />
         <!-- 0.44.1: новогодняя гирлянда по верхнему краю окна (в сезон или по настройке) -->
         <app:FestiveGarland x:Name="Garland" Grid.Row="0" Height="26" VerticalAlignment="Top" Panel.ZIndex="5" Visibility="Collapsed" />

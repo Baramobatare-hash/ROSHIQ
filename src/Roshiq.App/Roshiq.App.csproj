@@ -46,6 +46,8 @@
     <EmbeddedResource Include="Assets\ItemIcons.zip" Condition="Exists('Assets\ItemIcons.zip')" />
     <!-- Заставку показывает свой Main (App.xaml.cs), поэтому это обычный ресурс, а не SplashScreen -->
     <Resource Include="Assets\Brand\splash.jpg" />
+    <!-- 0.46: арт героев для фона «Как на сайте» (тот же коллаж, что на roshiq.ru; изображения героев © Valve) -->
+    <Resource Include="Assets\Brand\heroes-art.jpg" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Assets\Tessdata\*.traineddata" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="tessdata\%(Filename)%(Extension)" />

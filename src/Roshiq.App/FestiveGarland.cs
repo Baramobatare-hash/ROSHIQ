@@ -10,8 +10,9 @@ public static class FestiveSeason
     /// <summary>С 1 декабря по 14 января включительно.</summary>
     public static bool InSeason(DateTime now) => now.Month == 12 || (now.Month == 1 && now.Day <= 14);
 
-    /// <summary>Настройка: null — по сезону, true/false — выбор человека.</summary>
-    public static bool IsOn(bool? setting, DateTime now) => setting ?? InSeason(now);
+    /// <summary>0.46: только по выбору человека (галочка в настройках); само по сезону больше не включается —
+    /// по умолчанию на фоне искры «как на сайте».</summary>
+    public static bool IsOn(bool? setting, DateTime now) => setting == true;
 }
 
 /// <summary>

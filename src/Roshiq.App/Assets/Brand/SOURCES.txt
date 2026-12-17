@@ -8,3 +8,6 @@ mark.png = Minimal 64 px: маленький знак в заголовке ов
 Assets/roshiq.ico = green Adaptive.ico, встраивается в Roshiq.exe при сборке.
 splash.jpg = заставка green Splash, уменьшена до 800×450; показывается при запуске.
 Иконки — фанатская стилизация, не официальные ассеты Valve.
+
+heroes-art.jpg = коллаж героев с сайта roshiq.ru (docs/site/dota-heroes.jpg), уменьшен до 1920 px; фон «Как на сайте» (0.46).
+Изображения героев © Valve Corporation.
