@@ -76,7 +76,7 @@ def page(title, desc, canonical, body, frame_parts, ld=None):
 <link rel="icon" href="/site/favicon.png">
 {theme}
 {css}
-<link rel="stylesheet" href="/site/heroes.css?v=1">
+<link rel="stylesheet" href="/site/heroes.css?v=2">
 {ldj}
 </head>
 <body class="inner heroes">
@@ -193,12 +193,14 @@ def hero_body(h, d, by_id, patch, neighbours):
     src = (f'<p class="src">{t("Статистика", "Stats")}: STRATZ ({esc(d.get("date", ""))}), {t("рейтинговые матчи последней недели", "ranked games of the last week")}. '
            f'{t("Патч", "Patch")} {esc(patch)}. Data provided by STRATZ. {t("ROSHIQ не связан с Valve.", "ROSHIQ is not affiliated with Valve.")}</p>')
 
-    return f'''<header class="page-h hhead"><div class="w hhead-in">
+    return f'''<header class="page-h hero hhead"><div class="w returnRow"><a class="returnLink" href="/heroes/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="All heroes">Все герои</span></a></div>
+<div class="w hhead-in">
 <img class="hportrait" src="{portrait(h)}" alt="{esc(ru)}" width="256" height="144">
-<div><p class="crumbs"><a href="/heroes/">{t("Герои", "Heroes")}</a> · <span data-en="{esc(attr_en)}">{esc(attr_ru)}</span></p>
-<h1><span data-en="{esc(en)}">{esc(ru)}</span> <small data-en="Build, positions and laning · Dota 2 {esc(patch)}">Сборка, позиции и линии · Dota 2 {esc(patch)}</small></h1>
+<div><div class="eyebrow"><span data-en="Dota 2 · {esc(attr_en)}">Dota 2 · {esc(attr_ru)}</span></div>
+<h1 data-en="{esc(en)}">{esc(ru)}</h1>
+<p class="hsub" data-en="Build, positions and laning · patch {esc(patch)}">Сборка, позиции и линии · патч {esc(patch)}</p>
 <p class="lead" data-en="{esc(lead_en)}">{esc(lead_ru)}</p></div></div></header>
-<div class="w hbody">
+<div class="midfield"><div class="w hbody">
 <section class="hcard"><h2>{t("Позиции", "Positions")}</h2><ul class="poss">{pos_html}</ul></section>
 {rank_html}
 {builds_html}
@@ -206,7 +208,7 @@ def hero_body(h, d, by_id, patch, neighbours):
 {cta}
 {nav_html}
 {src}
-</div>'''
+</div></div>'''
 
 
 def v_key(h): return h['key']
@@ -217,15 +219,16 @@ def index_body(heroes, d, patch):
     for a, (ar, ae) in ATTR.items():
         hs = sorted([h for h in heroes if h['attr'] == a], key=lambda h: h['ru'])
         cards = ''.join(f'<li data-q="{esc((h["ru"] + " " + h["name"]).lower())}"><a href="/heroes/{h["key"]}/"><img src="{portrait(h)}" alt="" width="128" height="72" loading="lazy">'
-                        f'<span data-en="{esc(h["name"])}">{esc(h["ru"])}</span></a></li>' for h in hs)
+                        f'<b data-en="{esc(h["name"])}">{esc(h["ru"])}</b></a></li>' for h in hs)
         groups.append(f'<section class="hgroup"><h2 data-en="{esc(ae)}">{esc(ar)}</h2><ul class="hgrid">{cards}</ul></section>')
-    return f'''<header class="page-h"><div class="w">
-<h1 data-en="Dota 2 heroes: builds and matchups">Герои Dota 2: сборки и линии</h1>
-<p data-en="Builds, positions, win rate by rank and laning matchups for every hero. Updated weekly from ranked games, patch {esc(patch)}.">Сборки, позиции, винрейт по рангам и линии для каждого героя. Обновляется раз в неделю по рейтинговым матчам, патч {esc(patch)}.</p>
+    return f'''<header class="page-h hero hhead hlist"><div class="w returnRow"><a class="returnLink" href="/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back">Назад</span></a></div>
+<div class="w"><div class="eyebrow" data-en="Dota 2 · Patch {esc(patch)}">Dota 2 · Патч {esc(patch)}</div>
+<h1 data-en="Dota 2 heroes">Герои Dota 2</h1>
+<p data-en="Builds, positions, win rate by rank and laning matchups for every hero. Updated weekly from ranked games.">Сборки, позиции, винрейт по рангам и линии для каждого героя. Обновляется раз в неделю по рейтинговым матчам.</p>
 <input type="search" id="hsearch" placeholder="Найти героя" data-en-placeholder="Find a hero" autocomplete="off">
 </div></header>
-<div class="w hbody">{"".join(groups)}
-<p class="src">Data provided by STRATZ ({esc(d.get("date", ""))}). ROSHIQ не связан с Valve.</p></div>
+<div class="midfield"><div class="w hbody">{"".join(groups)}
+<p class="src">Data provided by STRATZ ({esc(d.get("date", ""))}). ROSHIQ не связан с Valve.</p></div></div>
 <script>(function(){{var s=document.getElementById('hsearch');if(!s)return;s.addEventListener('input',function(){{var q=s.value.trim().toLowerCase();document.querySelectorAll('.hgrid li').forEach(function(li){{li.hidden=q&&li.dataset.q.indexOf(q)<0}})}})}})();</script>'''
 
 
