@@ -93,10 +93,9 @@ def item_chip(key, items):
     it = items.get(key)
     name_en, name_ru, why = (it[0], it[1], it[5]) if it else (key[5:].replace('_', ' ').title(),) * 2 + ('',)
     why_en = it[6] if it else ''
-    ru_short = re.sub(r'\s*\(.*\)$', '', name_ru)
     return (f'<li class="it" title="{esc(why)}" data-en-title="{esc(why_en)}">'
             f'<img src="/site/items/{esc(key[5:])}.png" alt="" width="44" height="32" loading="lazy">'
-            f'<span data-en="{esc(name_en)}">{esc(ru_short)}</span></li>')
+            f'<span>{esc(name_en)}</span></li>')   # названия предметов — только английские
 
 
 def hero_positions(h):
@@ -121,7 +120,7 @@ def hero_body(h, d, by_id, patch, neighbours):
     items = d['items']
     pos, tot = hero_positions(h)
     main = pos[0] if pos else None
-    ru, en = h['ru'], h['name']
+    ru = en = h['name']   # имена героев — только английские
     attr_ru, attr_en = ATTR.get(h['attr'], ('', ''))
     # вводный абзац — из цифр
     if main:
@@ -130,10 +129,10 @@ def hero_body(h, d, by_id, patch, neighbours):
         lead_ru = (f'{ru} — герой атрибута «{attr_ru.lower()}». Чаще всего его берут на позицию «{pr}» '
                    f'({round(share * 100)}% матчей), винрейт там {fmt(pct(w, g))}% за последнюю неделю '
                    f'({num(g)} матчей в рейтинге).')
-        lead_en = (f'{en} is a {attr_en.lower()} hero. Most often played as {pe} ({round(share * 100)}% of games) '
+        lead_en = (f'{en} is {"an" if attr_en[0].lower() in "aeiou" else "a"} {attr_en.lower()} hero. Most often played as {pe} ({round(share * 100)}% of games) '
                    f'with a {pct(w, g):.1f}% win rate over the last week ({g:,} ranked games).')
     else:
-        lead_ru, lead_en = f'{ru} — герой атрибута «{attr_ru.lower()}».', f'{en} is a {attr_en.lower()} hero.'
+        lead_ru, lead_en = f'{ru} — герой атрибута «{attr_ru.lower()}».', f'{en} is {"an" if attr_en[0].lower() in "aeiou" else "a"} {attr_en.lower()} hero.'
 
     # позиции
     pos_html = ''.join(
@@ -172,7 +171,7 @@ def hero_body(h, d, by_id, patch, neighbours):
         v, g, w, l, _ = r
         val = w if good else l
         return (f'<li><a href="/heroes/{esc(v_key(v))}/"><img src="{portrait(v)}" alt="" width="72" height="40" loading="lazy">'
-                f'<span data-en="{esc(v["name"])}">{esc(v["ru"])}</span></a>'
+                f'<span>{esc(v["name"])}</span></a>'
                 f'<b class="{"up" if good else "down"}">{fmt(val * 100)}%</b></li>')
     lanes_html = ''
     if easy and hard:
@@ -182,9 +181,9 @@ def hero_body(h, d, by_id, patch, neighbours):
                       f'<p class="note">{t("Доля выигранных и проигранных линий за неделю, пары от 150 линий.", "Share of lanes won and lost over the last week, pairs with 150+ lanes.")}</p></section>')
 
     prev_h, next_h = neighbours
-    nav_html = (f'<nav class="hnav"><a href="/heroes/{v_key(prev_h)}/">← <span data-en="{esc(prev_h["name"])}">{esc(prev_h["ru"])}</span></a>'
+    nav_html = (f'<nav class="hnav"><a href="/heroes/{v_key(prev_h)}/">← <span>{esc(prev_h["name"])}</span></a>'
                 f'<a href="/heroes/">{t("Все герои", "All heroes")}</a>'
-                f'<a href="/heroes/{v_key(next_h)}/"><span data-en="{esc(next_h["name"])}">{esc(next_h["ru"])}</span> →</a></nav>')
+                f'<a href="/heroes/{v_key(next_h)}/"><span>{esc(next_h["name"])}</span> →</a></nav>')
 
     cta = (f'<section class="hcta"><div><h2>{t("Такие подсказки — прямо в матче", "Tips like these right inside your match")}</h2>'
            f'<p>{t("ROSHIQ видит драфт и подсказывает сборку и контрпики во время игры. Бесплатно, для Windows.", "ROSHIQ reads the draft and suggests items and counters during the game. Free, for Windows.")}</p></div>'
@@ -197,7 +196,7 @@ def hero_body(h, d, by_id, patch, neighbours):
 <div class="w hhead-in">
 <img class="hportrait" src="{portrait(h)}" alt="{esc(ru)}" width="256" height="144">
 <div><div class="eyebrow"><span data-en="Dota 2 · {esc(attr_en)}">Dota 2 · {esc(attr_ru)}</span></div>
-<h1 data-en="{esc(en)}">{esc(ru)}</h1>
+<h1>{esc(en)}</h1>
 <p class="hsub" data-en="Build, positions and laning · patch {esc(patch)}">Сборка, позиции и линии · патч {esc(patch)}</p>
 <p class="lead" data-en="{esc(lead_en)}">{esc(lead_ru)}</p></div></div></header>
 <div class="midfield"><div class="w hbody">
@@ -217,9 +216,9 @@ def v_key(h): return h['key']
 def index_body(heroes, d, patch):
     groups = []
     for a, (ar, ae) in ATTR.items():
-        hs = sorted([h for h in heroes if h['attr'] == a], key=lambda h: h['ru'])
+        hs = sorted([h for h in heroes if h['attr'] == a], key=lambda h: h['name'])
         cards = ''.join(f'<li data-q="{esc((h["ru"] + " " + h["name"]).lower())}"><a href="/heroes/{h["key"]}/"><img src="{portrait(h)}" alt="" width="128" height="72" loading="lazy">'
-                        f'<b data-en="{esc(h["name"])}">{esc(h["ru"])}</b></a></li>' for h in hs)
+                        f'<b>{esc(h["name"])}</b></a></li>' for h in hs)
         groups.append(f'<section class="hgroup"><h2 data-en="{esc(ae)}">{esc(ar)}</h2><ul class="hgrid">{cards}</ul></section>')
     return f'''<header class="page-h hero hhead hlist"><div class="w returnRow"><a class="returnLink" href="/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back">Назад</span></a></div>
 <div class="w"><div class="eyebrow" data-en="Dota 2 · Patch {esc(patch)}">Dota 2 · Патч {esc(patch)}</div>
@@ -246,16 +245,16 @@ def main():
     # адрес страницы — из английского имени: /heroes/anti-mage/, /heroes/natures-prophet/
     for h in d['heroes']:
         h['key'] = re.sub(r'[^a-z0-9]+', '-', h['name'].lower().replace("'", '')).strip('-')
-    heroes = sorted(d['heroes'], key=lambda h: h['ru'])
+    heroes = sorted(d['heroes'], key=lambda h: h['name'])
     by_id = {h['id']: h for h in heroes}
     out = site / 'heroes'; out.mkdir(exist_ok=True)
     urls = [f'{SITE}/heroes/']
     for i, h in enumerate(heroes):
         if a.only and h['key'] != a.only: continue
         nb = (heroes[i - 1], heroes[(i + 1) % len(heroes)])
-        title = f'{h["ru"]} ({h["name"]}) — сборка, позиции и линии в Dota 2 {a.patch} · ROSHIQ'
+        title = f'{h["name"]} — сборка, позиции и линии в Dota 2 {a.patch} · ROSHIQ'
         pos, _ = hero_positions(h)
-        desc = (f'{h["ru"]} в патче {a.patch}: ' + (f'чаще всего {POS[pos[0][0]][0].lower()}, винрейт {fmt(pct(pos[0][2], pos[0][1]))}%. ' if pos else '')
+        desc = (f'{h["name"]} в патче {a.patch}: ' + (f'чаще всего {POS[pos[0][0]][0].lower()}, винрейт {fmt(pct(pos[0][2], pos[0][1]))}%. ' if pos else '')
                 + 'Сборка по позициям, винрейт по рангам, с кем легко и тяжело стоять на линии. Обновляется каждую неделю.')
         url = f'{SITE}/heroes/{h["key"]}/'
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "inLanguage": "ru", "url": url,
