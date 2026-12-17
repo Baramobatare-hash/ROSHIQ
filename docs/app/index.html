@@ -122,6 +122,17 @@ footer a{color:var(--grey)}
 .rc{flex:none;text-align:left;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--faint);border-radius:9px;padding:6px 10px;color:var(--text);font:inherit;cursor:pointer}
 .rc.w{border-left-color:var(--acc)}.rc.l{border-left-color:var(--bad)}.rc.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel2))}
 .rc b{display:block;font-size:13px;white-space:nowrap}.rc small{display:block;color:var(--grey);font-size:11.5px;white-space:nowrap}
+
+.otherBtn{display:none;margin-top:6px}
+body.has-result .hero p.lead,body.has-result .searchBox{display:none}
+body.has-result .otherBtn{display:inline-flex}
+body.has-result .hero h1{font-size:clamp(22px,3vw,30px)}
+.top3{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.top3 a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13.5px}
+.top3 a.ru{border-color:color-mix(in srgb,var(--bad) 60%,transparent)}.top3 a.mvp{border-color:color-mix(in srgb,var(--good) 60%,transparent)}
+.top3 a i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 6px}
+.top3 a.ru i{background:var(--bad);color:#1a0603}.top3 a.mvp i{background:var(--good);color:#06130a}
+.scWrap img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
 </style>
 <script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
 <link rel="preload" as="image" href="../site/dota-heroes.jpg">
@@ -154,6 +165,7 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 <div class="eyebrow" data-en="Dota 2 match review">Разбор матча Dota 2</div>
   <h1 data-en="Where the game went wrong">Где игра пошла не туда</h1>
   <p class="lead" data-en="Paste a match ID or a profile link. I’ll show the MVP and the ruiner of your team, a rating for each phase of the game, how you compare with other players on the hero, item timings, the gold advantage and your deaths with and without a trade.">Вставь ID матча или ссылку на профиль. Покажу MVP и руинера твоей команды, оценку по фазам игры, сравнение с другими игроками на герое, тайминги предметов, перевес по золоту и смерти с разменом и без.</p>
+  <button type="button" class="btn ghost otherBtn" id="otherBtn" data-en="Review another match">Разобрать другой матч</button>
   <div class="searchBox">
   <div class="seg" role="group" aria-label="Что разбираем" data-en-label="What to review">
     <button type="button" id="modeMatch" aria-pressed="true" data-en="Match">Матч</button>
@@ -258,6 +270,7 @@ async function showMatch(id,acc,slot){
   markRecent(id);
   if(!me){pickPlayer(m);return}
   render(m,me);
+  const top=($('recent').firstChild?$('recent'):out).getBoundingClientRect().top+scrollY-70;if(scrollY<top-200||scrollY>top+400)window.scrollTo({top,behavior:'smooth'});
 }
 function pickPlayer(m){
   const side=(t,list)=>`<h2>${t}</h2><div class="rows">${list.map(p=>`<button class="row" data-s="${p.player_slot}"><i></i><span><b>${esc(heroName(p.hero_id))}</b><small>${p.personaname?esc(p.personaname):T('аноним','anonymous')}</small></span><em>${p.kills}/${p.deaths}/${p.assists}</em></button>`).join('')}</div>`;
@@ -323,14 +336,15 @@ function chart(gold,xp,deaths){
 function evHtml(list){return list.map(e=>`<div class="ev ${e.s<0?'bad':e.s>0?'good':''}"><time>${clock(e.t)}</time><span>${esc(e.txt)}</span></div>`).join('')}
 function render(m,me){
   const rad=me.player_slot<128,won=m.radiant_win==null?null:m.radiant_win===rad,parsed=!!(m.radiant_gold_adv&&m.radiant_gold_adv.length&&m.version);
-  let html=`<div class="card"><h2>${esc(heroName(me.hero_id))}${me.personaname?' · '+esc(me.personaname):''}</h2>
-   <div class="sum"><div><small>${T('Итог','Result')}</small><b class="res ${won?'w':won===false?'l':''}">${won===true?T('Победа','Win'):won===false?T('Поражение','Loss'):'—'}</b></div><div><small>${T('У/С/П','K/D/A')}</small><b>${me.kills}/${me.deaths}/${me.assists}</b></div><div><small>${T('Золото/мин','GPM')}</small><b>${me.gold_per_min??'—'}</b></div><div><small>${T('Опыт/мин','XPM')}</small><b>${me.xp_per_min??'—'}</b></div><div><small>${T('Длительность','Duration')}</small><b>${clock(m.duration)}</b></div></div></div>`;
   const res=mvpRuiner(m,rad);
-  html+=mvpHtml(m,me);
+  document.body.classList.add('has-result');
+  let html=`<div class="card"><h2>${esc(heroName(me.hero_id))}${me.personaname?' · '+esc(me.personaname):''}</h2>
+   <div class="sum"><div><small>${T('Итог','Result')}</small><b class="res ${won?'w':won===false?'l':''}">${won===true?T('Победа','Win'):won===false?T('Поражение','Loss'):'—'}</b></div><div><small>${T('У/С/П','K/D/A')}</small><b>${me.kills}/${me.deaths}/${me.assists}</b></div><div><small>${T('Золото/мин','GPM')}</small><b>${me.gold_per_min??'—'}</b></div><div><small>${T('Опыт/мин','XPM')}</small><b>${me.xp_per_min??'—'}</b></div><div><small>${T('Длительность','Duration')}</small><b>${clock(m.duration)}</b></div></div>${topLine(res,me)}</div>`;
+  html+=cardShell()+mvpHtml(m,me);
   if(!parsed){
     html+=benchHtml(me)+playersHtml(m,me,res);
     html+=`<div class="card"><h2>${T('Запись матча ещё не разобрана','The replay hasn’t been parsed yet')}</h2><p class="verdict">${T('Без разбора не видно перевеса по минутам и смертей. OpenDota разбирает запись бесплатно, обычно за 2–15 минут. Повторы хранятся ограниченное время, у очень старых матчей разбора может не быть.','Without parsing there is no minute-by-minute advantage and no deaths. OpenDota parses replays for free, usually in 2–15 minutes. Replays are kept for a limited time, so very old matches may not be parsable.')}</p><div class="cta"><button class="btn" id="parse">${T('Попросить разбор','Request parsing')}</button><button class="btn ghost" id="again">${T('Проверить снова','Check again')}</button></div></div>`;
-    out.innerHTML=html+cta();wirePlayers(m);
+    out.innerHTML=html+cta();wirePlayers(m);fillCard(m,me,res,null);
     $('parse').onclick=async()=>{$('parse').disabled=true;try{await fetch(API+'/request/'+m.match_id,{method:'POST'});$('parse').textContent=T('Запрошено — загляни через несколько минут','Requested — check back in a few minutes')}catch(e){$('parse').textContent=T('Не получилось, попробуй позже','That didn’t work, try later');$('parse').disabled=false}};
     $('again').onclick=()=>run(()=>showMatch(m.match_id,null,me.player_slot));
     return;
@@ -346,7 +360,7 @@ function render(m,me){
   out.innerHTML=html+cta();
   const all=$('all');if(all)all.onclick=()=>{$('evs').innerHTML=evHtml(tl.ev);all.remove()};
   out.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const c=b.closest('.card');c.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));c.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==b.dataset.v)});
-  wirePlayers(m);fillItems(me);
+  wirePlayers(m);fillItems(me);fillCard(m,me,res,tl);
   $('aiGo').onclick=()=>explain(m,me,tl);
 }
 
@@ -414,6 +428,7 @@ async function explain(m,me,tl){
 function cta(){return `<div class="card"><h2>${T('Подсказки прямо во время игры','Tips right during the game')}</h2><p class="verdict">${T('ROSHIQ для Windows подсказывает в матче — драфт, сборки, таймеры, Рошан — и сам делает такой разбор после игры. Бесплатно.','ROSHIQ for Windows helps during the match — draft, builds, timers, Roshan — and makes this review for you after the game. Free.')}</p><div class="cta"><a class="btn" href="${SITE}${EN?'?lang=en':''}" target="_blank" rel="noopener">${T('ROSHIQ для ПК','ROSHIQ for PC')}</a></div></div>`}
 
 async function run(fn){try{await fn()}catch(e){status(e.message==='Failed to fetch' ? T('Не удалось получить данные OpenDota. Проверьте соединение и повторите попытку.','Could not load OpenDota data. Check your connection and try again.') : e.message||T('Что-то пошло не так. Попробуй ещё раз.','Something went wrong. Try again.'),true)}}
+$('otherBtn').onclick=()=>{document.body.classList.remove('has-result');$('q').focus()};
 $('q').addEventListener('paste',()=>setTimeout(()=>{if($('q').value.trim())$('f').requestSubmit()},0));
 $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value;
   if(/players\/|profiles\/|steamcommunity|\b7656\d{13}\b/i.test(t))setMode('profile');else if(/match(?:es)?\/\d/i.test(t))setMode('match');
@@ -435,7 +450,7 @@ if(accentLogo)document.querySelector('.brand img').src='../site/logo-'+accentLog
 </script>
 <script src="../site/embers.js?v=1"></script>
 <script src="../site/signin.js?v=3"></script>
-<script src="deep.js?v=2"></script>
+<script src="deep.js?v=4"></script>
 </body>
 </html>
 

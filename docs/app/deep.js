@@ -110,7 +110,7 @@ function mvpHtml(m, me) {
     const tag = res.mvp && x === res.mvp ? ' <i class="tg mvp">MVP</i>' : res.ruiner && x === res.ruiner ? ` <i class="tg ru">${T('руинер', 'ruiner')}</i>` : '';
     return `<div class="cb${x.p === me ? ' me' : ''}"><span>${esc(heroName(x.p.hero_id))}${tag}</span><div class="cbar"><i class="${v < 0 ? 'neg' : 'pos'}" style="${v < 0 ? 'right:50%' : 'left:50%'};width:${wdt}%"></i></div><em>${v > 0 ? '+' : ''}${v}</em></div>`;
   }).join('');
-  return `<div class="card deep"><h2>${T('MVP и руинер твоей команды', 'MVP and ruiner of your team')}</h2>
+  return `<div class="card deep" id="mvpCard"><h2>${T('MVP и руинер твоей команды', 'MVP and ruiner of your team')}</h2>
     <div class="mrs">${tile(res.mvp, 'mvp')}${tile(res.ruiner, 'ru')}</div>
     <h3>${T('Вклад каждого', 'Everyone’s contribution')}</h3><div class="cbs">${bars}</div>
     <p class="legend">${T('Каждого сравниваем с типичным значением его роли в этом матче: коры — с корами обеих команд, саппорты — с саппортами. Смерти, KDA, участие в убийствах, урон, золото, опыт; у саппортов ещё помощь, лечение, станы и варды. 0 — на уровне роли, +100 — лучше всех во всём.', 'Each player is compared with the typical value for their role in this match: cores with the cores of both teams, supports with supports. Deaths, KDA, kill participation, damage, gold, XP; for supports also assists, healing, stuns and wards. 0 is on par with the role, +100 is best at everything.')}</p></div>`;
@@ -277,4 +277,174 @@ function goldLines(m, me) {
   const rank = [...ps].sort((a, b) => b.gold_t[b.gold_t.length - 1] - a.gold_t[a.gold_t.length - 1]);
   const place = rank.indexOf(me) + 1;
   return s + `<p class="legend"><b style="color:var(--acc)">${T('Оранжевая', 'Orange')}</b> — ${T('ты', 'you')}, <b class="g">${T('зелёные', 'green')}</b> — ${T('союзники', 'allies')}, <b class="r">${T('красные', 'red')}</b> — ${T('враги', 'enemies')}. ${T(`По заработанному золоту ты ${place}-й из 10.`, `You are #${place} of 10 by gold earned.`)}</p>`;
+}
+
+// короткая строка в первой карточке: руинер и MVP сразу на виду
+function topLine(res, me) {
+  if (!res) return '';
+  const one = (x, kind) => x ? `<a href="#mvpCard" class="${kind}"><i>${kind === 'mvp' ? 'MVP' : T('РУИНЕР', 'RUINER')}</i>${esc(heroName(x.p.hero_id))}${x.p === me ? ' (' + T('ты', 'you') + ')' : ''}</a>` : '';
+  const html = one(res.ruiner, 'ru') + one(res.mvp, 'mvp');
+  return html ? `<div class="top3">${html}${res.ruiner ? '' : `<a href="#mvpCard">${T('Руинера нет', 'No ruiner')}</a>`}</div>` : '';
+}
+
+// ---------- карточка матча как в программе (ShareCard 1200×630): оценка, цифры, главное исправить, руинер
+const CARD = { bg: '#161412', panel: '#221f1c', line: '#332e29', acc: '#ff8a3d', text: '#f4efe9', muted: '#a0988f', good: '#6fcf8b', bad: '#f06a5a' };
+function cardScore(me) {
+  const b = me.benchmarks || {}, W = { gold_per_min: .3, deaths_per_min: .3, xp_per_min: .2, last_hits_per_min: .2 };
+  const used = Object.keys(W).filter(k => b[k] && b[k].pct != null);
+  if (used.length < 3) return null;
+  const w = used.reduce((s, k) => s + W[k], 0);
+  return Math.round(used.reduce((s, k) => s + W[k] * b[k].pct * 100, 0) / w);
+}
+function cardNotes(m, me, tl) {
+  const b = me.benchmarks || {}, hero = heroName(me.hero_id);
+  const lab = { gold_per_min: ['GPM', 'GPM'], xp_per_min: ['XPM', 'XPM'], last_hits_per_min: ['Добивания в минуту', 'Last hits per minute'], deaths_per_min: ['Смертей за 10 минут', 'Deaths per 10 minutes'], hero_damage_per_min: ['Урон по героям в минуту', 'Hero damage per minute'] };
+  const mins = Math.max(1, m.duration / 60);
+  const val = k => k === 'deaths_per_min' ? fx(me.deaths / mins * 10) : k === 'last_hits_per_min' ? fx(me.last_hits / mins) : k === 'gold_per_min' ? String(me.gold_per_min) : k === 'xp_per_min' ? String(me.xp_per_min) : String(Math.round(me.hero_damage / mins));
+  const rows = Object.keys(lab).filter(k => b[k] && b[k].pct != null).map(k => ({ k, p: pct0(b[k].pct) }));
+  let mistake = null, good = null;
+  // 1) проигранная линия
+  if (me.gold_t && me.gold_t.length > 10) {
+    const foe = laneFoes(m, me, coresOf(m.players));
+    if (foe && foe.gold_t && foe.gold_t.length > 10) { const d = me.gold_t[10] - foe.gold_t[10];
+      if (d <= -800) mistake = T(`Проиграл линию: −${nf(d)} золота против ${heroName(foe.hero_id)} к 10:00.`, `Lost the lane: −${nf(d)} gold vs ${heroName(foe.hero_id)} by 10:00.`); }
+  }
+  // 2) смерти без размена
+  if (!mistake && tl && tl.deaths.length) { const u = tl.deaths.filter(d => d.s < 0).length;
+    if (u >= 5) mistake = T(`${u} ${plural(u, 'смерть', 'смерти', 'смертей')} без размена из ${tl.deaths.length} — команда ничего не получила взамен.`, `${u} of ${tl.deaths.length} deaths without a trade — the team got nothing back.`); }
+  // 3) самый слабый показатель против игроков на герое
+  const weak = rows.filter(r => r.p < 33).sort((a, b2) => a.p - b2.p)[0];
+  if (!mistake && weak) mistake = T(`${lab[weak.k][0]} ${val(weak.k)} — хуже, чем у ${100 - weak.p}% игроков на ${hero}.`, `${lab[weak.k][1]} ${val(weak.k)} — worse than ${100 - weak.p}% of ${hero} players.`);
+  const strong = rows.filter(r => r.p >= 60).sort((a, b2) => b2.p - a.p)[0];
+  if (strong) good = T(`${lab[strong.k][0]} ${val(strong.k)} — лучше, чем у ${strong.p}% игроков на ${hero}.`, `${lab[strong.k][1]} ${val(strong.k)} — better than ${strong.p}% of ${hero} players.`);
+  return { mistake, good };
+}
+function loadImg(src) { return new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
+const portraitSrc = id => id && id !== 150 ? `../site/portraits/${id}.png` : null;
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function wrapText(c, text, x, y, maxW, lh, maxLines) {
+  const words = String(text).split(' '); let line = '', n = 0;
+  for (let i = 0; i < words.length; i++) {
+    const t = line ? line + ' ' + words[i] : words[i];
+    if (c.measureText(t).width > maxW && line) {
+      if (n === maxLines - 1) { while (c.measureText(line + '…').width > maxW && line.length) line = line.slice(0, -1); c.fillText(line + '…', x, y + n * lh); return n + 1; }
+      c.fillText(line, x, y + n * lh); n++; line = words[i];
+    } else line = t;
+  }
+  if (line) { c.fillText(line, x, y + n * lh); n++; }
+  return n;
+}
+function drawPortrait(c, img, x, y, s, r, letter, col) {
+  c.save(); rr(c, x, y, s, s, r); c.clip();
+  if (img) { const sc = Math.max(s / img.width, s / img.height), w = img.width * sc, h = img.height * sc; c.drawImage(img, x + (s - w) / 2, y + (s - h) / 2, w, h); }
+  else { c.fillStyle = col; c.fillRect(x, y, s, s); c.fillStyle = '#fff'; c.font = `900 ${Math.round(s * .45)}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(letter, x + s / 2, y + s / 2 + 2); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
+  c.restore();
+}
+async function drawCard(m, me, res, tl) {
+  try { await Promise.all(['900 64px Inter', '700 30px Inter', '400 24px Inter', '600 20px Inter'].map(f => document.fonts.load(f))); } catch (e) { }
+  const S = 2, cv = document.createElement('canvas'); cv.width = 1200 * S; cv.height = 630 * S;
+  const c = cv.getContext('2d'); c.scale(S, S);
+  // фон и свечение
+  c.fillStyle = CARD.bg; c.fillRect(0, 0, 1200, 630);
+  const g = c.createRadialGradient(150, 60, 10, 150, 60, 640); g.addColorStop(0, 'rgba(255,138,61,.22)'); g.addColorStop(1, 'rgba(255,138,61,0)'); c.fillStyle = g; c.fillRect(0, 0, 1200, 630);
+  c.fillStyle = CARD.acc; c.fillRect(0, 0, 1200, 6);
+  const ruiner = res && res.ruiner, withR = !!res;
+  const [pm, pr, logo] = await Promise.all([loadImg(portraitSrc(me.hero_id)), loadImg(ruiner ? portraitSrc(ruiner.p.hero_id) : null), loadImg('../site/logo-orange.png')]);
+  const hero = heroName(me.hero_id), P = 48, ps = withR ? 140 : 168;
+  drawPortrait(c, pm, P, 44, ps, 18, hero[0] || '?', '#b44a33');
+  // заголовок
+  const tx = P + ps + 32;
+  c.fillStyle = CARD.acc; c.font = '700 18px Inter'; c.fillText(T('МОЙ МАТЧ В DOTA 2', 'MY DOTA 2 MATCH'), tx, 70);
+  c.fillStyle = CARD.text; let hs = 64; c.font = `900 ${hs}px Inter`; while (c.measureText(hero).width > 640 && hs > 36) { hs -= 4; c.font = `900 ${hs}px Inter`; } c.fillText(hero, tx, 70 + hs + 4);
+  const rad = isRad(me), won = m.radiant_win == null ? null : m.radiant_win === rad;
+  c.font = '700 24px Inter'; c.fillStyle = won ? CARD.good : won === false ? CARD.bad : CARD.muted;
+  const resTxt = won ? T('ПОБЕДА', 'WIN') : won === false ? T('ПОРАЖЕНИЕ', 'LOSS') : '—'; c.fillText(resTxt, tx, 70 + hs + 46);
+  const dt = new Date((m.start_time || 0) * 1000), date = m.start_time ? dt.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  c.font = '400 24px Inter'; c.fillStyle = CARD.muted; c.fillText(`  ·  ${T('Длительность', 'Duration')} ${clock(m.duration)}${date ? ' · ' + date : ''}`, tx + c.measureText(resTxt).width + 6, 70 + hs + 46);
+  // оценка
+  const sc = cardScore(me);
+  if (sc != null) {
+    c.textAlign = 'right'; c.font = '600 28px Inter'; c.fillStyle = CARD.muted; const tail = ' / 100', tw2 = c.measureText(tail).width;
+    c.fillText(tail, 1200 - P, 130); c.font = '900 96px Inter'; c.fillStyle = CARD.acc; c.fillText(String(sc), 1200 - P - tw2, 130);
+    c.font = '400 22px Inter'; c.fillStyle = CARD.text; c.fillText(sc >= 70 ? T('сильный матч', 'strong game') : sc >= 40 ? T('средний матч', 'average game') : T('слабый матч', 'weak game'), 1200 - P, 166); c.textAlign = 'left';
+  }
+  // цифры
+  const top = withR ? 220 : 250, boxH = withR ? 230 : 270;
+  c.fillStyle = CARD.panel; rr(c, P, top, 300, boxH, 16); c.fill();
+  const stats = [['K / D / A', `${me.kills} / ${me.deaths} / ${me.assists}`], ['GPM', String(me.gold_per_min || '—')], ['XPM', String(me.xp_per_min || '—')], ['LH', String(me.last_hits || '—')]];
+  stats.forEach(([l, v], i) => { const y = top + 44 + i * (boxH - 50) / 3.2; c.font = '400 20px Inter'; c.fillStyle = CARD.muted; c.fillText(l, P + 24, y); c.font = '700 30px Inter'; c.fillStyle = CARD.text; c.textAlign = 'right'; c.fillText(v, P + 276, y + 2); c.textAlign = 'left'; });
+  // главное исправить / что получилось
+  const notes = cardNotes(m, me, tl), nx = P + 300 + 28, nw = 1200 - P - nx;
+  let ny = top + 8;
+  const note = (txt, title, col) => {
+    if (!txt) return; c.font = '700 17px Inter'; c.fillStyle = col; c.fillText(title, nx + 18, ny + 16);
+    c.font = '400 23px Inter'; c.fillStyle = CARD.text; const n = wrapText(c, txt, nx + 18, ny + 48, nw - 24, 30, 2);
+    c.fillStyle = col; c.fillRect(nx, ny, 4, 30 + n * 30); ny += 52 + n * 30;
+  };
+  note(notes.mistake, T('ГЛАВНОЕ ИСПРАВИТЬ', 'MAIN THING TO FIX'), CARD.bad);
+  note(notes.good, T('ЧТО ПОЛУЧИЛОСЬ', 'WHAT WENT WELL'), CARD.good);
+  if (!notes.mistake && !notes.good) { c.font = '400 24px Inter'; c.fillStyle = CARD.muted; wrapText(c, T('Чистый матч — главной ошибки не нашлось.', 'Clean game — no main mistake found.'), nx, ny + 30, nw, 30, 2); }
+  // руинер
+  if (withR) {
+    const y = top + boxH + 18, h = 86;
+    c.fillStyle = CARD.panel; rr(c, P, y, 1200 - 2 * P, h, 14); c.fill();
+    if (ruiner) {
+      c.fillStyle = CARD.bad; c.fillRect(P, y, 4, h);
+      const rp = ruiner.p, rh = heroName(rp.hero_id); drawPortrait(c, pr, P + 22, y + 14, 58, 10, rh[0] || '?', '#5b7f45');
+      const x0 = P + 22 + 58 + 18; c.font = '700 17px Inter'; c.fillStyle = CARD.bad; const t1 = T('РУИНЕР МАТЧА', 'MATCH RUINER') + '   '; c.fillText(t1, x0, y + 40);
+      let x1 = x0 + c.measureText(t1).width; const nm = rp === me ? T('Вы', 'You') : (rp.personaname ? rp.personaname.trim() : T('Скрытый профиль', 'Private profile'));
+      c.font = '900 28px Inter'; c.fillStyle = CARD.text; let nm2 = nm; while (c.measureText(nm2).width > 300 && nm2.length > 3) nm2 = nm2.slice(0, -2); if (nm2 !== nm) nm2 += '…'; c.fillText(nm2, x1, y + 40); x1 += c.measureText(nm2).width;
+      c.font = '400 26px Inter'; c.fillStyle = CARD.muted; c.fillText('  ·  ' + rh, x1, y + 40);
+      const why = ruiner.why.map(w => reasonShort(w)).join('  ·  '); c.font = '400 21px Inter'; c.fillStyle = CARD.muted; wrapText(c, why, x0, y + 70, 720, 26, 1);
+      c.font = '900 40px Inter'; c.fillStyle = CARD.bad; c.textAlign = 'right'; c.fillText(`${rp.kills} / ${rp.deaths} / ${rp.assists}`, 1200 - P - 24, y + 58); c.textAlign = 'left';
+    } else {
+      c.fillStyle = CARD.good; c.fillRect(P, y, 4, h);
+      c.font = '700 17px Inter'; c.fillStyle = CARD.good; const t1 = T('РУИНЕРА НЕТ', 'NO RUINER') + '   '; c.fillText(t1, P + 24, y + 52);
+      c.font = '400 22px Inter'; c.fillStyle = CARD.muted; c.fillText(T('все пятеро сыграли не хуже обычного для своей роли', 'all five played at least as well as usual for their role'), P + 24 + c.measureText(t1).width + 30, y + 52);
+    }
+  }
+  // подвал
+  const fy = 600; if (logo) c.drawImage(logo, P, fy - 26, 34, 34);
+  c.font = '900 24px Inter'; c.fillStyle = CARD.text; c.fillText('ROSHIQ', P + 44, fy); const lw = c.measureText('ROSHIQ').width;
+  c.font = '400 19px Inter'; c.fillStyle = CARD.muted; c.fillText('  ·  ' + T('бесплатный помощник для Dota 2', 'free Dota 2 assistant'), P + 44 + lw, fy);
+  c.textAlign = 'right'; c.font = '600 20px Inter'; c.fillStyle = CARD.acc; c.fillText('roshiq.ru', 1200 - P, fy); c.textAlign = 'left';
+  return cv;
+}
+function reasonShort(x) {
+  const r = Math.round;
+  switch (x.key) {
+    case 'deaths': return EN ? `${x.v} deaths` : `${x.v} ${plural(x.v, 'смерть', 'смерти', 'смертей')}`;
+    case 'kda': return `KDA ${fx(x.v)}`;
+    case 'kp': return `${T('участие в убийствах', 'kill participation')} ${pct0(x.v)}%`;
+    case 'damage': return `${T('урон по героям', 'hero damage')} ${r(x.v)}/${T('мин', 'min')}`;
+    case 'gpm': return `GPM ${r(x.v)}`;
+    case 'xpm': return `XPM ${r(x.v)}`;
+    case 'lh': return `${fx(x.v)} ${T('добиваний в минуту', 'last hits per minute')}`;
+    case 'tower': return `${T('урон по строениям', 'building damage')} ${nf(r(x.v))}`;
+    case 'assists': return `${x.v} ${T('помощи', 'assists')}`;
+    case 'heal': return `${T('лечение', 'healing')} ${nf(r(x.v))}`;
+    case 'stuns': return `${T('станы', 'stuns')} ${r(x.v)} ${T('сек', 's')}`;
+    case 'wards': return `${x.v} ${T('вардов', 'wards')}`;
+  }
+  return x.key;
+}
+function cardShell() {
+  return `<div class="card deep" id="shareCard"><h2>${T('Карточка матча', 'Match card')}</h2><div class="scWrap"><p class="verdict">${T('Рисую карточку…', 'Drawing the card…')}</p></div>
+    <div class="cta"><button class="btn" id="scShare" type="button" hidden>${T('Поделиться', 'Share')}</button><button class="btn ghost" id="scCopy" type="button" hidden>${T('Скопировать', 'Copy')}</button><a class="btn ghost" id="scSave" hidden download>${T('Скачать', 'Download')}</a></div>
+    <p class="legend">${T('Как кнопка «Поделиться» в программе ROSHIQ: оценка матча, главное, что исправить, и руинер твоей команды. Отправь в Telegram или Discord.', 'Like the Share button in the ROSHIQ app: match score, the main thing to fix and the ruiner of your team. Send it to Telegram or Discord.')}</p></div>`;
+}
+async function fillCard(m, me, res, tl) {
+  const box = document.querySelector('#shareCard .scWrap'); if (!box) return;
+  try {
+    const cv = await drawCard(m, me, res, tl);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    const url = URL.createObjectURL(blob), name = `roshiq-match-${m.match_id}.png`;
+    box.innerHTML = `<img src="${url}" alt="${esc(T('Карточка матча', 'Match card'))}" width="1200" height="630">`;
+    const save = document.getElementById('scSave'); save.href = url; save.download = name; save.hidden = false;
+    const file = new File([blob], name, { type: 'image/png' });
+    const sh = document.getElementById('scShare');
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { sh.hidden = false; sh.onclick = () => navigator.share({ files: [file], text: 'roshiq.ru' }).catch(() => { }); }
+    const cp = document.getElementById('scCopy');
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { cp.hidden = false; cp.onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); cp.textContent = T('Скопировано — вставь в чат (Ctrl+V)', 'Copied — paste it into a chat (Ctrl+V)'); } catch (e) { cp.textContent = T('Не получилось, скачай картинку', 'Didn’t work, download the picture'); } }; }
+  } catch (e) { box.innerHTML = `<p class="verdict">${T('Не получилось нарисовать карточку.', 'Could not draw the card.')}</p>`; }
 }
