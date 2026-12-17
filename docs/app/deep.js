@@ -340,74 +340,98 @@ function drawPortrait(c, img, x, y, s, r, letter, col) {
   else { c.fillStyle = col; c.fillRect(x, y, s, s); c.fillStyle = '#fff'; c.font = `900 ${Math.round(s * .45)}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(letter, x + s / 2, y + s / 2 + 2); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; }
   c.restore();
 }
+// цвета сайта; акцент — тот, что выбран в теме сайта
+const ACC = { lime: '#B5FF4D', crimson: '#FF4D5E', violet: '#A78BFF', azure: '#4DB8FF', teal: '#3DF5D0', gold: '#FFC93D', orange: '#FF8A3D' };
+function siteAccent() {
+  let a = ''; try { a = localStorage.getItem('roshiq-site-acc') || document.documentElement.dataset.acc || ''; } catch (e) { }
+  return ACC[a] || '#FF8A3D';
+}
+const PAL = { ink: '#0b0c0e', surf: 'rgba(18,20,23,.86)', surf2: 'rgba(28,30,33,.9)', line: 'rgba(255,255,255,.10)', text: '#F4F2EF', soft: '#C8C6C3', grey: '#aaaeb6', good: '#5BD98A', bad: '#FF6B57' };
+function tile(c, x, y, w, h, r, fill, stroke) { rr(c, x, y, w, h, r); c.fillStyle = fill; c.fill(); if (stroke) { c.lineWidth = 1.5; c.strokeStyle = stroke; c.stroke(); } }
+function chip(c, x, y, text, col, size) {
+  c.font = `800 ${size}px Inter`; const w = c.measureText(text).width + size * 1.3, h = size * 1.75;
+  tile(c, x, y - h + size * .45, w, h, 7, col + '26', col + 'aa'); c.fillStyle = col; c.fillText(text, x + size * .65, y); return w;
+}
+function fitFont(c, text, weight, size, maxW, min) { let s = size; c.font = `${weight} ${s}px Inter`; while (c.measureText(text).width > maxW && s > min) { s -= 2; c.font = `${weight} ${s}px Inter`; } return s; }
 async function drawCard(m, me, res, tl) {
-  try { await Promise.all(['900 64px Inter', '700 30px Inter', '400 24px Inter', '600 20px Inter'].map(f => document.fonts.load(f))); } catch (e) { }
-  const S = 2, cv = document.createElement('canvas'); cv.width = 1200 * S; cv.height = 630 * S;
+  try { await Promise.all(['900 64px Inter', '800 18px Inter', '700 30px Inter', '400 22px Inter', '600 20px Inter'].map(f => document.fonts.load(f))); } catch (e) { }
+  const A = siteAccent(), S = 2, W = 1200, H = 630, P = 44;
+  const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
   const c = cv.getContext('2d'); c.scale(S, S);
-  // фон и свечение
-  c.fillStyle = CARD.bg; c.fillRect(0, 0, 1200, 630);
-  const g = c.createRadialGradient(150, 60, 10, 150, 60, 640); g.addColorStop(0, 'rgba(255,138,61,.22)'); g.addColorStop(1, 'rgba(255,138,61,0)'); c.fillStyle = g; c.fillRect(0, 0, 1200, 630);
-  c.fillStyle = CARD.acc; c.fillRect(0, 0, 1200, 6);
   const ruiner = res && res.ruiner, withR = !!res;
-  const [pm, pr, logo] = await Promise.all([loadImg(portraitSrc(me.hero_id)), loadImg(ruiner ? portraitSrc(ruiner.p.hero_id) : null), loadImg('../site/logo-orange.png')]);
-  const hero = heroName(me.hero_id), P = 48, ps = withR ? 140 : 168;
-  drawPortrait(c, pm, P, 44, ps, 18, hero[0] || '?', '#b44a33');
-  // заголовок
-  const tx = P + ps + 32;
-  c.fillStyle = CARD.acc; c.font = '700 18px Inter'; c.fillText(T('МОЙ МАТЧ В DOTA 2', 'MY DOTA 2 MATCH'), tx, 70);
-  c.fillStyle = CARD.text; let hs = 64; c.font = `900 ${hs}px Inter`; while (c.measureText(hero).width > 640 && hs > 36) { hs -= 4; c.font = `900 ${hs}px Inter`; } c.fillText(hero, tx, 70 + hs + 4);
+  const [bg, pm, pr, logo] = await Promise.all([loadImg('/site/dota-heroes.jpg'), loadImg(portraitSrc(me.hero_id)), loadImg(ruiner ? portraitSrc(ruiner.p.hero_id) : null), loadImg('/site/logo-orange.png')]);
+  // фон: арт героев, затемнённый, как шапки сайта
+  c.fillStyle = PAL.ink; c.fillRect(0, 0, W, H);
+  if (bg) { const sc = Math.max(W / bg.width, H / bg.height), w = bg.width * sc, h = bg.height * sc; c.globalAlpha = .7; c.drawImage(bg, (W - w) / 2, (H - h) * .35, w, h); c.globalAlpha = 1; }
+  let g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(11,12,14,.97)'); g.addColorStop(.55, 'rgba(11,12,14,.88)'); g.addColorStop(1, 'rgba(11,12,14,.72)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(11,12,14,0)'); g.addColorStop(.5, 'rgba(11,12,14,.35)'); g.addColorStop(1, 'rgba(11,12,14,.95)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(W * .78, H * .3, 10, W * .78, H * .3, 520); g.addColorStop(0, A + '22'); g.addColorStop(1, A + '00'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // шапка: логотип и адрес, как навигация сайта
+  if (logo) c.drawImage(logo, P, 26, 30, 30);
+  c.font = '900 22px Inter'; c.fillStyle = PAL.text; c.fillText('ROSHIQ', P + 40, 49);
+  c.font = '700 15px Inter'; const site = 'roshiq.ru', sw = c.measureText(site).width + 28;
+  tile(c, W - P - sw, 24, sw, 34, 9, 'rgba(0,0,0,.25)', A + 'cc'); c.fillStyle = A; c.fillText(site, W - P - sw + 14, 46);
+  // герой
+  const top = 84, ps = 150, hero = heroName(me.hero_id);
+  tile(c, P - 3, top - 3, ps + 6, ps + 6, 20, A, null);
+  drawPortrait(c, pm, P, top, ps, 17, hero[0] || '?', '#3a2a22');
+  const tx = P + ps + 30, scW = 230;
+  c.fillStyle = A; c.fillRect(tx, top + 22, 28, 2); c.font = '800 15px Inter'; c.fillStyle = A;
+  c.letterSpacing = '2px'; c.fillText(T('МОЙ МАТЧ В DOTA 2', 'MY DOTA 2 MATCH'), tx + 40, top + 28); c.letterSpacing = '0px';
+  const hs = fitFont(c, hero, 900, 62, W - tx - P - scW - 20, 34); c.fillStyle = PAL.text; c.fillText(hero, tx, top + 30 + hs + 6);
   const rad = isRad(me), won = m.radiant_win == null ? null : m.radiant_win === rad;
-  c.font = '700 24px Inter'; c.fillStyle = won ? CARD.good : won === false ? CARD.bad : CARD.muted;
-  const resTxt = won ? T('ПОБЕДА', 'WIN') : won === false ? T('ПОРАЖЕНИЕ', 'LOSS') : '—'; c.fillText(resTxt, tx, 70 + hs + 46);
-  const dt = new Date((m.start_time || 0) * 1000), date = m.start_time ? dt.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  c.font = '400 24px Inter'; c.fillStyle = CARD.muted; c.fillText(`  ·  ${T('Длительность', 'Duration')} ${clock(m.duration)}${date ? ' · ' + date : ''}`, tx + c.measureText(resTxt).width + 6, 70 + hs + 46);
-  // оценка
-  const sc = cardScore(me);
+  const resTxt = won ? T('ПОБЕДА', 'WIN') : won === false ? T('ПОРАЖЕНИЕ', 'LOSS') : '—';
+  const cw = chip(c, tx, top + 140, resTxt, won ? PAL.good : won === false ? PAL.bad : PAL.grey, 16);
+  const dt = m.start_time ? new Date(m.start_time * 1000).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' }) : '';
+  c.font = '400 19px Inter'; c.fillStyle = PAL.soft; c.fillText(`${clock(m.duration)}${dt ? '  ·  ' + dt : ''}`, tx + cw + 14, top + 140);
+  // оценка — плитка справа
+  const sc = cardScore(me), sx = W - P - scW;
+  tile(c, sx, top, scW, ps, 18, PAL.surf, PAL.line);
+  c.font = '700 13px Inter'; c.fillStyle = PAL.grey; c.letterSpacing = '1.5px'; c.fillText(T('ОЦЕНКА МАТЧА', 'MATCH SCORE'), sx + 22, top + 32); c.letterSpacing = '0px';
   if (sc != null) {
-    c.textAlign = 'right'; c.font = '600 28px Inter'; c.fillStyle = CARD.muted; const tail = ' / 100', tw2 = c.measureText(tail).width;
-    c.fillText(tail, 1200 - P, 130); c.font = '900 96px Inter'; c.fillStyle = CARD.acc; c.fillText(String(sc), 1200 - P - tw2, 130);
-    c.font = '400 22px Inter'; c.fillStyle = CARD.text; c.fillText(sc >= 70 ? T('сильный матч', 'strong game') : sc >= 40 ? T('средний матч', 'average game') : T('слабый матч', 'weak game'), 1200 - P, 166); c.textAlign = 'left';
-  }
-  // цифры
-  const top = withR ? 220 : 250, boxH = withR ? 230 : 270;
-  c.fillStyle = CARD.panel; rr(c, P, top, 300, boxH, 16); c.fill();
-  const stats = [['K / D / A', `${me.kills} / ${me.deaths} / ${me.assists}`], ['GPM', String(me.gold_per_min || '—')], ['XPM', String(me.xp_per_min || '—')], ['LH', String(me.last_hits || '—')]];
-  stats.forEach(([l, v], i) => { const y = top + 44 + i * (boxH - 50) / 3.2; c.font = '400 20px Inter'; c.fillStyle = CARD.muted; c.fillText(l, P + 24, y); c.font = '700 30px Inter'; c.fillStyle = CARD.text; c.textAlign = 'right'; c.fillText(v, P + 276, y + 2); c.textAlign = 'left'; });
+    c.font = '900 78px Inter'; c.fillStyle = A; c.fillText(String(sc), sx + 20, top + 108); const nw = c.measureText(String(sc)).width;
+    c.font = '600 22px Inter'; c.fillStyle = PAL.grey; c.fillText('/ 100', sx + 28 + nw, top + 106);
+    c.font = '600 17px Inter'; c.fillStyle = PAL.text; c.fillText(sc >= 70 ? T('сильный матч', 'strong game') : sc >= 40 ? T('средний матч', 'average game') : T('слабый матч', 'weak game'), sx + 22, top + 134);
+  } else { c.font = '600 18px Inter'; c.fillStyle = PAL.grey; c.fillText(T('мало данных', 'not enough data'), sx + 22, top + 90); }
+  // цифры — плитки, как в кабинете
+  const y2 = top + ps + 22, gap = 12, tw = (W - 2 * P - 3 * gap) / 4, th = 82;
+  [['K / D / A', `${me.kills} / ${me.deaths} / ${me.assists}`], ['GPM', String(me.gold_per_min || '—')], ['XPM', String(me.xp_per_min || '—')], [T('Добивания', 'Last hits'), String(me.last_hits || '—')]].forEach(([l, v], i) => {
+    const x = P + i * (tw + gap); tile(c, x, y2, tw, th, 16, PAL.surf, PAL.line);
+    c.font = '600 15px Inter'; c.fillStyle = PAL.grey; c.fillText(l, x + 20, y2 + 30);
+    c.font = '800 30px Inter'; c.fillStyle = PAL.text; c.fillText(v, x + 20, y2 + 66);
+  });
   // главное исправить / что получилось
-  const notes = cardNotes(m, me, tl), nx = P + 300 + 28, nw = 1200 - P - nx;
-  let ny = top + 8;
-  const note = (txt, title, col) => {
-    if (!txt) return; c.font = '700 17px Inter'; c.fillStyle = col; c.fillText(title, nx + 18, ny + 16);
-    c.font = '400 23px Inter'; c.fillStyle = CARD.text; const n = wrapText(c, txt, nx + 18, ny + 48, nw - 24, 30, 2);
-    c.fillStyle = col; c.fillRect(nx, ny, 4, 30 + n * 30); ny += 52 + n * 30;
-  };
-  note(notes.mistake, T('ГЛАВНОЕ ИСПРАВИТЬ', 'MAIN THING TO FIX'), CARD.bad);
-  note(notes.good, T('ЧТО ПОЛУЧИЛОСЬ', 'WHAT WENT WELL'), CARD.good);
-  if (!notes.mistake && !notes.good) { c.font = '400 24px Inter'; c.fillStyle = CARD.muted; wrapText(c, T('Чистый матч — главной ошибки не нашлось.', 'Clean game — no main mistake found.'), nx, ny + 30, nw, 30, 2); }
-  // руинер
+  const notes = cardNotes(m, me, tl), y3 = y2 + th + 12, nh = withR ? 120 : 170;
+  const list = [[notes.mistake, T('ГЛАВНОЕ ИСПРАВИТЬ', 'MAIN THING TO FIX'), PAL.bad], [notes.good, T('ЧТО ПОЛУЧИЛОСЬ', 'WHAT WENT WELL'), PAL.good]].filter(x => x[0]);
+  if (!list.length) list.push([T('Чистый матч — главной ошибки не нашлось.', 'Clean game — no main mistake found.'), T('ИТОГ', 'SUMMARY'), A]);
+  const nw2 = (W - 2 * P - (list.length - 1) * gap) / list.length;
+  list.forEach(([txt, title, col], i) => {
+    const x = P + i * (nw2 + gap); tile(c, x, y3, nw2, nh, 16, PAL.surf, PAL.line);
+    c.fillStyle = col; rr(c, x, y3, 4, nh, 2); c.fill();
+    c.font = '800 13px Inter'; c.letterSpacing = '1.5px'; c.fillText(title, x + 22, y3 + 28); c.letterSpacing = '0px';
+    c.font = '400 19px Inter'; c.fillStyle = PAL.text; wrapText(c, txt, x + 22, y3 + 58, nw2 - 40, 26, withR ? 3 : 4);
+  });
+  // руинер — отдельная плитка внизу
   if (withR) {
-    const y = top + boxH + 18, h = 86;
-    c.fillStyle = CARD.panel; rr(c, P, y, 1200 - 2 * P, h, 14); c.fill();
+    const y4 = y3 + nh + 12, h4 = H - 28 - y4, col = ruiner ? PAL.bad : PAL.good;
+    tile(c, P, y4, W - 2 * P, h4, 16, PAL.surf2, col + '88');
     if (ruiner) {
-      c.fillStyle = CARD.bad; c.fillRect(P, y, 4, h);
-      const rp = ruiner.p, rh = heroName(rp.hero_id); drawPortrait(c, pr, P + 22, y + 14, 58, 10, rh[0] || '?', '#5b7f45');
-      const x0 = P + 22 + 58 + 18; c.font = '700 17px Inter'; c.fillStyle = CARD.bad; const t1 = T('РУИНЕР МАТЧА', 'MATCH RUINER') + '   '; c.fillText(t1, x0, y + 40);
-      let x1 = x0 + c.measureText(t1).width; const nm = rp === me ? T('Вы', 'You') : (rp.personaname ? rp.personaname.trim() : T('Скрытый профиль', 'Private profile'));
-      c.font = '900 28px Inter'; c.fillStyle = CARD.text; let nm2 = nm; while (c.measureText(nm2).width > 300 && nm2.length > 3) nm2 = nm2.slice(0, -2); if (nm2 !== nm) nm2 += '…'; c.fillText(nm2, x1, y + 40); x1 += c.measureText(nm2).width;
-      c.font = '400 26px Inter'; c.fillStyle = CARD.muted; c.fillText('  ·  ' + rh, x1, y + 40);
-      const why = ruiner.why.map(w => reasonShort(w)).join('  ·  '); c.font = '400 21px Inter'; c.fillStyle = CARD.muted; wrapText(c, why, x0, y + 70, 720, 26, 1);
-      c.font = '900 40px Inter'; c.fillStyle = CARD.bad; c.textAlign = 'right'; c.fillText(`${rp.kills} / ${rp.deaths} / ${rp.assists}`, 1200 - P - 24, y + 58); c.textAlign = 'left';
+      const rp = ruiner.p, rh = heroName(rp.hero_id);
+      drawPortrait(c, pr, P + 18, y4 + (h4 - 76) / 2, 76, 12, rh[0] || '?', '#3a2a22');
+      const x0 = P + 18 + 76 + 20, by = y4 + h4 / 2 - 6;
+      const cw2 = chip(c, x0, by, T('РУИНЕР МАТЧА', 'MATCH RUINER'), PAL.bad, 13);
+      const nm = rp === me ? T('Вы', 'You') : (rp.personaname ? rp.personaname.trim() : T('Скрытый профиль', 'Private profile'));
+      c.font = '900 28px Inter'; c.fillStyle = PAL.text; let nm2 = nm; while (c.measureText(nm2).width > 280 && nm2.length > 3) nm2 = nm2.slice(0, -2); if (nm2 !== nm) nm2 += '…';
+      c.fillText(nm2, x0 + cw2 + 14, by + 2); const nx = x0 + cw2 + 14 + c.measureText(nm2).width;
+      c.font = '400 20px Inter'; c.fillStyle = PAL.grey; c.fillText('  ·  ' + rh, nx, by + 2);
+      c.font = '400 19px Inter'; c.fillStyle = PAL.soft; wrapText(c, ruiner.why.map(w => reasonShort(w)).join('  ·  '), x0, by + 32, 680, 24, 1);
+      c.font = '900 42px Inter'; c.fillStyle = PAL.bad; c.textAlign = 'right'; c.fillText(`${rp.kills} / ${rp.deaths} / ${rp.assists}`, W - P - 24, y4 + h4 / 2 + 15); c.textAlign = 'left';
     } else {
-      c.fillStyle = CARD.good; c.fillRect(P, y, 4, h);
-      c.font = '700 17px Inter'; c.fillStyle = CARD.good; const t1 = T('РУИНЕРА НЕТ', 'NO RUINER') + '   '; c.fillText(t1, P + 24, y + 52);
-      c.font = '400 22px Inter'; c.fillStyle = CARD.muted; c.fillText(T('все пятеро сыграли не хуже обычного для своей роли', 'all five played at least as well as usual for their role'), P + 24 + c.measureText(t1).width + 30, y + 52);
+      const by = y4 + h4 / 2 + 6, cw2 = chip(c, P + 22, by, T('РУИНЕРА НЕТ', 'NO RUINER'), PAL.good, 13);
+      c.font = '400 19px Inter'; c.fillStyle = PAL.soft; c.fillText(T('все пятеро сыграли не хуже обычного для своей роли', 'all five played at least as well as usual for their role'), P + 22 + cw2 + 16, by);
     }
   }
-  // подвал
-  const fy = 600; if (logo) c.drawImage(logo, P, fy - 26, 34, 34);
-  c.font = '900 24px Inter'; c.fillStyle = CARD.text; c.fillText('ROSHIQ', P + 44, fy); const lw = c.measureText('ROSHIQ').width;
-  c.font = '400 19px Inter'; c.fillStyle = CARD.muted; c.fillText('  ·  ' + T('бесплатный помощник для Dota 2', 'free Dota 2 assistant'), P + 44 + lw, fy);
-  c.textAlign = 'right'; c.font = '600 20px Inter'; c.fillStyle = CARD.acc; c.fillText('roshiq.ru', 1200 - P, fy); c.textAlign = 'left';
+  c.font = '400 13px Inter'; c.fillStyle = PAL.grey; c.textAlign = 'right'; c.fillText(T('бесплатный помощник для Dota 2 · данные OpenDota', 'free Dota 2 assistant · OpenDota data'), W - P, H - 10); c.textAlign = 'left';
   return cv;
 }
 function reasonShort(x) {

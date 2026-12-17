@@ -26,7 +26,7 @@
   let lib = null, names = null, cache = new Map(), run = 0;
   async function loadLib() {
     if (lib) return lib;
-    const [src, hs] = await Promise.all([fetch('/app/deep.js?v=4').then(r => r.text()), fetch('https://api.opendota.com/api/constants/heroes').then(r => r.json()).catch(() => null)]);
+    const [src, hs] = await Promise.all([fetch('/app/deep.js?v=5').then(r => r.text()), fetch('https://api.opendota.com/api/constants/heroes').then(r => r.json()).catch(() => null)]);
     names = {};
     if (hs) for (const k in hs) names[hs[k].id] = { name: hs[k].localized_name, npc: hs[k].name };
     // T, EN, LOCALE, esc, clock, nf, heroName, heroes, get — те же помощники, что на странице разбора
