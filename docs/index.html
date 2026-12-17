@@ -54,7 +54,8 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 <link rel="stylesheet" href="site/pulse.css?v=2">
 
 <link rel="stylesheet" href="site/account-nav.css?v=4">
-<style>@media(min-width:961px) and (max-width:1450px){.nav-in .nav-links{gap:12px}.nav-in .nav-links a{font-size:13px}.home .nav-in,.inner .nav-in{gap:12px;width:95%}}</style><style>
+<style>@media(min-width:961px) and (max-width:1450px){.nav-in .nav-links{gap:12px}.nav-in .nav-links a{font-size:13px}.home .nav-in,.inner .nav-in{gap:12px;width:95%}}</style><style>/* меню главной: пункты-якоря по странице прячем, когда места мало (сами разделы есть ниже на странице) */@media(min-width:961px){.home .nav-in .nav-links a[href="#safe"],.home .nav-in .nav-links a[href="#new"]{display:none}}@media(min-width:961px) and (max-width:1360px),(min-width:1451px) and (max-width:1760px){.home .nav-in .nav-links a[href="#inside"]{display:none}}@media(min-width:961px) and (max-width:1180px){.home .nav-in .nav-links a[href="#coach"]{display:none}}</style>
+<style>
 .home .nav-links{align-items:center}
 .matchTools{display:grid;gap:14px;width:100%;min-width:0;max-width:540px;justify-self:end;align-self:center}
 .heroPaths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -87,6 +88,7 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 <a class="metaLink" href="meta.html" data-en="Meta">Мета</a>
 <a class="metaLink" href="/heroes/" data-en="Heroes">Герои</a>
 <a class="metaLink" href="/matches/" data-en="Matches">Матчи</a>
+<a class="metaLink" href="app/" data-en="Match review">Разбор матча</a>
 
       <a href="#inside" data-en="Features">Возможности</a>
       <a href="#coach" data-en="AI coach">ИИ-тренер</a>
