@@ -118,8 +118,8 @@ function mvpHtml(m, me) {
 
 // ---------- норма героя: процентиль OpenDota среди игроков на этом же герое
 const BM = [['gold_per_min', 'Золото в минуту', 'Gold per minute'], ['xp_per_min', 'Опыт в минуту', 'XP per minute'], ['last_hits_per_min', 'Добивания в минуту', 'Last hits per minute'],
-  ['hero_damage_per_min', 'Урон по героям в минуту', 'Hero damage per minute'], ['kills_per_min', 'Убийства в минуту', 'Kills per minute'], ['deaths_per_min', 'Мало смертей', 'Few deaths'],
-  ['assists_per_min', 'Помощь в минуту', 'Assists per minute'], ['tower_damage', 'Урон по строениям', 'Building damage'], ['hero_healing_per_min', 'Лечение в минуту', 'Healing per minute']];
+  ['hero_damage_per_min', 'Урон по героям в минуту', 'Hero damage per minute'], ['kills_per_min', 'Убийства', 'Kills'], ['deaths_per_min', 'Мало смертей', 'Few deaths'],
+  ['assists_per_min', 'Помощь в убийствах', 'Assists'], ['tower_damage', 'Урон по строениям', 'Building damage'], ['hero_healing_per_min', 'Лечение в минуту', 'Healing per minute']];
 function benchHtml(me) {
   const b = me.benchmarks; if (!b) return '';
   const rows = BM.filter(([k]) => b[k] && b[k].pct != null && !(k === 'hero_healing_per_min' && !(b[k].raw > 0)));
@@ -208,8 +208,9 @@ async function fillItems(me) {
       const typ = rows.reduce((best, r) => r.g > best.g ? r : best, rows[0]);
       const win = cell && cell.g >= 20 ? cell.w / cell.g : null;
       const fast = earlier >= 50;
-      let s = EN ? `${fast ? 'Faster' : 'Slower'} than ${fast ? earlier : 100 - earlier}% of ${hero} players. Most get it around ${(typ.b - 300) / 60}–${typ.b / 60} min.`
-        : `${fast ? 'Быстрее' : 'Медленнее'}, чем у ${fast ? earlier : 100 - earlier}% игроков на ${hero}. Чаще всего собирают на ${(typ.b - 300) / 60}–${typ.b / 60} мин.`;
+      const share = fast ? earlier : 100 - earlier, most = share >= 97;
+      let s = EN ? `${fast ? 'Faster' : 'Slower'} than ${most ? 'almost all' : share + '% of'} ${hero} players. Most get it around ${(typ.b - 300) / 60}–${typ.b / 60} min.`
+        : `${fast ? 'Быстрее' : 'Медленнее'}, чем ${most ? 'почти у всех' : 'у ' + share + '%'} игроков на ${hero}. Чаще всего собирают на ${(typ.b - 300) / 60}–${typ.b / 60} мин.`;
       if (win != null) s += EN ? ` With this timing they win ${pct0(win)}% (overall ${pct0(wAll)}%).` : ` С таким таймингом побеждают ${pct0(win)}% (в среднем ${pct0(wAll)}%).`;
       p.innerHTML = esc(s); el.classList.add(fast ? 'fast' : 'slow');
     } catch (e) { p.textContent = T('Не удалось сравнить: OpenDota не ответила.', 'Could not compare: OpenDota did not answer.'); }
