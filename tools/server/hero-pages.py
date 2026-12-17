@@ -91,7 +91,7 @@ def page(title, desc, canonical, body, frame_parts, ld=None):
 <link rel="icon" href="/site/favicon.png">
 {theme}
 {css}
-<link rel="stylesheet" href="/site/heroes.css?v=4">
+<link rel="stylesheet" href="/site/heroes.css?v=5">
 {ldj}
 </head>
 <body class="inner heroes">
@@ -357,12 +357,12 @@ def chart(pts, marks):
 
 
 def week_lbl(s):
-    """Неделя перед датой обновления: «18–24 ноя», «30 ноя – 6 дек»."""
+    """Неделя перед датой обновления: «18–24 ноября», «30 ноября – 6 декабря»."""
     end = datetime.date.fromisoformat(s) - datetime.timedelta(days=1)
     beg = end - datetime.timedelta(days=6)
     if beg.month == end.month:
-        return f'{beg.day}–{end.day} {MON_RU_S[end.month - 1]}', f'{MON_EN[end.month - 1]} {beg.day}–{end.day}'
-    return (f'{beg.day} {MON_RU_S[beg.month - 1]} – {end.day} {MON_RU_S[end.month - 1]}',
+        return f'{beg.day}–{end.day} {MON_RU[end.month - 1]}', f'{MON_EN[end.month - 1]} {beg.day}–{end.day}'
+    return (f'{beg.day} {MON_RU[beg.month - 1]} – {end.day} {MON_RU[end.month - 1]}',
             f'{MON_EN[beg.month - 1]} {beg.day} – {MON_EN[end.month - 1]} {end.day}')
 
 

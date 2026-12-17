@@ -166,4 +166,4 @@ html:has(#motionToggle[aria-pressed=false]) .hgrid a:hover img{transform:none}
 .patch .pmore[open] summary{margin-bottom:16px}
 .patch .pnone{margin:0;color:var(--soft);font-size:15px}
 .patch .note a{color:var(--lime)}
-@media (max-width:640px){.patch .pt-sum{font-size:16px}.patch .pt-now b{font-size:24px}.patch .chart{height:190px;padding-bottom:38px}.patch .pt b{font-size:13px}.patch .pt.last b{font-size:15px}.patch .dt{font-size:11px;white-space:normal;width:58px;text-align:center;line-height:1.25;bottom:-36px}.patch .y50{display:none}.patch .ptrend{padding:14px 12px}.patch .pg li{font-size:14px}}
+@media (max-width:640px){.patch .pt-sum{font-size:16px}.patch .pt-now b{font-size:24px}.patch .chart{height:190px;padding-bottom:38px}.patch .pt b{font-size:13px}.patch .pt.last b{font-size:15px}.patch .dt{font-size:11px;white-space:normal;width:74px;text-align:center;line-height:1.25;bottom:-36px}.patch .y50{display:none}.patch .ptrend{padding:14px 12px}.patch .pg li{font-size:14px}}
