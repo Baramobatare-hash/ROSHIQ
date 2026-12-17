@@ -57,3 +57,12 @@
 .hero .returnLink svg{color:var(--lime)}
 .hero .returnLink:hover,.hero .returnLink:focus-visible{color:var(--lime);border-color:var(--lime)}
 @media(max-width:720px){.inner .page-h.hero:has(.returnRow),main>.hero:has(.returnRow){padding-top:14px}.hero .returnRow{margin-bottom:20px}}
+/* Меню: все пункты — одинаковые кнопки (на компьютере; на телефоне меню раскрывается списком) */
+@media(min-width:961px){
+ .nav-in .nav-links{align-items:center}
+ .nav-in .nav-links a{color:var(--lime);background:color-mix(in srgb,var(--lime) 11%,var(--ink));border:1px solid color-mix(in srgb,var(--lime) 60%,transparent);border-radius:8px;padding:7px 12px;font-weight:760;line-height:1.2;transition:background-color .16s,border-color .16s,color .16s}
+ .nav-in .nav-links a:hover,.nav-in .nav-links a:focus-visible{color:var(--text);background:color-mix(in srgb,var(--lime) 24%,var(--ink));border-color:var(--lime)}
+ .nav-in .nav-links a[aria-current=page]{color:#090a0d;background:var(--lime);border-color:var(--lime)}
+}
+@media(min-width:961px) and (max-width:1300px){.nav-in .nav-links a{padding:6px 9px}}
+@media(min-width:961px) and (max-width:1120px){.nav-in .nav-links a{padding:5px 7px}}
