@@ -46,7 +46,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .row em{font-style:normal;color:var(--grey);font-size:13px;font-variant-numeric:tabular-nums}
 .sum{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px}
 .sum div small{display:block;color:var(--faint);font-size:12px}
-.sum div b{font-size:17px;font-variant-numeric:tabular-nums}
+.sum div b{white-space:nowrap;font-size:17px;font-variant-numeric:tabular-nums}
 .res{font-weight:800}.res.w{color:var(--acc)}.res.l{color:var(--bad)}
 svg{width:100%;height:auto;display:block}
 .legend{color:var(--grey);font-size:12.5px;margin-top:6px}
@@ -62,12 +62,86 @@ svg{width:100%;height:auto;display:block}
 footer{color:var(--faint);font-size:12px;margin-top:22px}
 footer a{color:var(--grey)}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+
+.deep h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--grey);margin:14px 0 8px;font-weight:700}
+.deep .g,.g{color:var(--good)} .deep .r,.r{color:var(--bad)}
+.verdict.small{font-size:13.5px;margin-top:10px;color:var(--grey)}
+.mrs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mr{border-radius:12px;padding:12px;background:var(--panel2);border:1px solid var(--line);min-width:0}
+.mr.mvp{border-color:color-mix(in srgb,var(--good) 55%,transparent);background:color-mix(in srgb,var(--good) 8%,var(--panel2))}
+.mr.ru{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 8%,var(--panel2))}
+.mr.none{border-color:var(--line);background:var(--panel2)}
+.mr small{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--grey)}
+.mr.mvp small{color:var(--good)} .mr.ru small{color:var(--bad)}
+.mr b{display:block;font-size:17px;margin:4px 0 2px} .mr b em{font-style:normal;font-size:11px;font-weight:700;color:#140a02;background:var(--acc);border-radius:5px;padding:1px 5px;vertical-align:middle}
+.mr span{display:block;color:var(--grey);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr p{margin:6px 0 0;font-size:13px;color:var(--grey)}
+.mr ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}.mr li{font-size:12.5px;line-height:1.35}
+.cbs{display:grid;gap:5px}
+.cb{display:grid;grid-template-columns:minmax(0,150px) 1fr 40px;gap:8px;align-items:center;font-size:13px}
+.cb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cb.me span{color:var(--acc);font-weight:700}
+.cb em{font-style:normal;text-align:right;color:var(--grey);font-variant-numeric:tabular-nums}
+.cbar{position:relative;height:8px;background:var(--panel2);border-radius:4px}.cbar:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--faint)}
+.cbar i{position:absolute;top:0;bottom:0;border-radius:4px}.cbar i.pos{background:var(--good)}.cbar i.neg{background:var(--bad)}
+.tg{font-style:normal;font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 5px;vertical-align:middle;letter-spacing:.03em}
+.tg.mvp{background:var(--good);color:#06130a}.tg.ru{background:var(--bad);color:#1a0603}.tg.win{background:var(--acc);color:#140a02}
+.bms{display:grid;gap:7px;margin-top:10px}
+.bm{display:grid;grid-template-columns:minmax(0,1fr) 1.2fr 42px;gap:10px;align-items:center;font-size:13.5px}
+.bm span small{display:block;color:var(--faint);font-size:11.5px}
+.bbar{position:relative;height:9px;background:var(--panel2);border-radius:5px;overflow:hidden}
+.bbar i{position:absolute;left:0;top:0;bottom:0;background:var(--grey);border-radius:5px}.bbar u{position:absolute;top:0;bottom:0;width:1px;background:var(--faint)}
+.bm.good .bbar i{background:var(--good)}.bm.bad .bbar i{background:var(--bad)}
+.bm em{font-style:normal;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.bm.good em{color:var(--good)}.bm.bad em{color:var(--bad)}
+.phs{display:grid;gap:8px}
+.ph{border-radius:12px;padding:11px 12px;background:var(--panel2);border-left:4px solid var(--faint)}
+.ph.top{border-left-color:var(--good)}.ph.ok{border-left-color:#b6d98a}.ph.mid{border-left-color:var(--acc)}.ph.low{border-left-color:var(--bad)}
+.phh{display:flex;align-items:baseline;gap:8px}.phh small{color:var(--faint);font-size:12px}
+.phh i{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--panel)}
+.ph.top .phh i{color:var(--good)}.ph.ok .phh i{color:#b6d98a}.ph.mid .phh i{color:var(--acc)}.ph.low .phh i{color:var(--bad)}
+.ph ul{margin:7px 0 0;padding-left:18px}.ph li{font-size:13.5px;margin:2px 0}
+.its{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start;padding:8px;border-radius:10px;background:var(--panel2);border-left:3px solid var(--faint)}
+.it.fast{border-left-color:var(--good)}.it.slow{border-left-color:var(--bad)}
+.it img{border-radius:5px;margin-top:2px}.it b{font-size:14px}.it p{margin:2px 0 0;font-size:13px;color:var(--grey)}
+.dts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dts div{background:var(--panel2);border-radius:10px;padding:9px 10px}.dts small{display:block;color:var(--faint);font-size:11.5px}.dts b{font-size:17px;font-variant-numeric:tabular-nums}.dts em{display:block;font-style:normal;color:var(--grey);font-size:11.5px}
+.tms{display:grid;gap:12px}.tm h3{margin:0 0 6px}.tm h3 small{text-transform:none;letter-spacing:0;color:var(--faint);font-weight:500}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 70px 110px;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:9px;padding:7px 8px;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pl:hover{background:var(--panel2)}.pl.me{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.pl span b{font-weight:650;font-size:14px}.pl span small{display:block;color:var(--grey);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl em{font-style:normal;color:var(--grey);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.pl .nw{position:relative;height:22px;background:var(--panel2);border-radius:6px;overflow:hidden}.pl .nw i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--acc) 35%,transparent)}
+.pl .nw small{position:relative;font-size:12px;line-height:22px;padding-left:7px;font-variant-numeric:tabular-nums}
+.seg.tabs{margin-bottom:8px}
+@media (max-width:520px){.mrs{grid-template-columns:1fr}.dts{grid-template-columns:1fr 1fr}.bm{grid-template-columns:minmax(0,1fr) 1fr 40px}.pl{grid-template-columns:minmax(0,1fr) 62px 84px;gap:6px}.cb{grid-template-columns:minmax(0,110px) 1fr 36px}}
+
+.recentCard{padding:12px}
+.rh{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.rh b{font-size:15px}.rh span{color:var(--grey);font-size:13px}
+.lnk{margin-left:auto;background:none;border:0;color:var(--faint);font:12.5px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+.rcs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.rc{flex:none;text-align:left;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--faint);border-radius:9px;padding:6px 10px;color:var(--text);font:inherit;cursor:pointer}
+.rc.w{border-left-color:var(--acc)}.rc.l{border-left-color:var(--bad)}.rc.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel2))}
+.rc b{display:block;font-size:13px;white-space:nowrap}.rc small{display:block;color:var(--grey);font-size:11.5px;white-space:nowrap}
 </style>
 <script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
 <link rel="preload" as="image" href="../site/dota-heroes.jpg">
 <link rel="stylesheet" href="../site/ambient.css?v=1">
 <link rel="stylesheet" href="../site/review.css?v=1">
 <link rel="stylesheet" href="../site/account-nav.css?v=3">
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+if((location.hostname==='baramobatare-hash.github.io'||location.hostname==='roshiq.ru'||location.hostname==='www.roshiq.ru')){
+(function(m,e,t,r,i,k,a){
+m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114137127', 'ym');
+ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+}
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114137127" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
 </head>
 <body>
 <nav class="reviewNav"><div class="frame">
@@ -79,7 +153,7 @@ footer a{color:var(--grey)}
 <div class="hero"><div class="frame returnRow"><a class="returnLink" href="/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back">Назад</span></a></div><div class="frame">
 <div class="eyebrow" data-en="Dota 2 match review">Разбор матча Dota 2</div>
   <h1 data-en="Where the game went wrong">Где игра пошла не туда</h1>
-  <p class="lead" data-en="Paste a match ID or a profile link. I’ll show the gold advantage, your deaths with and without a trade, towers and Roshan — from the match replay.">Вставь ID матча или ссылку на профиль. Покажу перевес по золоту, твои смерти с разменом и без, вышки и Рошана — по записи матча.</p>
+  <p class="lead" data-en="Paste a match ID or a profile link. I’ll show the MVP and the ruiner of your team, a rating for each phase of the game, how you compare with other players on the hero, item timings, the gold advantage and your deaths with and without a trade.">Вставь ID матча или ссылку на профиль. Покажу MVP и руинера твоей команды, оценку по фазам игры, сравнение с другими игроками на герое, тайминги предметов, перевес по золоту и смерти с разменом и без.</p>
   <div class="searchBox">
   <div class="seg" role="group" aria-label="Что разбираем" data-en-label="What to review">
     <button type="button" id="modeMatch" aria-pressed="true" data-en="Match">Матч</button>
@@ -91,7 +165,7 @@ footer a{color:var(--grey)}
   </form>
   <p class="hint" id="hint">Например 9086076880 или dotabuff.com/matches/9086076880</p>
   </div></div></div>
-  <div class="midfield"><div class="frame"><div id="out" aria-live="polite"></div></div></div>
+  <div class="midfield"><div class="frame"><div id="recent"></div><div id="out" aria-live="polite"></div></div></div>
   <footer class="final"><div class="frame" data-en="Data — <a href=&quot;https://www.opendota.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>OpenDota</a>. ROSHIQ is an independent project; Valve has not reviewed or endorsed it. We store nothing on a server: requests go from your browser straight to OpenDota (and, if you ask for an AI explanation, to the ROSHIQ AI server without your nickname or ID).">Данные — <a href="https://www.opendota.com" target="_blank" rel="noopener">OpenDota</a>. ROSHIQ — независимый проект, Valve его не проверяла и не одобряла. Мы ничего не сохраняем на сервере: запросы идут из твоего браузера напрямую в OpenDota.</div></footer>
 </main>
 <script>
@@ -141,8 +215,29 @@ async function heroMap(){if(heroes)return heroes;try{const c=JSON.parse(localSto
   try{localStorage.setItem('rq-heroes',JSON.stringify({t:Date.now(),h:heroes}))}catch(e){}return heroes}
 const heroName=id=>(heroes&&heroes[id]&&heroes[id].name)||'?';
 
+// --- меньше действий: свой профиль запоминаем, вошедшему через Steam сразу открываем последний матч
+let ME=null;
+const knownAcc=()=>{if(ME)return ME;try{return localStorage.getItem('rq-acc')}catch(e){return null}};
+function rememberAcc(a){try{localStorage.setItem('rq-acc',String(a))}catch(e){}}
+function forgetAcc(){ME=null;try{localStorage.removeItem('rq-acc')}catch(e){}$('recent').innerHTML='';out.innerHTML='';$('q').focus()}
+function markRecent(id){document.querySelectorAll('#recent .rc').forEach(b=>b.classList.toggle('on',b.dataset.m===String(id)))}
+async function showMine(acc,steam){
+  rememberAcc(acc);
+  status(T('Открываю разбор твоего последнего матча…','Opening the review of your last match…'));
+  const [h,p,rows]=await Promise.all([heroMap(),get('/players/'+acc).catch(()=>null),get('/players/'+acc+'/recentMatches')]);
+  if(!rows.length){status(T('Матчей не видно. Скорее всего, профиль скрыт: в Dota 2 включи «Общедоступная история матчей».','No matches visible. The profile is probably private: turn on “Expose Public Match Data” in Dota 2.'),true);return}
+  const name=p&&p.profile&&p.profile.personaname?esc(p.profile.personaname):T('Игрок ','Player ')+acc;
+  $('recent').innerHTML=`<div class="card recentCard"><div class="rh"><b>${name}</b><span>${T('последние матчи','recent matches')}</span>${steam?'':`<button type="button" class="lnk" id="notMe">${T('не мой профиль','not my profile')}</button>`}</div>
+    <div class="rcs">${rows.slice(0,12).map(r=>{const rad=r.player_slot<128,won=r.radiant_win==null?null:r.radiant_win===rad;
+      return `<button type="button" class="rc ${won===true?'w':won===false?'l':''}" data-m="${r.match_id}"><b>${esc(heroName(r.hero_id))}</b><small>${r.kills}/${r.deaths}/${r.assists} · ${won===true?T('победа','win'):won===false?T('пораж.','loss'):'—'}</small></button>`}).join('')}</div></div>`;
+  $('recent').querySelectorAll('.rc').forEach(b=>b.onclick=()=>run(()=>showMatch(b.dataset.m,acc)));
+  const nm=$('notMe');if(nm)nm.onclick=forgetAcc;
+  await showMatch(rows[0].match_id,acc);
+}
+
 // --- профиль: последние матчи
 async function showProfile(acc){
+  rememberAcc(acc);$('recent').innerHTML='';
   status(T('Загружаю матчи…','Loading matches…'));
   const [h,p,rows]=await Promise.all([heroMap(),get('/players/'+acc).catch(()=>null),get('/players/'+acc+'/recentMatches')]);
   if(!rows.length){status(T('Матчей не видно. Скорее всего, профиль скрыт: в Dota 2 включи «Общедоступная история матчей».','No matches visible. The profile is probably private: turn on “Expose Public Match Data” in Dota 2.'),true);return}
@@ -159,7 +254,8 @@ async function showMatch(id,acc,slot){
   if(!Array.isArray(m?.players)||!m.players.length)throw new Error(T('Для этого матча пока нет данных об игроках. Попробуйте позже.','Player data is not available yet. Try again later.'));
   let me=null;
   if(slot!=null)me=m.players.find(p=>p.player_slot==slot);
-  else if(acc)me=m.players.find(p=>String(p.account_id)===String(acc));
+  else{acc=acc||knownAcc();if(acc)me=m.players.find(p=>String(p.account_id)===String(acc))}
+  markRecent(id);
   if(!me){pickPlayer(m);return}
   render(m,me);
 }
@@ -229,22 +325,32 @@ function render(m,me){
   const rad=me.player_slot<128,won=m.radiant_win==null?null:m.radiant_win===rad,parsed=!!(m.radiant_gold_adv&&m.radiant_gold_adv.length&&m.version);
   let html=`<div class="card"><h2>${esc(heroName(me.hero_id))}${me.personaname?' · '+esc(me.personaname):''}</h2>
    <div class="sum"><div><small>${T('Итог','Result')}</small><b class="res ${won?'w':won===false?'l':''}">${won===true?T('Победа','Win'):won===false?T('Поражение','Loss'):'—'}</b></div><div><small>${T('У/С/П','K/D/A')}</small><b>${me.kills}/${me.deaths}/${me.assists}</b></div><div><small>${T('Золото/мин','GPM')}</small><b>${me.gold_per_min??'—'}</b></div><div><small>${T('Опыт/мин','XPM')}</small><b>${me.xp_per_min??'—'}</b></div><div><small>${T('Длительность','Duration')}</small><b>${clock(m.duration)}</b></div></div></div>`;
+  const res=mvpRuiner(m,rad);
+  html+=mvpHtml(m,me);
   if(!parsed){
+    html+=benchHtml(me)+playersHtml(m,me,res);
     html+=`<div class="card"><h2>${T('Запись матча ещё не разобрана','The replay hasn’t been parsed yet')}</h2><p class="verdict">${T('Без разбора не видно перевеса по минутам и смертей. OpenDota разбирает запись бесплатно, обычно за 2–15 минут. Повторы хранятся ограниченное время, у очень старых матчей разбора может не быть.','Without parsing there is no minute-by-minute advantage and no deaths. OpenDota parses replays for free, usually in 2–15 minutes. Replays are kept for a limited time, so very old matches may not be parsable.')}</p><div class="cta"><button class="btn" id="parse">${T('Попросить разбор','Request parsing')}</button><button class="btn ghost" id="again">${T('Проверить снова','Check again')}</button></div></div>`;
-    out.innerHTML=html+cta();
+    out.innerHTML=html+cta();wirePlayers(m);
     $('parse').onclick=async()=>{$('parse').disabled=true;try{await fetch(API+'/request/'+m.match_id,{method:'POST'});$('parse').textContent=T('Запрошено — загляни через несколько минут','Requested — check back in a few minutes')}catch(e){$('parse').textContent=T('Не получилось, попробуй позже','That didn’t work, try later');$('parse').disabled=false}};
     $('again').onclick=()=>run(()=>showMatch(m.match_id,null,me.player_slot));
     return;
   }
   const tl=timeline(m,me),untr=tl.deaths.filter(d=>d.s<0).length;
-  html+=`<div class="card"><h2>${T('Ход матча','How the match went')}</h2>${chart(tl.gold,tl.xp,tl.deaths)}<p class="legend">${T('Заливка — перевес по золоту (выше нуля — у твоей команды), пунктир — по опыту. Отметки снизу — твои смерти, красные — без размена.','Fill — gold advantage (above zero means your team is ahead), dashed — XP. Marks at the bottom are your deaths; red ones had no trade.')}</p></div>`;
+  const gl=goldLines(m,me);
+  html+=`<div class="card"><h2>${T('Ход матча','How the match went')}</h2>${gl?`<div class="seg tabs" role="tablist"><button type="button" aria-pressed="true" data-v="adv">${T('Перевес команд','Team advantage')}</button><button type="button" aria-pressed="false" data-v="gold">${T('Золото героев','Hero gold')}</button></div>`:''}<div data-view="adv">${chart(tl.gold,tl.xp,tl.deaths)}<p class="legend">${T('Заливка — перевес по золоту (выше нуля — у твоей команды), пунктир — по опыту. Отметки снизу — твои смерти, красные — без размена.','Fill — gold advantage (above zero means your team is ahead), dashed — XP. Marks at the bottom are your deaths; red ones had no trade.')}</p></div>${gl?`<div data-view="gold" hidden>${gl}</div>`:''}</div>`;
+  html+=phasesHtml(m,me,tl)+benchHtml(me)+itemsShell(me);
   if(tl.deaths.length)html+=`<div class="card"><p class="verdict">${T('Смертей без размена:','Deaths without a trade:')} <b>${untr} ${T('из','of')} ${tl.deaths.length}</b>. ${T('Размен — команда убила врага за 20 секунд до или после или за 30 секунд взяла вышку, барак или Рошана.','A trade means your team killed an enemy within 20 seconds before or after, or took a tower, barracks or Roshan within 30 seconds.')}</p></div>`;
   html+=`<div class="card"><h2>${T('Ключевые эпизоды','Key moments')}</h2><div id="evs">${evHtml(tl.key)||'<p class="verdict">'+T('Особых событий в записи нет.','Nothing notable in the replay.')+'</p>'}</div>${tl.ev.length>tl.key.length?`<button class="btn ghost more" id="all">${T('Показать все события','Show all events')} (${tl.ev.length})</button>`:''}</div>`;
+  html+=detailsHtml(m,me)+playersHtml(m,me,res);
   html+=`<div class="card ai"><h2>${T('Где была ошибка — объяснение ИИ','Where it went wrong — AI explanation')}</h2><div id="aiOut"><p class="verdict">${T('Нейросеть посмотрит на цифры этого матча и простыми словами объяснит, что пошло не так и что попробовать в следующей игре.','The AI looks at this match’s numbers and explains in plain words what went wrong and what to try next game.')}</p></div><div class="cta"><button class="btn" id="aiGo">${T('Объяснить','Explain')}</button></div></div>`;
   out.innerHTML=html+cta();
   const all=$('all');if(all)all.onclick=()=>{$('evs').innerHTML=evHtml(tl.ev);all.remove()};
+  out.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const c=b.closest('.card');c.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));c.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==b.dataset.v)});
+  wirePlayers(m);fillItems(me);
   $('aiGo').onclick=()=>explain(m,me,tl);
 }
+
+function wirePlayers(m){out.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{window.scrollTo({top:out.offsetTop-80,behavior:'smooth'});run(()=>showMatch(m.match_id,null,b.dataset.s))})}
 
 // --- ИИ: отправляем только факты матча (без ников и ID игроков), нейросеть объясняет их словами
 function facts(m,me,tl){
@@ -308,13 +414,19 @@ async function explain(m,me,tl){
 function cta(){return `<div class="card"><h2>${T('Подсказки прямо во время игры','Tips right during the game')}</h2><p class="verdict">${T('ROSHIQ для Windows подсказывает в матче — драфт, сборки, таймеры, Рошан — и сам делает такой разбор после игры. Бесплатно.','ROSHIQ for Windows helps during the match — draft, builds, timers, Roshan — and makes this review for you after the game. Free.')}</p><div class="cta"><a class="btn" href="${SITE}${EN?'?lang=en':''}" target="_blank" rel="noopener">${T('ROSHIQ для ПК','ROSHIQ for PC')}</a></div></div>`}
 
 async function run(fn){try{await fn()}catch(e){status(e.message==='Failed to fetch' ? T('Не удалось получить данные OpenDota. Проверьте соединение и повторите попытку.','Could not load OpenDota data. Check your connection and try again.') : e.message||T('Что-то пошло не так. Попробуй ещё раз.','Something went wrong. Try again.'),true)}}
+$('q').addEventListener('paste',()=>setTimeout(()=>{if($('q').value.trim())$('f').requestSubmit()},0));
 $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value;
+  if(/players\/|profiles\/|steamcommunity|\b7656\d{13}\b/i.test(t))setMode('profile');else if(/match(?:es)?\/\d/i.test(t))setMode('match');
+  if(mode==='profile'){const a=parseAccount(t);if(a&&a.id){run(()=>showMine(a.id));return}}
   if(mode==='match'){const id=parseMatch(t);if(!id){status(T('Не похоже на ID матча. Пример: 9086076880.','That doesn’t look like a match ID. Example: 9086076880.'),true);return}run(()=>showMatch(id))}
   else{const a=parseAccount(t);if(!a){status(T('Не нашёл Steam ID в ссылке.','No Steam ID found in the link.'),true);return}if(a.vanity){status(T('Ссылка вида steamcommunity.com/id/имя не содержит номера. Открой профиль на Dotabuff или OpenDota и вставь ту ссылку.','A steamcommunity.com/id/name link has no number. Open the profile on Dotabuff or OpenDota and paste that link instead.'),true);return}run(()=>showProfile(a.id))}};
 // открытие по ссылке: ?match=…, ?player=… или t.me/бот/app?startapp=m9086076880 / p123456789
 (function(){const q=new URLSearchParams(location.search);let sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||q.get('startapp')||'';
   const m=q.get('match')||(sp[0]==='m'?sp.slice(1):null),p=q.get('player')||(sp[0]==='p'?sp.slice(1):null);
-  if(m&&parseMatch(m)){$('q').value=m;const slot=q.get('slot');run(()=>showMatch(parseMatch(m),null,/^(?:[0-4]|12[89]|13[0-2])$/.test(slot)?Number(slot):null))}else if(p&&parseAccount(p)&&parseAccount(p).id){setMode('profile');$('q').value=p;run(()=>showProfile(parseAccount(p).id))}})();
+  if(m&&parseMatch(m)){$('q').value=m;const slot=q.get('slot');run(()=>showMatch(parseMatch(m),null,/^(?:[0-4]|12[89]|13[0-2])$/.test(slot)?Number(slot):null))}else if(p&&parseAccount(p)&&parseAccount(p).id){setMode('profile');$('q').value=p;run(()=>showMine(parseAccount(p).id))}
+  else (async()=>{   // ничего не передали: вошёл через Steam — его матч; был здесь раньше — запомненный профиль
+    let steam=null;try{const r=await fetch('/event-api/account',{cache:'no-store',signal:AbortSignal.timeout(6000)});if(r.ok){const u=await r.json();if(/^[1-9]\d{0,9}$/.test(String(u.id)))steam=String(u.id)}}catch(e){}
+    if(steam){ME=steam;run(()=>showMine(steam,true))}else{const a=knownAcc();if(a)run(()=>showMine(a,false))}})()})();
 </script>
 <script>
 document.querySelectorAll('.reviewNav a:not(.steamEntry)').forEach(a=>a.href=(location.protocol==='file:'?'../index.html':'../')+'?lang='+LANG);
@@ -323,6 +435,7 @@ if(accentLogo)document.querySelector('.brand img').src='../site/logo-'+accentLog
 </script>
 <script src="../site/embers.js?v=1"></script>
 <script src="../site/signin.js?v=3"></script>
+<script src="deep.js?v=1"></script>
 </body>
 </html>
 

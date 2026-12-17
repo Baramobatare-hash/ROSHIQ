@@ -135,7 +135,7 @@ var chat=s.k==='twitch';tv.classList.toggle('nochat',!chat);ch.src=chat?'https:/
 ext.href=s.u;ext.textContent=name(s)+' \u2197';
 [].forEach.call(tabs.children,function(b,j){b.classList.toggle('on',j===i)})}
 function open(btn){try{list=JSON.parse(btn.dataset.s)}catch(e){return}tv.querySelector('.tv-t').textContent=btn.dataset.t||'';
-tabs.innerHTML='';list.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=(s.l?s.l+' · ':'')+name(s);b.onclick=function(){pick(i)};tabs.appendChild(b)});
+tabs.innerHTML='';list.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=(s.l?s.l+' · ':'')+s.c;b.title=name(s);b.onclick=function(){pick(i)};tabs.appendChild(b)});
 tabs.hidden=list.length<2;tv.hidden=false;document.documentElement.classList.add('tv-open');pick(0);
 try{history.pushState({tv:1},'');pushed=true}catch(e){}if(window.ym)try{ym(window.YMID||0,'reachGoal','watch')}catch(e){}}
 function close(fromPop){if(tv.hidden)return;tv.hidden=true;pl.src='about:blank';ch.src='about:blank';document.documentElement.classList.remove('tv-open');
