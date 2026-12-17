@@ -1,0 +1,10 @@
+[Unit]
+Description=ROSHIQ: обновлять «Матчи Dota 2» каждые 5 минут
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

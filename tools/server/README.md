@@ -21,6 +21,7 @@
 | `meta-update.py` | `/opt/roshiq/` | `roshiq-meta` → `/var/lib/roshiq-meta/meta.json` |
 | `public/update.py`, `public/names.json` | `/opt/roshiq-public/` | `roshiq-public` → `/var/www/roshiq/site/pulse/` |
 | `hero-pages.py` | `/opt/roshiq/` | `roshiq-heroes` (таймер, каждый день) → `/var/www/roshiq/heroes/` — страницы героев и их sitemap |
+| `matches-page.py` | `/opt/roshiq/` | `roshiq-matches` (таймер, каждые 5 минут) → `/var/www/roshiq/matches/` — «Матчи Dota 2» из бесплатного плана PandaScore; ключ — в `/etc/roshiq-matches.env` (`PANDASCORE_TOKEN=…`, права 600) |
 | `*.service`, `*.timer` | `/etc/systemd/system/` | |
 | `Caddyfile` | `/etc/caddy/Caddyfile` | заголовки безопасности, robots.txt, `/server` закрыт снаружи |
 
