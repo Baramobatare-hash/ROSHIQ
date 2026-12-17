@@ -8,10 +8,14 @@
   <site>/heroes/sitemap.xml           — карта этих страниц для Яндекса и Bing
 Шапку и подвал берёт из <site>/meta.html, чтобы раздел выглядел как остальной сайт.
 
-Запуск: python3 hero-pages.py /var/lib/roshiq-meta/meta.json /var/www/roshiq [--only juggernaut] [--patch 7.42a]
-Тексты только свои, сгенерированные из цифр: ничего не копируется с других сайтов.
+Блок «Что изменилось в патче»: официальный список изменений Valve (dota2.com/datafeed, ru + en)
+и винрейт героя по неделям. История винрейта копится в <site>/heroes/_data/winrate.json
+(при первом запуске берётся tools/server/hero-winrate-seed.json, если лежит рядом со скриптом).
+
+Запуск: python3 hero-pages.py /var/lib/roshiq-meta/meta.json /var/www/roshiq [--only juggernaut] [--patch 7.42a] [--offline]
+Тексты свои, сгенерированные из цифр; изменения патча — из официального списка Valve со ссылкой на него.
 """
-import argparse, html, json, re, sys, os, datetime
+import argparse, html, json, re, sys, os, datetime, shutil, urllib.request
 from pathlib import Path
 
 SITE = 'https://roshiq.ru'
@@ -22,6 +26,13 @@ ATTR = {'S': ('Сила', 'Strength'), 'A': ('Ловкость', 'Agility'), 'I'
 PHASE = [('early', 'Начало игры', 'Early game'), ('mid', 'Середина', 'Mid game'), ('late', 'Поздняя игра', 'Late game')]
 MIN_GAMES = 300      # меньше матчей на позиции — позицию не показываем
 MIN_LANES = 150
+VALVE = 'https://www.dota2.com/datafeed/'
+ABIL_ICON = 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/abilities/'
+MSK = datetime.timezone(datetime.timedelta(hours=3))
+MON_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+MON_RU_S = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
+MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+PATCH_SHOW = 10      # столько строк изменений видно сразу, остальное — под «Показать все»
 
 
 def esc(s): return html.escape(str(s), quote=True)
@@ -80,7 +91,7 @@ def page(title, desc, canonical, body, frame_parts, ld=None):
 <link rel="icon" href="/site/favicon.png">
 {theme}
 {css}
-<link rel="stylesheet" href="/site/heroes.css?v=3">
+<link rel="stylesheet" href="/site/heroes.css?v=4">
 {ldj}
 </head>
 <body class="inner heroes">
@@ -179,7 +190,263 @@ def counters(h, heroes, d):
             sorted(allies, key=key)[:6])
 
 
-def hero_body(h, d, by_id, patch, neighbours):
+# ---------- изменения патча (официальный список Valve) и винрейт по неделям ----------
+
+def fetch_cached(url, cache: Path, offline=False):
+    """JSON с сайта Valve; если сайт не ответил — последняя сохранённая копия."""
+    if not offline:
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'ROSHIQ-heroes/1.0 (+https://roshiq.ru)'})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                raw = r.read()
+            data = json.loads(raw.decode('utf-8-sig'))
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            tmp = cache.with_suffix('.tmp'); tmp.write_bytes(raw); tmp.replace(cache)
+            return data
+        except Exception as e:
+            print('valve fetch failed:', url, e, file=sys.stderr)
+    try:
+        return json.loads(cache.read_text(encoding='utf-8-sig'))
+    except Exception:
+        return None
+
+
+def clean_note(s):
+    s = re.sub(r'<br\s*/?>', ' ', str(s or ''), flags=re.I)
+    s = html.unescape(re.sub(r'<[^>]+>', '', s))
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def note_list(x):
+    if not isinstance(x, list): return []
+    return [(int(n.get('indent_level') or 0), clean_note(n['note'])) for n in x
+            if isinstance(n, dict) and clean_note(n.get('note'))]
+
+
+def hero_groups(e, abil):
+    """Запись героя из patchnotes → [(ключ, заголовок ru, заголовок en, иконка, [(отступ, текст)])]."""
+    out = []
+    for key, val in e.items():
+        if key == 'hero_notes':
+            n = note_list(val)
+            if n: out.append(('g', 'Общее', 'General', None, n))
+        elif key == 'abilities' and isinstance(val, list):
+            for ab in val:
+                if not isinstance(ab, dict): continue
+                n = note_list(ab.get('ability_notes'))
+                if not n: continue
+                aid = ab.get('ability_id')
+                internal, name = abil.get(aid, ('', ''))
+                name = name or ab.get('ability_name') or 'Способность'
+                out.append((f'a{aid}', name, name, ABIL_ICON + internal + '.png' if internal else None, n))
+        elif key == 'talent_notes':
+            n = note_list(val)
+            if n: out.append(('t', 'Таланты', 'Talents', None, n))
+        elif isinstance(val, list) and val and all(isinstance(x, dict) for x in val):
+            n = note_list(val)
+            if n:
+                out.append((key, 'Прочее', 'Other', None, n)); continue
+            for j, f in enumerate(val):   # аспекты и всё, что Valve добавит позже: заголовок + вложенные списки заметок
+                notes = [x for k2, v2 in f.items() if isinstance(v2, list) for x in note_list(v2)]
+                if not notes: continue
+                title = next((clean_note(v2) for k2, v2 in f.items() if isinstance(v2, str) and ('title' in k2 or 'name' in k2) and clean_note(v2)), '')
+                out.append((f'{key}{j}', title or 'Аспект', title or 'Facet', None, notes))
+    return out
+
+
+def load_patches(site: Path, patch: str, offline=False):
+    """Все версии текущей линейки (7.42, 7.42a, …): {ver, ts, ru:{hero_id: группы}, en:{…}}; новые сверху."""
+    cache = site / 'heroes' / '_data'
+    plist = fetch_cached(VALVE + 'patchnoteslist?language=english', cache / 'patchlist.json', offline) or []
+    plist = plist.get('patches', plist) if isinstance(plist, dict) else plist
+    all_ts = sorted((int(p.get('patch_timestamp') or 0), str(p.get('patch_number') or '')) for p in plist if isinstance(p, dict))
+    m = re.match(r'\d+\.\d+', patch or '')
+    line = [(ts, v) for ts, v in all_ts if m and re.fullmatch(re.escape(m.group(0)) + r'[a-z]?', v)]
+    if not line: return [], all_ts
+    ab = fetch_cached(VALVE + 'abilitylist?language=english', cache / 'abilities.json', offline) or {}
+    rows = (((ab.get('result') or {}).get('data') or {}).get('itemabilities')) or []
+    abil = {r.get('id'): (r.get('name') or '', r.get('name_english_loc') or r.get('name_loc') or '') for r in rows if isinstance(r, dict)}
+    out = []
+    for ts, ver in reversed(line):
+        one = {'ver': ver, 'ts': ts}
+        for lang, valve_lang in (('ru', 'russian'), ('en', 'english')):
+            d = fetch_cached(f'{VALVE}patchnotes?version={ver}&language={valve_lang}', cache / f'pn-{ver}-{lang}.json', offline) or {}
+            one[lang] = {int(e['hero_id']): hero_groups(e, abil) for e in (d.get('heroes') or [])
+                         if isinstance(e, dict) and str(e.get('hero_id', '')).isdigit()}
+        out.append(one)
+    return out, all_ts
+
+
+def winrate_history(site: Path, d):
+    """История винрейта по неделям; дописывает свежую неделю из meta.json."""
+    f = site / 'heroes' / '_data' / 'winrate.json'
+    seed = Path(__file__).with_name('hero-winrate-seed.json')
+    try:
+        hist = json.loads(f.read_text(encoding='utf-8'))
+    except Exception:
+        try: hist = json.loads(seed.read_text(encoding='utf-8'))
+        except Exception: hist = {'dates': [], 'h': {}}
+    date = d.get('date') or ''
+    fresh = date and (not hist['dates'] or date > hist['dates'][-1])
+    if fresh:
+        n = len(hist['dates'])
+        hist['dates'].append(date)
+        for h in d['heroes']:
+            g = sum(x[0] for x in h['stats'].get('ALL', {}).values()); w = sum(x[1] for x in h['stats'].get('ALL', {}).values())
+            row = hist['h'].setdefault(str(h['id']), [])
+            row += [[0, 0]] * (n - len(row))
+            row.append([g, w])
+        for row in hist['h'].values():
+            row += [[0, 0]] * (len(hist['dates']) - len(row))
+    if fresh or not f.exists():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        tmp = f.with_suffix('.tmp'); tmp.write_text(json.dumps(hist, separators=(',', ':')), encoding='utf-8'); tmp.replace(f)
+    return hist
+
+
+def live_patch(date_s, all_ts):
+    """Какой патч шёл бóльшую часть недели перед датой обновления статистики."""
+    try:
+        mid = datetime.datetime.fromisoformat(date_s).replace(tzinfo=MSK) - datetime.timedelta(days=3.5)
+    except Exception:
+        return ''
+    cur = ''
+    for ts, v in all_ts:
+        if ts <= mid.timestamp(): cur = v
+    return cur
+
+
+def chart(pts, marks):
+    """Винрейт по неделям: линия с заливкой выше/ниже 50%, подписи на точках, отметки патчей.
+    pts — [(timestamp, винрейт, матчи, подпись ru, подпись en)], marks — [(timestamp, версия)]."""
+    t0, t1 = pts[0][0], pts[-1][0]
+    span = (t1 - t0) or 1
+    X = lambda ts: 7 + 86 * (ts - t0) / span                     # % ширины, края — под подписи
+    vals = [v for _, v, *_ in pts]
+    lo, hi = min(vals + [50.0]) - 1.2, max(vals + [50.0]) + 1.6
+    Y = lambda v: 100 * (hi - v) / (hi - lo)                      # % высоты области графика
+    xy = [(X(ts), Y(v)) for ts, v, *_ in pts]
+    y50 = Y(50)
+    d = f'M{xy[0][0]:.2f},{xy[0][1]:.2f}'
+    for i in range(1, len(xy)):                                   # мягкая кривая без выбросов за точки
+        (x0, y0), (x1, y1) = xy[i - 1], xy[i]
+        cx = (x1 - x0) / 2.6
+        d += f' C{x0 + cx:.2f},{y0:.2f} {x1 - cx:.2f},{y1:.2f} {x1:.2f},{y1:.2f}'
+    area = d + f' L{xy[-1][0]:.2f},{y50:.2f} L{xy[0][0]:.2f},{y50:.2f} Z'
+    svg = (f'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+           f'<defs><linearGradient id="gUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--good)" stop-opacity=".38"/>'
+           f'<stop offset="1" stop-color="var(--good)" stop-opacity=".04"/></linearGradient>'
+           f'<linearGradient id="gDn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--bad)" stop-opacity=".38"/>'
+           f'<stop offset="1" stop-color="var(--bad)" stop-opacity=".04"/></linearGradient>'
+           f'<clipPath id="cUp"><rect x="0" y="0" width="100" height="{y50:.2f}"/></clipPath>'
+           f'<clipPath id="cDn"><rect x="0" y="{y50:.2f}" width="100" height="{100 - y50:.2f}"/></clipPath></defs>'
+           f'<path d="{area}" fill="url(#gUp)" clip-path="url(#cUp)"/><path d="{area}" fill="url(#gDn)" clip-path="url(#cDn)"/>'
+           f'<line class="l50" x1="0" x2="100" y1="{y50:.2f}" y2="{y50:.2f}"/>'
+           f'<path class="ln" d="{d}"/></svg>')
+    mk = ''.join(f'<i class="pm" style="left:{X(ts):.2f}%"><em>{esc(v)}</em></i>' for ts, v in marks if t0 < ts < t1)
+    dots = ''
+    for i, ((x, y), (ts, v, g, lr, le)) in enumerate(zip(xy, pts)):
+        cls = ('up' if v >= 50 else 'dn') + (' last' if i == len(pts) - 1 else '')
+        dots += (f'<span class="pt {cls}" style="left:{x:.2f}%;top:{y:.2f}%" title="{esc(lr)}: {fmt(v)}% · {num(g)} матчей">'
+                 f'<b>{fmt(v)}%</b></span>'
+                 f'<small class="dt" style="left:{x:.2f}%" data-en="{esc(le)}">{esc(lr)}</small>')
+    return (f'<div class="chart"><div class="plot">{svg}<span class="y50" style="top:{y50:.2f}%">50%</span>{mk}{dots}</div>'
+            f'</div>')
+
+
+def week_lbl(s):
+    """Неделя перед датой обновления: «18–24 ноя», «30 ноя – 6 дек»."""
+    end = datetime.date.fromisoformat(s) - datetime.timedelta(days=1)
+    beg = end - datetime.timedelta(days=6)
+    if beg.month == end.month:
+        return f'{beg.day}–{end.day} {MON_RU_S[end.month - 1]}', f'{MON_EN[end.month - 1]} {beg.day}–{end.day}'
+    return (f'{beg.day} {MON_RU_S[beg.month - 1]} – {end.day} {MON_RU_S[end.month - 1]}',
+            f'{MON_EN[beg.month - 1]} {beg.day} – {MON_EN[end.month - 1]} {end.day}')
+
+
+def date_lbl(s):
+    y, m, dd = map(int, s.split('-'))
+    return f'{dd} {MON_RU_S[m - 1]}', f'{MON_EN[m - 1]} {dd}'
+
+
+def patch_body(h, patches, hist, all_ts):
+    line_name = patches[-1]['ver'] if patches else ''
+    # винрейт по неделям, начиная с первой недели текущей линейки патчей
+    trend = ''
+    rows = hist.get('h', {}).get(str(h['id']), [])
+    start = (patches[-1]['ts'] if patches else 0) + 6 * 86400
+    pts = []
+    for ds, gw in zip(hist.get('dates', []), rows):
+        try: dts = datetime.datetime.fromisoformat(ds).replace(tzinfo=MSK).timestamp()
+        except Exception: continue
+        if dts < start or not gw or gw[0] < MIN_GAMES: continue
+        lr, le = week_lbl(ds)
+        pts.append((dts - 3.5 * 86400, 100 * gw[1] / gw[0], gw[0], lr, le, ds))   # точка — середина недели
+    pts = pts[-10:]
+    if len(pts) >= 2:
+        delta = pts[-1][1] - pts[0][1]
+        d0r, d0e = (f'недели {pts[0][3]}', f'the week of {pts[0][4]}')
+        if abs(delta) < .5:
+            sr, se = f'С {d0r} винрейт почти не изменился', f'Win rate has barely moved since {d0e}'
+        else:
+            up = delta > 0
+            sr = f'С {d0r} винрейт {"вырос" if up else "упал"} на {fmt(abs(delta))}%'
+            se = f'Win rate {"up" if up else "down"} {abs(delta):.1f}% since {d0e}'
+        cls = 'up' if delta >= .5 else 'down' if delta <= -.5 else ''
+        now = pts[-1][1]
+        marks = [(p['ts'], p['ver']) for p in patches]
+        trend = (f'<div class="ptrend"><div class="pt-head"><p class="pt-sum {cls}" data-en="{esc(se)}">{esc(sr)}</p>'
+                 f'<p class="pt-now"><span data-en="now">сейчас</span><b class="{"up" if now >= 50 else "down"}">{fmt(now)}%</b></p></div>'
+                 f'{chart([q[:5] for q in pts], marks)}'
+                 f'<p class="note">{t("Винрейт за неделю перед каждой датой, все ранги и позиции, данные STRATZ. Пунктир — 50%, вертикальная линия — выход патча.", "Win rate over the week before each date, all ranks and roles, STRATZ data. Dashed line is 50%, vertical line marks a patch release.")}</p></div>')
+
+    vers = []
+    for p in patches:
+        ru_g = p['ru'].get(h['id']) or []
+        en_g = p['en'].get(h['id']) or []
+        if not ru_g and not en_g: continue
+        ru_g = ru_g or en_g
+        en_by = {g[0]: g for g in en_g}
+        dt = datetime.datetime.fromtimestamp(p['ts'], MSK)
+        head = (f'<h3><a href="https://www.dota2.com/patches/{esc(p["ver"])}" target="_blank" rel="noopener">{esc(p["ver"])}</a>'
+                f'<span data-en="{MON_EN[dt.month - 1]} {dt.day}">{dt.day} {MON_RU[dt.month - 1]}</span></h3>')
+        shown, vis_notes, groups_vis, groups_more, total = 0, 0, [], [], sum(len(g[4]) for g in ru_g)
+        for key, tr, te, icon, notes in ru_g:
+            eg = en_by.get(key)
+            en_notes = eg[4] if eg and len(eg[4]) == len(notes) else [None] * len(notes)
+            img = f'<img src="{esc(icon)}" alt="" width="32" height="32" loading="lazy" onerror="this.remove()">' if icon else ''
+            li = ''.join(f'<li class="i{min(lv, 3)}"' + (f' data-en="{esc(en[1])}"' if en else '') + f'>{esc(txt)}</li>'
+                         for (lv, txt), en in zip(notes, en_notes))
+            grp = f'<div class="pg"><h4>{img}<span data-en="{esc(te)}">{esc(tr)}</span></h4><ul>{li}</ul></div>'
+            if shown < PATCH_SHOW or total <= PATCH_SHOW + 3:
+                groups_vis.append(grp); vis_notes += len(notes)
+            else:
+                groups_more.append(grp)
+            shown += len(notes)
+        more = ''
+        if groups_more:
+            n_more = total - vis_notes
+            more = (f'<details class="pmore"><summary data-en="Show all changes ({n_more} more)">Показать остальные изменения ({n_more})</summary>'
+                    f'{"".join(groups_more)}</details>')
+        vers.append(f'<div class="pver">{head}{"".join(groups_vis)}{more}</div>')
+
+    if not vers and not trend:
+        return ''
+    if not vers:
+        names = ' и '.join(p['ver'] for p in reversed(patches)) if patches else ''
+        vers_html = (f'<p class="pnone" data-en="The hero was not changed directly in {esc(names.replace(" и ", " and "))}: the win rate moves because of general changes and other heroes.">'
+                     f'В {esc(names)} героя напрямую не меняли: винрейт двигается из-за общих изменений и других героев.</p>') if names else ''
+    else:
+        vers_html = ''.join(vers)
+    title = f'Что изменилось в патче {line_name}' if line_name else 'Как менялся винрейт'
+    title_en = f'What changed in patch {line_name}' if line_name else 'Win rate by week'
+    src = (f'<p class="note">{t("Изменения — из официального списка Valve", "Changes are from Valve’s official patch notes")}: '
+           + ', '.join(f'<a href="https://www.dota2.com/patches/{esc(p["ver"])}" target="_blank" rel="noopener">{esc(p["ver"])}</a>' for p in patches)
+           + '.</p>') if patches else ''
+    return f'<section class="hcard patch" id="patch"><h2>{t(title, title_en)}</h2>{trend}{vers_html}{src}</section>'
+
+
+def hero_body(h, d, by_id, patch, neighbours, patch_html=''):
     items = d['items']
     pos, tot = hero_positions(h)
     main = pos[0] if pos else None
@@ -289,6 +556,7 @@ def hero_body(h, d, by_id, patch, neighbours):
 <div class="midfield"><div class="w hbody">
 <section class="hcard"><h2>{t("Позиции", "Positions")}</h2><ul class="poss">{pos_html}</ul></section>
 {rank_html}
+{patch_html}
 {builds_html}
 {counters_html}
 {lanes_html}
@@ -324,6 +592,7 @@ def main():
     ap.add_argument('meta'); ap.add_argument('site')
     ap.add_argument('--only', default=None); ap.add_argument('--patch', default='7.42a')
     ap.add_argument('--patch-file', default=None, help='файл с названием патча (одна строка), чтобы менять его без правки кода')
+    ap.add_argument('--offline', action='store_true', help='не ходить на сайт Valve, брать сохранённые копии')
     a = ap.parse_args()
     if a.patch_file and Path(a.patch_file).exists():
         a.patch = Path(a.patch_file).read_text(encoding='utf-8').strip() or a.patch
@@ -337,18 +606,24 @@ def main():
     by_id = {h['id']: h for h in heroes}
     out = site / 'heroes'; out.mkdir(exist_ok=True)
     urls = [f'{SITE}/heroes/']
+    patches, all_ts = load_patches(site, a.patch, a.offline)
+    hist = winrate_history(site, d) if not a.only else (json.loads((out / '_data' / 'winrate.json').read_text(encoding='utf-8'))
+                                                        if (out / '_data' / 'winrate.json').exists() else winrate_history(site, d))
+    changed = 0
     for i, h in enumerate(heroes):
         if a.only and h['key'] != a.only: continue
         nb = (heroes[i - 1], heroes[(i + 1) % len(heroes)])
         title = f'{h["name"]} — сборка, контрпики и линии в Dota 2 {a.patch} · ROSHIQ'
         pos, _ = hero_positions(h)
         desc = (f'{h["name"]} в патче {a.patch}: ' + (f'чаще всего {POS[pos[0][0]][0].lower()}, винрейт {fmt(pct(pos[0][2], pos[0][1]))}%. ' if pos else '')
-                + 'Сборка по позициям, кто контрит героя, винрейт по рангам и линии. Обновляется каждую неделю.')
+                + 'Что изменилось в патче, сборка по позициям, кто контрит героя, винрейт по рангам и линии. Обновляется каждую неделю.')
         url = f'{SITE}/heroes/{h["key"]}/'
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": title, "inLanguage": "ru", "url": url,
               "dateModified": d.get('date'), "publisher": {"@type": "Organization", "name": "ROSHIQ", "url": SITE},
               "about": {"@type": "VideoGame", "name": "Dota 2"}}
-        body = hero_body(h, d, by_id, a.patch, nb)
+        ph = patch_body(h, patches, hist, all_ts)
+        changed += 'class="pver"' in ph
+        body = hero_body(h, d, by_id, a.patch, nb, ph)
         (out / h['key']).mkdir(exist_ok=True)
         (out / h['key'] / 'index.html').write_text(page(title, desc, url, body, fp, ld), encoding='utf-8')
         urls.append(url)
@@ -359,7 +634,8 @@ def main():
         today = d.get('date') or datetime.date.today().isoformat()
         sm = ''.join(f'<url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq></url>' for u in urls)
         (out / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding='utf-8')
-    print(len(urls) - 1, 'hero pages')
+    print(len(urls) - 1, 'hero pages;', 'patches:', ','.join(p['ver'] for p in patches) or 'none',
+          '; heroes changed:', changed, '; winrate weeks:', len(hist.get('dates', [])))
 
 
 if __name__ == '__main__':

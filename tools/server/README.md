@@ -20,7 +20,8 @@
 | `event.mjs` | `/opt/roshiq/` | `roshiq-event` (порт 8794, вход через Steam, `/event-api/*`) |
 | `meta-update.py` | `/opt/roshiq/` | `roshiq-meta` → `/var/lib/roshiq-meta/meta.json` |
 | `public/update.py`, `public/names.json` | `/opt/roshiq-public/` | `roshiq-public` → `/var/www/roshiq/site/pulse/` |
-| `hero-pages.py` | `/opt/roshiq/` | `roshiq-heroes` (таймер, каждый день) → `/var/www/roshiq/heroes/` — страницы героев и их sitemap |
+| `hero-pages.py` | `/opt/roshiq/` | `roshiq-heroes` (таймер, каждый день) → `/var/www/roshiq/heroes/` — страницы героев и их sitemap; блок «Что изменилось в патче» берёт официальный список Valve (`dota2.com/datafeed`, копии в `heroes/_data/`), винрейт по неделям копится в `heroes/_data/winrate.json` (начало — `hero-winrate-seed.json` рядом со скриптом) |
+| `hero-winrate-seed.json` | `/opt/roshiq/` | винрейт героев по неделям с 25.11.2026 (из истории `hero_meta.txt`) |
 | `matches-page.py` | `/opt/roshiq/` | `roshiq-matches` (таймер, каждые 5 минут) → `/var/www/roshiq/matches/` — «Матчи Dota 2» из бесплатного плана PandaScore; ключ — в `/etc/roshiq-matches.env` (`PANDASCORE_TOKEN=…`, права 600) |
 | `*.service`, `*.timer` | `/etc/systemd/system/` | |
 | `Caddyfile` | `/etc/caddy/Caddyfile` | заголовки безопасности, robots.txt, `/server` закрыт снаружи |

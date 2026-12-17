@@ -124,3 +124,46 @@ html:has(#motionToggle[aria-pressed=false]) .hgrid a:hover img{transform:none}
 .counters li small{color:var(--soft);font-size:12.5px;line-height:1.35}
 @media(max-width:1100px){.counters .three{grid-template-columns:1fr 1fr}.counters .ally{grid-column:1/-1}}
 @media(max-width:700px){.counters .three{grid-template-columns:1fr}}
+/* что изменилось в патче */
+.patch .ptrend{margin:0 0 22px;padding:16px 18px;border-radius:14px;background:color-mix(in srgb,var(--surf2) 70%,transparent);border:1px solid #ffffff0d}
+.patch .pt-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.patch .pt-sum{margin:0;font-size:18px;font-weight:750;letter-spacing:-.02em}
+.patch .pt-sum.up{color:var(--good)}.patch .pt-sum.down{color:var(--bad)}
+.patch .ptrend .note{margin-top:12px}
+.patch .pt-now{margin:0;display:flex;align-items:baseline;gap:8px;color:var(--soft);font-size:13px;font-weight:650;text-transform:uppercase;letter-spacing:.1em}
+.patch .pt-now b{font-size:30px;letter-spacing:-.04em;font-weight:820;text-transform:none}
+.patch .pt-now b.up{color:var(--good)}.patch .pt-now b.down{color:var(--bad)}
+.patch .chart{position:relative;height:210px;margin-top:14px;padding:30px 0 30px}
+.patch .plot{position:relative;height:100%}
+.patch .plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.patch .plot .ln{fill:none;stroke:var(--lime);stroke-width:3;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--lime) 55%,transparent))}
+.patch .plot .l50{stroke:#ffffff40;stroke-width:1;stroke-dasharray:4 5;vector-effect:non-scaling-stroke}
+.patch .y50{position:absolute;right:0;transform:translateY(-130%);font-size:11px;font-weight:700;color:#ffffff70;letter-spacing:.06em}
+.patch .pm{position:absolute;top:-30px;bottom:-30px;width:0;border-left:1px dashed color-mix(in srgb,var(--lime) 55%,transparent)}
+.patch .pm em{position:absolute;top:0;left:6px;font:750 11px/1 Inter,system-ui,sans-serif;font-style:normal;color:var(--lime);letter-spacing:.08em;white-space:nowrap;padding:4px 6px;border-radius:6px;background:color-mix(in srgb,var(--lime) 14%,transparent)}
+.patch .pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--surf);border:3px solid var(--lime);box-shadow:0 0 0 4px #0006}
+.patch .pt.last{width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--lime);box-shadow:0 0 0 5px color-mix(in srgb,var(--lime) 22%,transparent),0 0 18px var(--lime)}
+.patch .pt b{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);font-size:15px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+.patch .pt.up b{color:var(--good)}.patch .pt.dn b{color:var(--bad)}
+.patch .pt.last b{font-size:17px}
+.patch .dt{position:absolute;bottom:-30px;transform:translateX(-50%);font-size:12px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.patch .pver+.pver{margin-top:22px;padding-top:20px;border-top:1px solid #ffffff12}
+.patch .pver h3 a{color:inherit;text-decoration:none}
+.patch .pver h3 a:hover{text-decoration:underline}
+.patch .pver h3 span{color:var(--soft);font-weight:600;letter-spacing:.06em}
+.patch .pg{margin:0 0 14px}
+.patch .pg h4{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:15px;font-weight:720}
+.patch .pg h4 img{width:28px;height:28px;border-radius:6px;border:1px solid #ffffff20}
+.patch .pg ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.patch .pg li{position:relative;padding:8px 12px 8px 26px;border-radius:9px;background:#ffffff06;font-size:15px;line-height:1.45}
+.patch .pg li:before{content:"";position:absolute;left:11px;top:16px;width:6px;height:6px;border-radius:50%;background:var(--lime)}
+.patch .pg li.i1{margin-left:22px;background:none;padding-top:3px;padding-bottom:3px;color:var(--soft)}
+.patch .pg li.i1:before{top:11px;background:var(--soft)}
+.patch .pg li.i2,.patch .pg li.i3{margin-left:44px;background:none;padding-top:3px;padding-bottom:3px;color:var(--soft)}
+.patch .pg li.i2:before,.patch .pg li.i3:before{top:11px;background:var(--grey)}
+.patch .pmore summary{cursor:pointer;display:inline-block;margin:2px 0 14px;padding:9px 14px;border-radius:10px;border:1px solid #ffffff24;background:var(--surf2);font-weight:650;font-size:14px}
+.patch .pmore summary:hover{border-color:var(--lime);color:var(--lime)}
+.patch .pmore[open] summary{margin-bottom:16px}
+.patch .pnone{margin:0;color:var(--soft);font-size:15px}
+.patch .note a{color:var(--lime)}
+@media (max-width:640px){.patch .pt-sum{font-size:16px}.patch .pt-now b{font-size:24px}.patch .chart{height:190px;padding-bottom:38px}.patch .pt b{font-size:13px}.patch .pt.last b{font-size:15px}.patch .dt{font-size:11px;white-space:normal;width:58px;text-align:center;line-height:1.25;bottom:-36px}.patch .y50{display:none}.patch .ptrend{padding:14px 12px}.patch .pg li{font-size:14px}}
