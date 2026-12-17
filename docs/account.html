@@ -25,7 +25,8 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 <link rel="stylesheet" href="site/account.css?v=4">
 
 <link rel="stylesheet" href="site/account-nav.css?v=4">
-<style>.nav-in .metaLink{color:var(--lime)}@media(min-width:961px) and (max-width:1450px){.nav-in .nav-links{gap:12px}.nav-in .nav-links a{font-size:13px}.home .nav-in,.inner .nav-in{gap:12px;width:95%}}</style><link rel="stylesheet" href="site/player-1.css"></head>
+<style>.nav-in .metaLink{color:var(--lime)}@media(min-width:961px) and (max-width:1450px){.nav-in .nav-links{gap:12px}.nav-in .nav-links a{font-size:13px}.home .nav-in,.inner .nav-in{gap:12px;width:95%}}</style><link rel="stylesheet" href="site/player-1.css">
+<link rel="stylesheet" href="site/mates.css?v=1"></head>
 <body class="inner account">
 <a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
 <nav class="nav" aria-label="Главное меню">
@@ -88,6 +89,7 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 <div id="answer" role="status"></div>
 <button type="button" id="shareGame" data-en="Share stats">Поделиться статистикой</button><a id="detail" data-en="Full match review ↗">Полный разбор матча ↗</a></section>
 <section id="favourites"><h2 data-en="Your heroes">Ваши герои</h2><div id="heroSort"><button data-en="Most played" id="byCount">По играм</button><button data-en="Win rate · 2+ games" id="byWin">По винрейту · от 2 игр</button></div><div id="top"></div></section>
+<section id="mates" hidden><h2 data-en="Your teammates">Ваши напарники</h2><p class="msub" data-en="Which friends you win with most often — counted over games on the same team, random teammates are left out.">С кем из друзей вы выигрываете чаще всего — по играм в одной команде, случайные тиммейты не учитываются.</p><p id="mateMsg"></p><div id="mateTop"></div><ol id="mateList"></ol><p id="mateBase"></p><a id="mateShare" hidden target="_blank" rel="noopener"><span data-en="Share in Telegram">Поделиться в Telegram</span></a></section>
 <a id="challenge" href="contest.html#list"></a></div>
 </div></div>
 </main><footer class="foot final">
@@ -102,5 +104,6 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 </footer>
 <script src="site/site.js?v=261217"></script>
 <script src="site/embers.js?v=1"></script>
-<script src="site/player-account-1.js"></script><script src="site/signin.js?v=4"></script>
+<script src="site/player-account-1.js"></script>
+<script src="site/mates.js?v=1" defer></script><script src="site/signin.js?v=4"></script>
 <script src="site/player-1.js"></script></body></html>

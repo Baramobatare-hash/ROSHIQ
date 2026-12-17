@@ -1,0 +1,47 @@
+/* ROSHIQ: «Ваши напарники» в личном кабинете — site/mates.js */
+#mates{container-type:inline-size;margin-top:18px;padding:25px;border:1px solid #ffffff1c;border-radius:15px;background:linear-gradient(135deg,#ffffff06,transparent),color-mix(in srgb,var(--surf) 95%,transparent)}
+#mates h2{margin:0 0 6px}
+#mates .msub{color:var(--soft);margin:0 0 18px;font-size:15px}
+#mateTop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:18px}
+.mcard{padding:18px;border-radius:14px;background:color-mix(in srgb,var(--surf2) 80%,transparent);border:1px solid #ffffff14;display:grid;gap:10px;position:relative;overflow:hidden}
+.mcard:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.mcard.best:before{background:var(--good)}.mcard.worst:before{background:var(--bad)}
+.mtag{font:750 12px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em}
+.mcard.best .mtag{color:var(--good)}.mcard.worst .mtag{color:var(--bad)}
+.mlink{color:var(--text);text-decoration:none;min-width:0}
+.mlink b{color:var(--text)}
+.mlink:hover b{color:var(--lime)}
+.mwho{display:flex;align-items:center;gap:12px;min-width:0}
+.mwho img{width:44px;height:44px;border-radius:10px;flex:none;object-fit:cover;background:#ffffff10}
+.mwho b{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbig{display:flex;align-items:baseline;gap:10px}
+.mbig strong{font:820 40px/1 Inter,system-ui,sans-serif;letter-spacing:-.04em}
+.mcard.best .mbig strong{color:var(--good)}.mcard.worst .mbig strong{color:var(--bad)}
+.mbig span,.mnote{color:var(--soft);font-size:14px;margin:0}
+#mateList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mrow{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 52px 78px 60px;gap:14px;align-items:center;padding:8px 14px 8px 8px;border-radius:10px;background:color-mix(in srgb,var(--surf2) 65%,transparent);border:1px solid #ffffff0d;font-variant-numeric:tabular-nums}
+.mrow .mwho img{width:36px;height:36px;border-radius:8px}
+.mrow .mwho b{font-size:15px}
+.mbar{height:8px;border-radius:6px;background:#ffffff10;overflow:hidden;position:relative}
+.mbar:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#ffffff40}
+.mbar i{display:block;height:100%;border-radius:6px}
+.mbar i.up{background:var(--good)}.mbar i.down{background:var(--bad)}
+.mrow strong{font-weight:820;text-align:right}
+.mrow strong.up,.mdelta.up{color:var(--good)}.mrow strong.down,.mdelta.down{color:var(--bad)}
+.mgames{color:var(--soft);font-size:13px;text-align:right}
+.mdelta{font-weight:700;font-size:14px;text-align:right}
+#mateBase{color:var(--soft);font-size:13px;margin:12px 0 0;line-height:1.5}
+#mateMsg{color:var(--soft);margin:0}
+#mateMsg:empty{display:none}
+#mateShare{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-weight:700;color:var(--lime);text-decoration:none;padding:10px 16px;border-radius:10px;border:1px solid color-mix(in srgb,var(--lime) 55%,transparent);transition:background-color .16s}
+#mateShare:hover{background:color-mix(in srgb,var(--lime) 14%,transparent)}
+@container (max-width:560px){
+  .mrow{grid-template-columns:minmax(0,1fr) 44px 64px 50px;gap:8px;padding-right:10px}
+  .mrow .mbar{display:none}
+  .mbig strong{font-size:34px}
+}
+@container (max-width:340px){
+  .mrow{grid-template-columns:minmax(0,1fr) 44px 50px}
+  .mrow .mgames{display:none}
+}
+@media(max-width:700px){#mates{padding:18px}}
