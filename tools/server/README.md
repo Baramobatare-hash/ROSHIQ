@@ -20,7 +20,8 @@
 | `event.mjs` | `/opt/roshiq/` | `roshiq-event` (порт 8794, вход через Steam, `/event-api/*`) |
 | `meta-update.py` | `/opt/roshiq/` | `roshiq-meta` → `/var/lib/roshiq-meta/meta.json` |
 | `public/update.py`, `public/names.json` | `/opt/roshiq-public/` | `roshiq-public` → `/var/www/roshiq/site/pulse/` |
-| `*.service` | `/etc/systemd/system/` | |
+| `hero-pages.py` | `/opt/roshiq/` | `roshiq-heroes` (таймер, каждый день) → `/var/www/roshiq/heroes/` — страницы героев и их sitemap |
+| `*.service`, `*.timer` | `/etc/systemd/system/` | |
 | `Caddyfile` | `/etc/caddy/Caddyfile` | заголовки безопасности, robots.txt, `/server` закрыт снаружи |
 
 Сайт `roshiq.ru` (`/var/www/roshiq`) — это папка `docs/` репозитория. Папка `docs/site/pulse/` генерируется на сервере и в репозиторий не попадает.

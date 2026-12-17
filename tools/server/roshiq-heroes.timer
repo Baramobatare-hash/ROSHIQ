@@ -1,0 +1,7 @@
+[Unit]
+Description=ROSHIQ hero pages: daily rebuild
+[Timer]
+OnCalendar=*-*-* 06:20
+Persistent=true
+[Install]
+WantedBy=timers.target

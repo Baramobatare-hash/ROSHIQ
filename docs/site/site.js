@@ -89,7 +89,7 @@ var tpBtn=document.getElementById('tpBtn'),tpp=document.getElementById('tpp');
 function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}}
 function mark(){
   var a=root.dataset.acc||'orange',g=root.dataset.bg||'';
-  var lsrc='site/logo-'+(a==='crimson'?'red':a==='azure'?'blue':a==='lime'?'green':a)+'.png';document.querySelectorAll('img.lg').forEach(function(i){i.src=lsrc});
+  var lsrc='/site/logo-'+(a==='crimson'?'red':a==='azure'?'blue':a==='lime'?'green':a)+'.png';document.querySelectorAll('img.lg').forEach(function(i){i.src=lsrc});
   document.querySelectorAll('#tpAcc button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===a)});
   document.querySelectorAll('#tpBg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===g)});
 }

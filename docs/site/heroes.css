@@ -1,0 +1,62 @@
+/* ROSHIQ: раздел «Герои» (/heroes/) — страницы генерирует tools/server/hero-pages.py */
+.heroes .hhead{padding:56px 0 40px}
+.hhead-in{display:flex;gap:32px;align-items:center}
+.hportrait{width:256px;height:144px;object-fit:cover;border-radius:14px;border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.45);flex:none}
+.hhead h1{font-size:clamp(34px,4.4vw,56px);line-height:1.05;margin:6px 0 0}
+.hhead h1 small{display:block;font-size:18px;font-weight:700;color:var(--lime);margin-top:10px;letter-spacing:.02em}
+.hhead .lead{margin-top:16px;color:var(--soft);max-width:760px;font-size:17px;line-height:1.55}
+.crumbs{font-size:14px;color:var(--grey)}
+.crumbs a{color:var(--grey);text-decoration:none}
+.crumbs a:hover{color:var(--text)}
+.hbody{display:grid;gap:18px;padding:32px 0 64px}
+.hcard{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.hcard h2{font-size:20px;margin:0 0 16px}
+.hcard h3{font-size:14px;color:var(--grey);font-weight:700;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em}
+.hcard .note,.src{color:var(--grey);font-size:13px;margin-top:12px}
+.poss{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.poss li{display:grid;grid-template-columns:130px 1fr 52px 150px;gap:12px;align-items:center}
+.poss .bar{height:10px;border-radius:6px;background:var(--surf2);overflow:hidden}
+.poss .bar i{display:block;height:100%;background:var(--lime);border-radius:6px}
+.poss em{font-style:normal;font-weight:800;text-align:right}
+.poss small{color:var(--grey)}
+.ranks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ranks li{background:var(--surf2);border-radius:10px;padding:14px;display:grid;gap:4px}
+.ranks span{font-size:13px;color:var(--grey)}
+.ranks b{font-size:26px}
+.ranks small{font-size:12px;color:var(--grey)}
+.ranks .up b,.lanes .up{color:var(--good)}
+.ranks .down b,.lanes .down{color:var(--bad)}
+.build{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.build h2{grid-column:1/-1;margin-bottom:0}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.it{display:flex;align-items:center;gap:10px;background:var(--surf2);border-radius:8px;padding:6px 10px 6px 6px;font-weight:600;font-size:15px;cursor:help}
+.it img{width:44px;height:32px;border-radius:4px;flex:none}
+.lanes .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.lanes ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lanes li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surf2);border-radius:8px;padding:6px 12px 6px 6px}
+.lanes li a{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:600}
+.lanes li a:hover span{color:var(--lime)}
+.lanes li img{width:72px;height:40px;object-fit:cover;border-radius:5px}
+.lanes li b{font-weight:800}
+.hcta{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 28px;border-radius:14px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--lime) 22%,var(--surf)),var(--surf) 70%);border:1px solid color-mix(in srgb,var(--lime) 45%,var(--line))}
+.hcta h2{font-size:22px;margin:0 0 6px}
+.hcta p{color:var(--soft);margin:0}
+.hcta .btn{flex:none}
+.hnav{display:flex;justify-content:space-between;gap:12px}
+.hnav a{color:var(--soft);text-decoration:none;font-weight:700;padding:10px 14px;border:1px solid var(--line);border-radius:10px}
+.hnav a:hover{color:var(--text);border-color:var(--lime)}
+.hgroup h2{font-size:22px;margin:8px 0 14px}
+.hgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.hgrid a{display:grid;gap:6px;color:var(--text);text-decoration:none;font-weight:600;font-size:14px}
+.hgrid img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line);transition:transform .15s,border-color .15s}
+.hgrid a:hover img{transform:translateY(-2px);border-color:var(--lime)}
+#hsearch{margin-top:22px;width:min(420px,100%);padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--text);font:inherit}
+@media (max-width:820px){
+  .hhead-in{flex-direction:column;align-items:flex-start}
+  .poss li{grid-template-columns:96px 1fr 44px;}
+  .poss small{grid-column:1/-1;margin-top:-6px}
+  .ranks{grid-template-columns:repeat(2,1fr)}
+  .build,.lanes .two{grid-template-columns:1fr}
+  .hcta{flex-direction:column;align-items:flex-start}
+}

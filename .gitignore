@@ -28,3 +28,6 @@ tools/workflow/
 
 # ffmpeg для клипов скачивается при сборке (tools/fetch-ffmpeg.ps1)
 src/Roshiq.App/Assets/ffmpeg/
+
+# страницы героев генерирует сервер (tools/server/hero-pages.py)
+docs/heroes/
