@@ -9,7 +9,7 @@
 
 Запуск: matches-page.py SITE_DIR [--sample data.json]
 """
-import argparse, datetime, html, importlib.util, json, os, re, sys, urllib.request
+import argparse, datetime, html, importlib.util, json, os, re, sys, urllib.parse, urllib.request
 from pathlib import Path
 
 API = 'https://api.pandascore.co/dota2/matches'
@@ -36,19 +36,29 @@ MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 
 
 # ---------- загрузка
 def fetch(kind, token, params):
-    q = '&'.join(f'{k}={v}' for k, v in params.items())
+    q = urllib.parse.urlencode(params, safe='[],:')
     req = urllib.request.Request(f'{API}/{kind}?{q}', headers={'Authorization': f'Bearer {token}', 'Accept': 'application/json', 'User-Agent': UA})
     with urllib.request.urlopen(req, timeout=25) as r:
         return json.load(r)
 
 
 def load(token):
-    # Tier 3 даёт много матчей — берём по две страницы расписания и результатов (6 запросов за запуск, лимит 1000 в час)
-    pages = lambda kind, sort: [m for pg in (1, 2) for m in fetch(kind, token, {'per_page': 100, 'page': pg, 'sort': sort})]
+    # Tier 3 даёт много матчей — берём по две страницы (до 5 запросов за запуск, лимит 1000 в час).
+    # Прошедшие — только завершённые за 4 дня: без диапазона в начало списка попадают матчи без времени начала.
+    now = datetime.datetime.now(datetime.timezone.utc)
+    rng = (now - datetime.timedelta(days=4)).strftime('%Y-%m-%dT%H:%M:%SZ') + ',' + now.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+    def pages(kind, params):
+        out = []
+        for pg in (1, 2):
+            got = fetch(kind, token, dict(params, per_page=100, page=pg))
+            out += got
+            if len(got) < 100: break
+        return out
     return {
         'running': fetch('running', token, {'per_page': 100}),
-        'upcoming': pages('upcoming', 'begin_at'),
-        'past': pages('past', '-begin_at'),
+        'upcoming': pages('upcoming', {'sort': 'begin_at'}),
+        'past': pages('past', {'sort': '-begin_at', 'filter[status]': 'finished', 'range[begin_at]': rng}),
     }
 
 
@@ -159,12 +169,16 @@ def body(data, now):
     groups = {tier_group(m['tier']) for m in live + soon + past}
     BACK = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>'
     upd = now.strftime('%H:%M')
+    cnt = {g: sum(1 for m in live + soon + past if tier_group(m['tier']) == g) for g in (1, 2, 3)}
+    tips = {1: 'Крупные турниры', 2: 'Средние турниры', 3: 'Любительские лиги и квалификации'}
+    tier_buttons = ''.join(f'<button type="button" data-f="{g}" title="{tips[g]}"' + (' disabled' if not cnt[g] else '') + f'>Tier {g}<span>{cnt[g]}</span></button>' for g in (1, 2, 3))
+    tier_buttons += f'<button type="button" data-f="all"><span data-en="All">Все</span><span>{sum(cnt.values())}</span></button>'
     head = f'''<header class="page-h hero hhead hlist"><div class="w returnRow"><a class="returnLink" href="/">{BACK}<span data-en="Back">Назад</span></a></div>
 <div class="w"><div class="eyebrow" data-en="Dota 2 · Pro scene">Dota 2 · Киберспорт</div>
 <h1 data-en="Dota 2 matches">Матчи Dota 2</h1>
 <p data-en="Live matches, the schedule for the week and recent results — from major tournaments to amateur leagues (Tier 1–3). Times are Moscow time (UTC+3).">Идущие матчи, расписание на неделю и результаты — от крупных турниров до любительских лиг (Tier 1–3). Время — московское.</p>
 <div class="mfilter" role="group" aria-label="Уровень турниров">
-<button type="button" class="on" data-f="1" title="Крупные турниры">Tier 1</button><button type="button" data-f="2" title="Средние турниры">Tier 2</button><button type="button" data-f="3" title="Любительские лиги и квалификации">Tier 3</button><button type="button" data-f="all" data-en="All">Все</button>
+{tier_buttons}
 </div></div></header>'''
     sec = []
     sec.append(f'<section class="hcard msec live-sec"><h2><span class="dot"></span>{t("Идут сейчас", "Live now")}</h2><p class="empty nomt" hidden>{t("В этом уровне турниров матчей нет — выберите другой.", "No matches at this tier — pick another one.")}</p>'
@@ -185,7 +199,7 @@ document.querySelectorAll('.day').forEach(function(d){d.hidden=!d.querySelector(
 document.querySelectorAll('.msec').forEach(function(s){var n=s.querySelector('.nomt');if(!n)return;var any=s.querySelector('.mt:not([hidden])');n.hidden=!!any||!s.querySelector('.mt')});
 b.forEach(function(x){x.classList.toggle('on',x.dataset.f===k)});try{localStorage.setItem('roshiq-mf2',k)}catch(e){}}
 b.forEach(function(x){x.addEventListener('click',function(){f(x.dataset.f)})});
-var s='1';try{s=localStorage.getItem('roshiq-mf2')||'1'}catch(e){}f(s);
+var s=null;try{s=localStorage.getItem('roshiq-mf2')}catch(e){}if(!s||(s!=='all'&&has.indexOf(+s)<0))s=has.length?String(has[0]):'all';f(s);
 if(document.querySelector('.sc.live'))setTimeout(function(){if(!document.hidden)location.reload()},180000);})();</script>''' % json.dumps(sorted(groups))
     return head + f'<div class="midfield"><div class="w hbody">{"".join(sec)}{cta}{src}</div></div>' + script
 
@@ -210,7 +224,7 @@ def main():
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "inLanguage": "ru", "url": f'{SITE}/matches/',
           "about": {"@type": "VideoGame", "name": "Dota 2"}, "dateModified": now.isoformat(timespec='seconds')}
     page = hp.page(title, desc, f'{SITE}/matches/', body(data, now), fp, ld)
-    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=1">\n</head>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
+    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=2">\n</head>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
     tmp = out / 'index.html.tmp'
     tmp.write_text(page, encoding='utf-8'); tmp.replace(out / 'index.html')
     print('live', len(data['running']), 'upcoming', len(data['upcoming']), 'past', len(data['past']))

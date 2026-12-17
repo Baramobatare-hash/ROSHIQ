@@ -4,6 +4,10 @@
 .mfilter button{font:700 14px/1 Inter,system-ui,sans-serif;color:var(--soft);background:transparent;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;transition:background-color .16s,color .16s}
 .mfilter button:hover{color:var(--text)}
 .mfilter button.on{background:var(--lime);color:#090a0d}
+.mfilter button span{margin-left:7px;font-size:12px;opacity:.7;font-variant-numeric:tabular-nums}
+.mfilter button span[data-en]{margin-left:0;font-size:inherit;opacity:1}
+.mfilter button:disabled{opacity:.35;cursor:default}
+.mfilter button:disabled:hover{color:var(--soft)}
 
 .msec h2{display:flex;align-items:center;gap:12px}
 .msec .dot{width:12px;height:12px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 60%,transparent);animation:livePulse 1.6s infinite}
