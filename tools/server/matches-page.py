@@ -167,6 +167,8 @@ def body(data, now):
     soon = [m for m in data['upcoming'] if m['at'] and m['at'] <= now + datetime.timedelta(days=8)]
     past = [m for m in data['past'] if m['status'] == 'finished' and m['at'] and m['at'] >= now - datetime.timedelta(days=4)]
     groups = {tier_group(m['tier']) for m in live + soon + past}
+    # по умолчанию Tier 1, только если там есть что смотреть сейчас или впереди; иначе — все матчи
+    pref = '1' if any(tier_group(m['tier']) == 1 for m in live + soon) else 'all'
     BACK = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>'
     upd = now.strftime('%H:%M')
     cnt = {g: sum(1 for m in live + soon + past if tier_group(m['tier']) == g) for g in (1, 2, 3)}
@@ -192,15 +194,15 @@ def body(data, now):
            f'<p>{t("ROSHIQ подсказывает сборку, контрпики и тайминги прямо в игре. Бесплатно.", "ROSHIQ suggests builds, counters and timings right in the game. Free.")}</p></div>'
            f'<a class="btn" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" rel="noopener">{t("Скачать ROSHIQ", "Download ROSHIQ")}</a></section>')
     src = (f'<p class="src">{t(f"Обновлено в {upd} мск. Данные: PandaScore. Время матчей может сдвигаться — организаторы часто переносят начало.", f"Updated at {upd} MSK. Data: PandaScore. Match times may shift — organisers often delay the start.")}</p>')
-    script = '''<script>(function(){var b=document.querySelectorAll('.mfilter button'),has=%s;
+    script = '''<script>(function(){var b=document.querySelectorAll('.mfilter button'),has=%s,pref=%s;
 function f(k){if(k!=='all'&&has.indexOf(+k)<0)k='all';
 document.querySelectorAll('.mt').forEach(function(e){e.hidden=k!=='all'&&e.dataset.g!==k});
 document.querySelectorAll('.day').forEach(function(d){d.hidden=!d.querySelector('.mt:not([hidden])')});
 document.querySelectorAll('.msec').forEach(function(s){var n=s.querySelector('.nomt');if(!n)return;var any=s.querySelector('.mt:not([hidden])');n.hidden=!!any||!s.querySelector('.mt')});
 b.forEach(function(x){x.classList.toggle('on',x.dataset.f===k)});try{localStorage.setItem('roshiq-mf2',k)}catch(e){}}
 b.forEach(function(x){x.addEventListener('click',function(){f(x.dataset.f)})});
-var s=null;try{s=localStorage.getItem('roshiq-mf2')}catch(e){}if(!s||(s!=='all'&&has.indexOf(+s)<0))s=has.length?String(has[0]):'all';f(s);
-if(document.querySelector('.sc.live'))setTimeout(function(){if(!document.hidden)location.reload()},180000);})();</script>''' % json.dumps(sorted(groups))
+var s=null;try{s=localStorage.getItem('roshiq-mf2')}catch(e){}if(!s||(s!=='all'&&has.indexOf(+s)<0))s=pref;f(s);
+if(document.querySelector('.sc.live'))setTimeout(function(){if(!document.hidden)location.reload()},180000);})();</script>''' % (json.dumps(sorted(groups)), json.dumps(pref))
     return head + f'<div class="midfield"><div class="w hbody">{"".join(sec)}{cta}{src}</div></div>' + script
 
 
