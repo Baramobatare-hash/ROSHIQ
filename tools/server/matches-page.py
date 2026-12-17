@@ -98,12 +98,51 @@ def norm(m, logos):
     tier = (tour.get('tier') or serie.get('tier') or '').lower()
     streams = m.get('streams_list') or []
     st = next((s for s in streams if (s.get('language') or '') == 'ru'), None) or next((s for s in streams if s.get('main')), None) or (streams[0] if streams else None)
+    # все трансляции: русские первыми, потом основная; Twitch и Kick можно смотреть прямо на сайте
+    order = sorted(streams, key=lambda s: ((s.get('language') or '') != 'ru', not s.get('main')))
+    embeds, seen = [], set()
+    for s_ in order:
+        k = stream_kind(s_.get('raw_url') or '')
+        if not k or k[1].lower() in seen: continue
+        seen.add(k[1].lower()); embeds.append({'k': k[0], 'c': k[1], 'l': (s_.get('language') or '').upper()[:2], 'u': s_.get('raw_url')})
     bo = m.get('number_of_games') or 1
     fmt = f'Bo{bo}' if (m.get('match_type') or 'best_of') == 'best_of' else f'до {bo} побед'
     event = ' '.join(x for x in [league.get('name'), serie.get('full_name') or serie.get('name')] if x).strip()
     return {'id': m.get('id'), 'status': m.get('status'), 'at': when(m), 'teams': teams, 'winner': m.get('winner_id'), 'tier': tier,
             'event': event or tour.get('name') or 'Dota 2', 'stage': tour.get('name') or '', 'fmt': fmt,
-            'stream': st.get('raw_url') if st else None, 'stream_ru': bool(st and st.get('language') == 'ru')}
+            'stream': st.get('raw_url') if st else None, 'stream_ru': bool(st and st.get('language') == 'ru'), 'embeds': embeds[:5]}
+
+
+def stream_kind(url):
+    """Ссылка на трансляцию → ('twitch' | 'kick', канал); остальные площадки встроить нельзя."""
+    mm = re.match(r'https?://(?:www\.|m\.)?(twitch\.tv|kick\.com)/([A-Za-z0-9_]{2,40})/?(?:[?#].*)?$', url.strip())
+    if not mm or mm.group(2).lower() in ('videos', 'directory', 'popout', 'search'): return None
+    return ('twitch' if mm.group(1) == 'twitch.tv' else 'kick', mm.group(2))
+
+
+# ---------- плеер прямо на странице (Twitch / Kick)
+PLAYER = '''<div id="tv" hidden role="dialog" aria-modal="true" aria-label="Трансляция"><div class="tv-box">
+<div class="tv-top"><b class="tv-t"></b><div class="tv-tabs"></div><a class="tv-ext" target="_blank" rel="noopener nofollow"></a>
+<button type="button" class="tv-x" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="tv-main"><div class="tv-player"><iframe title="Трансляция" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+<div class="tv-chat"><iframe title="Чат трансляции"></iframe></div></div></div></div>
+<script>(function(){var tv=document.getElementById('tv');if(!tv)return;var pl=tv.querySelector('.tv-player iframe'),ch=tv.querySelector('.tv-chat iframe'),
+tabs=tv.querySelector('.tv-tabs'),ext=tv.querySelector('.tv-ext'),host=location.hostname,list=[],pushed=false;
+function name(s){return (s.k==='twitch'?'Twitch':'Kick')}
+function pick(i){var s=list[i];if(!s)return;
+pl.src=s.k==='twitch'?'https://player.twitch.tv/?channel='+encodeURIComponent(s.c)+'&parent='+host+'&autoplay=true&muted=false':'https://player.kick.com/'+encodeURIComponent(s.c)+'?autoplay=true';
+var chat=s.k==='twitch';tv.classList.toggle('nochat',!chat);ch.src=chat?'https://www.twitch.tv/embed/'+encodeURIComponent(s.c)+'/chat?parent='+host+'&darkpopout':'about:blank';
+ext.href=s.u;ext.textContent=name(s)+' \u2197';
+[].forEach.call(tabs.children,function(b,j){b.classList.toggle('on',j===i)})}
+function open(btn){try{list=JSON.parse(btn.dataset.s)}catch(e){return}tv.querySelector('.tv-t').textContent=btn.dataset.t||'';
+tabs.innerHTML='';list.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=(s.l?s.l+' · ':'')+name(s);b.onclick=function(){pick(i)};tabs.appendChild(b)});
+tabs.hidden=list.length<2;tv.hidden=false;document.documentElement.classList.add('tv-open');pick(0);
+try{history.pushState({tv:1},'');pushed=true}catch(e){}if(window.ym)try{ym(window.YMID||0,'reachGoal','watch')}catch(e){}}
+function close(fromPop){if(tv.hidden)return;tv.hidden=true;pl.src='about:blank';ch.src='about:blank';document.documentElement.classList.remove('tv-open');
+if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.watch.wplay');if(b){e.preventDefault();open(b)}});
+tv.querySelector('.tv-x').onclick=function(){close()};tv.addEventListener('click',function(e){if(e.target===tv)close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});window.addEventListener('popstate',function(){close(true)});})();</script>'''
 
 
 # ---------- вёрстка
@@ -129,7 +168,15 @@ def match_html(m, mode):
     if mode == 'past' and m['winner']:
         wa, wb = m['winner'] == a['id'], m['winner'] == b['id']
     watch = ''
-    if m['stream'] and mode != 'past':
+    if mode == 'live' and m['embeds']:
+        e0 = m['embeds'][0]
+        ru = ' (RU)' if e0['l'] == 'RU' else ''
+        title = f'{a["name"]} — {b["name"]}'
+        watch = (f'<button type="button" class="watch wplay" data-s="{esc(json.dumps(m["embeds"], ensure_ascii=False))}" data-t="{esc(title)}">'
+                 f'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>'
+                 f'{t("Смотреть здесь" + ru, "Watch here" + ru)}</button>'
+                 f'<a class="ext" href="{esc(e0["u"])}" target="_blank" rel="noopener nofollow" title="{esc(e0["u"])}">{"Twitch" if e0["k"] == "twitch" else "Kick"} ↗</a>')
+    elif m['stream'] and mode != 'past':
         lab = t('Смотреть' + (' (RU)' if m['stream_ru'] else ''), 'Watch' + (' (RU)' if m['stream_ru'] else ''))
         watch = f'<a class="watch" href="{esc(m["stream"])}" target="_blank" rel="noopener nofollow">{lab}</a>'
     meta = f'<span class="ev">{esc(m["event"])}</span>' + (f'<span class="st">{esc(m["stage"])}</span>' if m['stage'] and m['stage'] not in m['event'] else '')
@@ -202,7 +249,8 @@ document.querySelectorAll('.msec').forEach(function(s){var n=s.querySelector('.n
 b.forEach(function(x){x.classList.toggle('on',x.dataset.f===k)});try{localStorage.setItem('roshiq-mf2',k)}catch(e){}}
 b.forEach(function(x){x.addEventListener('click',function(){f(x.dataset.f)})});
 var s=null;try{s=localStorage.getItem('roshiq-mf2')}catch(e){}if(!s||(s!=='all'&&has.indexOf(+s)<0))s=pref;f(s);
-if(document.querySelector('.sc.live'))setTimeout(function(){if(!document.hidden)location.reload()},180000);})();</script>''' % (json.dumps(sorted(groups)), json.dumps(pref))
+function rl(){var tv=document.getElementById('tv');if(document.hidden||(tv&&!tv.hidden)){setTimeout(rl,60000);return}location.reload()}
+if(document.querySelector('.sc.live'))setTimeout(rl,180000);})();</script>''' % (json.dumps(sorted(groups)), json.dumps(pref)) + PLAYER
     return head + f'<div class="midfield"><div class="w hbody">{"".join(sec)}{cta}{src}</div></div>' + script
 
 
@@ -226,7 +274,7 @@ def main():
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "inLanguage": "ru", "url": f'{SITE}/matches/',
           "about": {"@type": "VideoGame", "name": "Dota 2"}, "dateModified": now.isoformat(timespec='seconds')}
     page = hp.page(title, desc, f'{SITE}/matches/', body(data, now), fp, ld)
-    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=2">\n</head>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
+    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=3">\n</head>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
     tmp = out / 'index.html.tmp'
     tmp.write_text(page, encoding='utf-8'); tmp.replace(out / 'index.html')
     print('live', len(data['running']), 'upcoming', len(data['upcoming']), 'past', len(data['past']))
