@@ -269,7 +269,9 @@ def body(data, now):
 <p data-en="Live matches, the schedule for the week and recent results — from major tournaments to amateur leagues (Tier 1–3). Times are Moscow time (UTC+3).">Идущие матчи, расписание на неделю и результаты — от крупных турниров до любительских лиг (Tier 1–3). Время — московское.</p>
 <div class="mfilter" role="group" aria-label="Уровень турниров">
 {tier_buttons}
-</div></div></header>'''
+</div>
+<div class="msearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mq" type="search" autocomplete="off" placeholder="Команда, игрок или турнир" data-en-placeholder="Team, player or tournament" aria-label="Поиск по матчам"></div>
+</div></header>'''
     sec = []
     sec.append(f'<section class="hcard msec live-sec"><h2><span class="dot"></span>{t("Идут сейчас", "Live now")}</h2><p class="empty nomt" hidden>{t("В этом уровне турниров матчей нет — выберите другой.", "No matches at this tier — pick another one.")}</p>'
                + (f'<ul class="mlist">{"".join(match_html(m, "live") for m in sorted(live, key=lambda m: m["at"] or now))}</ul>' if live
@@ -283,16 +285,23 @@ def body(data, now):
            f'<a class="btn" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" rel="noopener">{t("Скачать ROSHIQ", "Download ROSHIQ")}</a></section>')
     src = (f'<p class="src">{t(f"Обновлено в {upd} мск. Данные: PandaScore. Время матчей может сдвигаться — организаторы часто переносят начало.", f"Updated at {upd} MSK. Data: PandaScore. Match times may shift — organisers often delay the start.")}</p>')
     script = '''<script>(function(){var b=document.querySelectorAll('.mfilter button'),has=%s,pref=%s;
-function f(k){if(k!=='all'&&has.indexOf(+k)<0)k='all';
-document.querySelectorAll('.mt').forEach(function(e){e.hidden=k!=='all'&&e.dataset.g!==k});
+var q=document.getElementById('mq'),cur='all';
+document.querySelectorAll('.mt').forEach(function(e){e.dataset.s=e.textContent.toLowerCase().replace(/\\s+/g,' ')});
+function f(k){if(k!=='all'&&has.indexOf(+k)<0)k='all';cur=k;
+var w=(q&&q.value||'').toLowerCase().trim().split(/\\s+/).filter(Boolean);
+document.querySelectorAll('.mt').forEach(function(e){e.hidden=w.length?!w.every(function(x){return e.dataset.s.indexOf(x)>=0}):(k!=='all'&&e.dataset.g!==k)});
+document.querySelectorAll('.nomt').forEach(function(n){n.textContent=w.length?(document.documentElement.lang==='en'?'Nothing found.':'Ничего не найдено.'):n.dataset.t||(n.dataset.t=n.textContent)});
 document.querySelectorAll('.day').forEach(function(d){d.hidden=!d.querySelector('.mt:not([hidden])')});
-document.querySelectorAll('.msec').forEach(function(s){var n=s.querySelector('.nomt');if(!n)return;var any=s.querySelector('.mt:not([hidden])');n.hidden=!!any||!s.querySelector('.mt')});
-b.forEach(function(x){x.classList.toggle('on',x.dataset.f===k)});try{localStorage.setItem('roshiq-mf2',k)}catch(e){}}
-b.forEach(function(x){x.addEventListener('click',function(){f(x.dataset.f)})});
+document.querySelectorAll('.msec').forEach(function(s){var n=s.querySelector('.nomt');if(!n)return;var any=s.querySelector('.mt:not([hidden])');n.hidden=!!any||!s.querySelector('.mt');s.hidden=w.length>0&&!any});
+var none=document.getElementById('mnone');if(none)none.hidden=!(w.length&&!document.querySelector('.mt:not([hidden])'));
+b.forEach(function(x){x.classList.toggle('on',!w.length&&x.dataset.f===k)});try{localStorage.setItem('roshiq-mf2',k)}catch(e){}}
+b.forEach(function(x){x.addEventListener('click',function(){if(q)q.value='';f(x.dataset.f)})});
+if(q){var ru=q.placeholder;q.addEventListener('input',function(){f(cur)});var ph=function(){q.placeholder=document.documentElement.lang==='en'?q.dataset.enPlaceholder:ru};ph();document.addEventListener('langchange',ph);var u=new URLSearchParams(location.search).get('q');if(u)q.value=u.slice(0,80)}
 var s=null;try{s=localStorage.getItem('roshiq-mf2')}catch(e){}if(!s||(s!=='all'&&has.indexOf(+s)<0))s=pref;f(s);
 function rl(){var tv=document.getElementById('tv');if(document.hidden||(tv&&!tv.hidden)){setTimeout(rl,60000);return}location.reload()}
 if(document.querySelector('.sc.live'))setTimeout(rl,180000);})();</script>''' % (json.dumps(sorted(groups)), json.dumps(pref)) + PLAYER
-    return head + f'<div class="midfield"><div class="w hbody">{"".join(sec)}{cta}{src}</div></div>' + script
+    none = f'<section class="hcard" id="mnone" hidden><p class="empty">{t("Ничего не нашлось. Проверь написание или попробуй часть названия: например, «Spirit» вместо «Team Spirit».", "Nothing found. Check the spelling or try part of the name, e.g. “Spirit” instead of “Team Spirit”.")}</p></section>'
+    return head + f'<div class="midfield"><div class="w hbody">{none}{"".join(sec)}{cta}{src}</div></div>' + script
 
 
 def main():
@@ -319,7 +328,7 @@ def main():
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "inLanguage": "ru", "url": f'{SITE}/matches/',
           "about": {"@type": "VideoGame", "name": "Dota 2"}, "dateModified": now.isoformat(timespec='seconds')}
     page = hp.page(title, desc, f'{SITE}/matches/', body(data, now), fp, ld)
-    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=4">\n</head>', 1).replace('</body>', '<script src="/site/streamers.js?v=1" defer></script>\n</body>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
+    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=5">\n</head>', 1).replace('</body>', '<script src="/site/streamers.js?v=1" defer></script>\n</body>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
     tmp = out / 'index.html.tmp'
     tmp.write_text(page, encoding='utf-8'); tmp.replace(out / 'index.html')
     print('live', len(data['running']), 'upcoming', len(data['upcoming']), 'past', len(data['past']))
