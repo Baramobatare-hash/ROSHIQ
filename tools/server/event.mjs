@@ -1,13 +1,22 @@
 import http from 'node:http';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs';
 const site='https://roshiq.ru', steam='https://steamcommunity.com/openid/login', ns='http://specs.openid.net/auth/2.0', base=76561197960265728n;
 const start=1797336000,end=1800046800;
 const ids='first_win wins_10 careful_5 deathless farmer butcher break_win safe_lane_5 bkb_5 rapier_loss'.split(' ');
 const kv=process.env.EVENT_KV||'/var/lib/roshiq/kv.json', file=process.env.EVENT_USERS||'/var/lib/roshiq-event/public.json';
 const users=new Map(existsSync(file)?Object.entries(JSON.parse(readFileSync(file,'utf8'))):[]);
-const sessions=new Map(),token=()=>randomBytes(32).toString('hex');
-setInterval(()=>{for(const [k,v] of sessions)if(v.until<Date.now())sessions.delete(k)},60000).unref();
+const token=()=>randomBytes(32).toString('hex'),hash=k=>k?createHash('sha256').update(k).digest('hex'):'';
+// Sessions live 30 days and survive restarts; only hashes of cookie tokens are stored on disk.
+const DAY=86400000,TTL=30*DAY,sfile=file.replace(/[^/]*$/,'sessions.json');
+const sessions=new Map();
+try{for(const [k,v] of Object.entries(JSON.parse(readFileSync(sfile,'utf8'))))if(v&&v.id&&v.until>Date.now())sessions.set(k,{id:String(v.id),until:v.until})}catch{}
+let saveTimer=null;
+function saveSessions(){
+ if(saveTimer)return;
+ saveTimer=setTimeout(()=>{saveTimer=null;try{const o={};for(const [k,v] of sessions)if(v.id&&v.until>Date.now())o[k]={id:v.id,until:v.until};writeFileSync(sfile+'.tmp',JSON.stringify(o),{mode:0o600});renameSync(sfile+'.tmp',sfile)}catch(e){console.error('sessions-save',e.message)}},1000);
+}
+setInterval(()=>{let n=0;for(const [k,v] of sessions)if(v.until<Date.now()){sessions.delete(k);n++}if(n)saveSessions()},60000).unref();
 function snapshot(account){
  const db=JSON.parse(readFileSync(kv,'utf8')),board=[];
  let count=0,complete=0,me=account?{visible:users.has(account),registered:false,done:[]}:null;
@@ -54,8 +63,9 @@ http.createServer(async(req,res)=>{
  };
  try{
  const u=new URL(req.url,site),path=u.pathname.slice('/event-api/'.length),q=u.searchParams;
- const key=req.headers.cookie?.match(/(?:^|; *)__Host-roshiqEvent=([a-f0-9]{64})(?:;|$)/)?.[1];
- const s=sessions.get(key),id=s?.until>Date.now()?s.id:null;
+ const key=hash(req.headers.cookie?.match(/(?:^|; *)__Host-roshiqEvent=([a-f0-9]{64})(?:;|$)/)?.[1]),raw=req.headers.cookie?.match(/(?:^|; *)__Host-roshiqEvent=([a-f0-9]{64})(?:;|$)/)?.[1];
+ const s=key?sessions.get(key):undefined,id=s?.until>Date.now()?s.id:null;
+ if(id&&s.until-Date.now()<TTL-DAY){s.until=Date.now()+TTL;res.setHeader('Set-Cookie',cookie(raw,TTL/1000));saveSessions()}
  if(req.method==='GET'){
  if(path==='account'){
   if(!id)return send(401,{});
@@ -65,7 +75,7 @@ http.createServer(async(req,res)=>{
  if(path==='login'){
   if(sessions.size>10000)return send(429,{});
   const k=token(),state=token(),ret=site+'/event-api/return/'+state;
-  sessions.set(k,{until:Date.now()+600000,ret,cabinet:q.get('next')==='account'});
+  sessions.set(hash(k),{until:Date.now()+600000,ret,cabinet:q.get('next')==='account'});
   const v=new URL(steam);
   for(const [field,val] of Object.entries({ns,mode:'checkid_setup',identity:ns+'/identifier_select',claimed_id:ns+'/identifier_select',return_to:ret,realm:site+'/'}))v.searchParams.set('openid.'+field,val);
   return go(v.href,cookie(k,600));
@@ -103,8 +113,8 @@ http.createServer(async(req,res)=>{
   if(!/^is_valid:true\s*$/m.test(answer))return fail(answer.includes('is_valid:false')?'signature':'format');
   if(acc<=0||acc>4294967295n)return fail('account');
   console.info('steam-auth','ok');
-  const k=token();sessions.set(k,{id:String(acc),until:Date.now()+3600000});
-  return go(cabinet?'/account.html':'/contest.html#list',cookie(k,3600));
+  const k=token();sessions.set(hash(k),{id:String(acc),until:Date.now()+TTL});saveSessions();
+  return go(cabinet?'/account.html':'/contest.html#list',cookie(k,TTL/1000));
  }
  }
  if(req.method==='POST'&&req.headers.origin===site&&req.headers['x-event']==='1'&&id){
@@ -119,7 +129,7 @@ http.createServer(async(req,res)=>{
    if(sessions.get(key)!==s||s.until<=Date.now())return send(403,{});
    return send(200,{...snapshot(id),result})
   }
-  if(path==='logout'){sessions.delete(key);res.setHeader('Set-Cookie',cookie('',0));return send(200,{})}
+  if(path==='logout'){sessions.delete(key);saveSessions();res.setHeader('Set-Cookie',cookie('',0));return send(200,{})}
   if(path==='show'||path==='hide'){
    if(path==='show'){
     if(!snapshot(id).me.checked)return send(409,{});
