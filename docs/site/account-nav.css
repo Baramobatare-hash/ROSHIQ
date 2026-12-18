@@ -66,3 +66,7 @@
 }
 @media(min-width:961px) and (max-width:1300px){.nav-in .nav-links a{padding:6px 9px}}
 @media(min-width:961px) and (max-width:1120px){.nav-in .nav-links a{padding:5px 7px}}
+/* Общее меню из 7 разделов: плотнее, чтобы влезало от 961 px */
+@media(min-width:961px){.nav-in .nav-links{gap:8px;margin-inline:auto}.nav-in{gap:14px}}
+@media(min-width:961px) and (max-width:1250px){.nav-in .steamEntry .wideLabel{display:none}.nav-in .steamEntry .shortLabel{display:inline}}
+@media(min-width:961px) and (max-width:1120px){.nav-in .nav-links{gap:5px}.nav-in .nav-links a{font-size:12px;padding:5px 6px}.nav-in .tp button span{display:none}.nav-in .logo span{display:none}}

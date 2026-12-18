@@ -137,8 +137,8 @@ body.has-result .hero h1{font-size:clamp(22px,3vw,30px)}
 <script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
 <link rel="preload" as="image" href="../site/dota-heroes.jpg">
 <link rel="stylesheet" href="../site/ambient.css?v=1">
-<link rel="stylesheet" href="../site/review.css?v=1">
-<link rel="stylesheet" href="../site/account-nav.css?v=3">
+<link rel="stylesheet" href="../site/review.css?v=2">
+<link rel="stylesheet" href="../site/account-nav.css?v=5">
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
 if((location.hostname==='baramobatare-hash.github.io'||location.hostname==='roshiq.ru'||location.hostname==='www.roshiq.ru')){
@@ -157,6 +157,7 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 <body>
 <nav class="reviewNav"><div class="frame">
 <a class="brand" href="../"><img src="../site/logo-orange.png" alt="" width="32" height="32">ROSHIQ</a>
+<div class="rnLinks"><a href="/meta.html" data-en="Meta">Мета</a><a href="/meta.html#draft" data-en="Counter picks">Контрпики</a><a href="/heroes/" data-en="Heroes">Герои</a><a href="/matches/" data-en="Matches">Матчи</a><a href="/app/" aria-current="page" data-en="Match review">Разбор матча</a><a href="/contest.html" data-en="Contest">Конкурс</a><a href="/help.html" data-en="Help">Помощь</a></div>
 <a class="back" href="../" data-en="Home">На главную</a>
 <button class="bgb" id="motionToggle" type="button" aria-pressed="true" data-en="Animation">Анимация</button>
 <a class="steamEntry" href="/event-api/login?next=account" aria-label="Войти через Steam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 0A12 12 0 0 0 .02 11.3l6.44 2.67a3.4 3.4 0 0 1 2.07-.69l2.87-4.16v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.1 2.94a3.43 3.43 0 0 1-6.8.68L.33 15.3A12 12 0 1 0 12 0ZM7.1 18.46l-1.39-.57a2.61 2.61 0 1 0 1.43-3.42l1.44.6a1.84 1.84 0 0 1-1.48 3.39Zm5.82-9.4a3.02 3.02 0 1 0 6.04 0 3.02 3.02 0 0 0-6.04 0Zm.76 0a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 1 1-4.52 0Z" fill-rule="evenodd"/></svg><span class="wideLabel">Войти через Steam</span><span class="shortLabel">Войти</span></a></div></nav>
@@ -189,6 +190,7 @@ const tg=window.Telegram&&window.Telegram.WebApp;
 // --- язык: ?lang=en|ru → выбор на сайте ROSHIQ → язык Telegram или браузера (русский для русского и соседних языков)
 const LANG=(()=>{const q=(location.search.match(/[?&]lang=(en|ru)\b/)||[])[1];if(q)return q;
   try{const s=localStorage.getItem('roshiq-site-lang');if(s==='en'||s==='ru')return s}catch(e){}
+  if(/bot|crawl|spider|slurp|yandex|google|bing|lighthouse/i.test(navigator.userAgent||''))return 'ru';
   const ls=[(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||'',...(navigator.languages||[navigator.language||''])].filter(Boolean);
   if(!ls.length||ls.some(l=>/^(ru|uk|be|kk|ky|tg|uz|tk|hy|az|ka|mn)\b/i.test(l)))return 'ru';return 'en'})();
 const EN=LANG==='en',T=(ru,en)=>EN?en:ru,LOCALE=EN?'en-GB':'ru-RU';

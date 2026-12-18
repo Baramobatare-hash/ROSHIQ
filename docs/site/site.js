@@ -201,3 +201,16 @@ if(quick){
 if(location.protocol==='file:')document.querySelectorAll('a[href^="app/"]').forEach(a=>a.href=a.getAttribute('href').replace('app/','app/index.html'));
 applyLang(startLang,false);
 })();
+
+// --- Меню: подсвечиваем текущий раздел (одинаковое меню на всех страницах, включая страницы героев и матчей)
+(function(){
+  function mark(){
+    var p=location.pathname.replace(/index\.html$/,''),d=location.hash==='#draft';
+    document.querySelectorAll('#navLinks a').forEach(function(a){
+      var u;try{u=new URL(a.getAttribute('href'),location.href)}catch(_){return}
+      var on=u.pathname==='/meta.html'?(p==='/meta.html'&&(u.hash==='#draft')===d):(u.pathname==='/heroes/'?p.indexOf('/heroes/')===0:u.pathname===p);
+      if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+  }
+  mark();window.addEventListener('hashchange',mark);
+})();

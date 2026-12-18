@@ -53,3 +53,13 @@ footer.final{margin:0;padding:32px 0 calc(44px + env(safe-area-inset-bottom));fo
 .midfield:has(#out:empty){background:var(--ink)}
 .midfield:has(#out:empty) .embers{height:100%}
 @media(max-width:640px){.card .row{padding-inline:4px}.card svg{overflow:visible}}
+
+/* Меню разбора — те же разделы, что на остальном сайте */
+.reviewNav .frame{width:min(1240px,94%)}
+.rnLinks{display:flex;align-items:center;gap:6px;margin-left:auto}
+.reviewNav .rnLinks a{font-size:13px;font-weight:760;line-height:1.2;color:var(--lime);background:color-mix(in srgb,var(--lime) 11%,var(--ink));border:1px solid color-mix(in srgb,var(--lime) 60%,transparent);border-radius:8px;padding:6px 9px;white-space:nowrap;transition:background-color .15s,color .15s}
+.reviewNav .rnLinks a:hover,.reviewNav .rnLinks a:focus-visible{color:var(--text);background:color-mix(in srgb,var(--lime) 24%,var(--ink));border-color:var(--lime)}
+.reviewNav .rnLinks a[aria-current=page]{color:#090a0d;background:var(--lime);border-color:var(--lime)}
+.reviewNav .back{display:none}
+@media(max-width:1100px){.rnLinks{display:none}.reviewNav .back{display:inline}}
+@media(max-width:640px){.reviewNav .back{display:none}}

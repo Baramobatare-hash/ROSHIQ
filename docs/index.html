@@ -53,7 +53,7 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 <link rel="stylesheet" href="site/home.css?v=6">
 <link rel="stylesheet" href="site/pulse.css?v=2">
 
-<link rel="stylesheet" href="site/account-nav.css?v=4">
+<link rel="stylesheet" href="site/account-nav.css?v=5">
 <style>@media(min-width:961px) and (max-width:1450px){.nav-in .nav-links{gap:12px}.nav-in .nav-links a{font-size:13px}.home .nav-in,.inner .nav-in{gap:12px;width:95%}}</style><style>/* меню главной: пункты-якоря по странице прячем, когда места мало (сами разделы есть ниже на странице) */@media(min-width:961px){.home .nav-in .nav-links a[href="#safe"],.home .nav-in .nav-links a[href="#new"]{display:none}}@media(min-width:961px) and (max-width:1360px),(min-width:1451px) and (max-width:1760px){.home .nav-in .nav-links a[href="#inside"]{display:none}}@media(min-width:961px) and (max-width:1180px){.home .nav-in .nav-links a[href="#coach"]{display:none}}</style>
 <style>
 .home .nav-links{align-items:center}
@@ -82,20 +82,17 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 
 <nav class="nav" aria-label="Главное меню">
   <div class="w nav-in">
-    <a class="logo" href="#top" aria-label="ROSHIQ — наверх"><img class="lg" src="site/logo-orange.png" alt="" width="28" height="28"><span>ROSHIQ</span></a>
+    <a class="logo" href="/" aria-label="ROSHIQ — на главную"><img class="lg" src="site/logo-orange.png" alt="" width="28" height="28"><span>ROSHIQ</span></a>
     <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks"><span data-en="Menu">Меню</span></button>
     <div class="nav-links" id="navLinks">
-<a class="metaLink" href="meta.html" data-en="Meta">Мета</a>
-<a class="metaLink" href="/heroes/" data-en="Heroes">Герои</a>
-<a class="metaLink" href="/matches/" data-en="Matches">Матчи</a>
-<a class="metaLink" href="app/" data-en="Match review">Разбор матча</a>
-
-      <a href="#inside" data-en="Features">Возможности</a>
-      <a href="#coach" data-en="AI coach">ИИ-тренер</a>
-      <a href="#safe" data-en="Security">Безопасность</a>
-      <a href="#new" data-en="What’s new">Что нового</a>
-      <a href="help.html" data-en="Help">Помощь</a>
-    </div>
+<a href="/meta.html" data-en="Meta">Мета</a>
+<a href="/meta.html#draft" data-en="Counter picks">Контрпики</a>
+<a href="/heroes/" data-en="Heroes">Герои</a>
+<a href="/matches/" data-en="Matches">Матчи</a>
+<a href="/app/" data-en="Match review">Разбор матча</a>
+<a href="/contest.html" data-en="Contest">Конкурс</a>
+<a href="/help.html" data-en="Help">Помощь</a>
+</div>
     <div class="nav-tools">
       <div class="tp"><button type="button" id="tpBtn" aria-expanded="false" aria-controls="tpp"><i></i><span data-en="Theme">Тема</span></button>
         <div class="tpp" id="tpp" hidden><b data-en="Colour">Цвет</b><div id="tpAcc"></div><b data-en="Background">Фон</b><div id="tpBg"></div><button class="bgb" id="motionToggle" type="button" aria-pressed="true" data-en="Animated background">Анимация фона</button></div></div>
@@ -327,7 +324,7 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
   </div>
 </footer>
 
-<script src="site/site.js?v=261218"></script>
+<script src="site/site.js?v=261218b"></script>
 <script src="site/demo.js?v=261215b"></script>
 <script src="site/home.js?v=3"></script>
 <script src="site/embers.js?v=1"></script>
