@@ -73,6 +73,9 @@ http.createServer(async(req,res)=>{
  }
  if(path==='summary')return send(200,snapshot(id));
  if(path==='login'){
+  // Already signed in: never replace the session cookie (browsers may prefetch or preload this link).
+  if(id)return go(q.get('next')==='account'?'/account.html':'/contest.html#list');
+  if(/prefetch|prerender/i.test(String(req.headers['sec-purpose']||req.headers.purpose||'')))return send(204,{});
   if(sessions.size>10000)return send(429,{});
   const k=token(),state=token(),ret=site+'/event-api/return/'+state;
   sessions.set(hash(k),{until:Date.now()+600000,ret,cabinet:q.get('next')==='account'});
