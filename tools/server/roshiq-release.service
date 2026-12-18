@@ -1,0 +1,13 @@
+[Unit]
+Description=ROSHIQ download button: latest release info (roshiq.ru/site/release.json)
+After=network-online.target
+[Service]
+Type=oneshot
+User=roshiq
+ExecStart=/usr/bin/python3 /opt/roshiq/release-info.py /var/www/roshiq/site/release.json
+TimeoutStartSec=90
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/roshiq/site

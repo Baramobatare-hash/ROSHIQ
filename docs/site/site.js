@@ -121,24 +121,32 @@ var cached=null;try{cached=JSON.parse(localStorage.getItem('roshiq-site-rel')||'
 if(cached && Date.now()-cached.savedAt < 86400000)relApply(cached);
 var relList=document.getElementById('rel'),dlCount=document.getElementById('dlCount');
 var vtLinks=document.querySelectorAll('a[data-vt]');
-if(meta||relList||dlCount||vtLinks.length){
+// d: {v, setup, portable, mb, vt, downloads, dates:{версия: дата}, changes?, changesEn?}
+function relUse(d){
+  if(!d||!d.setup)return;
+  var r={savedAt:Date.now(),setup:d.setup,portable:d.portable||null,mb:d.mb,v:d.v};
+  relApply(r);try{localStorage.setItem('roshiq-site-rel',JSON.stringify(r))}catch(_){}
+  if(dlCount&&d.downloads>0){var n=d.downloads;dlCount.dataset.ru=n.toLocaleString('ru-RU')+' скачиваний с GitHub, включая обновления';dlCount.dataset.en=n.toLocaleString('en-US')+' downloads from GitHub, including updates';
+    dlCount.innerHTML=window.siteLang==='en'?dlCount.dataset.en:dlCount.dataset.ru}
+  if(d.vt)vtLinks.forEach(function(l){l.href=d.vt;l.hidden=false});
+  window.__roshiqDates=d.dates||{};
+  if(d.changes&&d.changes.length){changes=d.changes;changesEn=d.changesEn||{}}else changelogFromGitHub();
+  fillChangelog();
+}
+// запасной путь: напрямую у GitHub (у многих из России он отвечает 403, поэтому сначала свой сервер)
+function relFromGitHub(){
   fetch('https://api.github.com/repos/'+REPO+'/releases?per_page=100').then(function(r){return r.ok?r.json():null}).then(function(list){
-    if(!Array.isArray(list)||!list.length)return;
-    var latest=list.find(function(x){return !x.prerelease&&!x.draft})||list[0];
-    var as=latest.assets||[];
+    if(!Array.isArray(list)||!list.length){changelogFromGitHub();return}
+    var latest=list.find(function(x){return !x.prerelease&&!x.draft})||list[0],as=latest.assets||[];
     var setup=as.find(function(x){return /^Roshiq-Setup-.*\.exe$/i.test(x.name)}),port=as.find(function(x){return /^Roshiq-Portable-.*\.zip$/i.test(x.name)});
-    if(setup){var r={savedAt:Date.now(),setup:setup.browser_download_url,portable:port?port.browser_download_url:null,mb:Math.round(setup.size/1048576),v:(latest.tag_name||'').replace(/^v/i,'')};
-      relApply(r);try{localStorage.setItem('roshiq-site-rel',JSON.stringify(r))}catch(_){}}
-    if(dlCount){
-      var n=0;list.forEach(function(x){(x.assets||[]).forEach(function(a){if(/\.(exe|zip)$/i.test(a.name))n+=a.download_count||0})});
-      if(n>0){var f=n.toLocaleString('ru-RU');dlCount.dataset.ru=f+' скачиваний с GitHub, включая обновления';dlCount.dataset.en=n.toLocaleString('en-US')+' downloads from GitHub, including updates';
-        dlCount.innerHTML=window.siteLang==='en'?dlCount.dataset.en:dlCount.dataset.ru}
-    }
-    // Проверка на VirusTotal: ссылку кладёт в описание релиза сборка (release.yml)
+    if(!setup){changelogFromGitHub();return}
+    var n=0,dates={};list.forEach(function(x){dates[(x.tag_name||'').replace(/^v/i,'')]=x.published_at;(x.assets||[]).forEach(function(a){if(/\.(exe|zip)$/i.test(a.name))n+=a.download_count||0})});
     var vt=(latest.body||'').match(/https:\/\/www\.virustotal\.com\/gui\/file\/[0-9a-f]{64}/i);
-    if(vt)vtLinks.forEach(function(l){l.href=vt[0];l.hidden=false});
-    window.__roshiqReleases=list;fillChangelog();
-  }).catch(function(){});
+    relUse({v:(latest.tag_name||'').replace(/^v/i,''),setup:setup.browser_download_url,portable:port?port.browser_download_url:null,mb:Math.round(setup.size/1048576),vt:vt?vt[0]:null,downloads:n,dates:dates});
+  }).catch(changelogFromGitHub);
+}
+if(meta||relList||dlCount||vtLinks.length){
+  fetch('/site/release.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!d||!d.setup)throw 0;relUse(d)}).catch(relFromGitHub);
 }
 
 // --- «Что нового»: заголовки последних версий из CHANGELOG.md (по-английски — первая фраза из whatsnew.txt),
@@ -148,7 +156,7 @@ function firstSentence(s){var m=s.match(/^.*?[.!?](\s|$)/);return (m?m[0]:s).tri
 function fillChangelog(){
   if(!relList||!changes)return;
   var en=window.siteLang==='en';
-  var dates={};(window.__roshiqReleases||[]).forEach(function(x){dates[(x.tag_name||'').replace(/^v/i,'')]=x.published_at});
+  var dates=window.__roshiqDates||{};
   var html=changes.slice(0,4).map(function(c){
     var d=dates[c.v]?new Date(dates[c.v]):null;
     var ds=d?d.toLocaleDateString(en?'en-GB':'ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
@@ -158,13 +166,13 @@ function fillChangelog(){
   relList.innerHTML=html;
 }
 document.addEventListener('langchange',fillChangelog);
-if(relList){
+var changelogAsked=false;
+function changelogFromGitHub(){
+  if(!relList||changelogAsked)return;changelogAsked=true;
   fetch('https://raw.githubusercontent.com/'+REPO+'/main/src/Roshiq.App/Assets/whatsnew.txt').then(function(r){return r.ok?r.text():''}).then(function(txt){
     txt.split(/\r?\n/).forEach(function(line){var p=line.split('|');if(p.length>=3&&/^\d/.test(p[0]))changesEn[p[0]]=p[2]});
     fillChangelog();
   }).catch(function(){});
-}
-if(relList){
   fetch('https://raw.githubusercontent.com/'+REPO+'/main/CHANGELOG.md').then(function(r){return r.ok?r.text():''}).then(function(md){
     var out=[],re=/^##\s+Версия\s+([\d.]+)\s+—\s+(.+)$/gm,m;
     while((m=re.exec(md))&&out.length<4){var t=m[2].trim();out.push({v:m[1],t:t.charAt(0).toUpperCase()+t.slice(1)})}
