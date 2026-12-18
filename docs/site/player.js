@@ -45,7 +45,7 @@
     const { id, p, wl, rows, heroes } = prof, name = (p.profile && p.profile.personaname) || T('Игрок ', 'Player ') + id;
     const total = (wl.win || 0) + (wl.lose || 0), wr = total ? Math.round(100 * wl.win / total) : null;
     const r20 = rows.length ? Math.round(100 * rows.filter(win).length / rows.length) : null;
-    const kda = rows.length ? (rows.reduce((a, g) => a + (g.kills + g.assists) / Math.max(1, g.deaths), 0) / rows.length).toFixed(1) : '—';
+    const kda = rows.length ? (rows.reduce((a, g) => a + g.kills + g.assists, 0) / Math.max(1, rows.reduce((a, g) => a + g.deaths, 0))).toFixed(1) : '—';
     const r = rank(p.rank_tier, p.leaderboard_rank);
     const share = location.origin + '/player.html?id=' + id;
     let html = `<div class="cbox"><div class="ph">${av(p.profile && p.profile.avatarfull, name)}<div><h2>${esc(name)}</h2><small>${esc(r || T('Ранг скрыт или неизвестен', 'Rank hidden or unknown'))} · ID ${id}${rows[0] ? ' · ' + T('последняя игра ', 'last game ') + ago(rows[0].start_time) : ''}</small></div></div>
