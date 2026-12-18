@@ -1,0 +1,61 @@
+{
+ "_note": "Составы, которые PandaScore отдаёт неполными (шоу-турниры стримеров). Ключ — название команды без слова Team, только латиница и цифры в нижнем регистре. Источник: cybersport.ru, Streamers League #4.",
+ "teams": {
+  "stray": [
+   "iLTW",
+   "Stray",
+   "DkFogas",
+   "waveformn",
+   "Vovapain"
+  ],
+  "avice": [
+   "Cooman",
+   "avice",
+   "blindzone",
+   "EARTHQ",
+   "rostikfacekid"
+  ],
+  "lizokssk": [
+   "Watson",
+   "lizok_ssk",
+   "mangekyou",
+   "salamat1",
+   "arctrainig"
+  ],
+  "zxcursed": [
+   "Shigetsu",
+   "zxcursed",
+   "Fayde",
+   "akumaqqe",
+   "WeeeNy"
+  ],
+  "gpk": [
+   "convulsx",
+   "gpK~",
+   "Alberkaaa",
+   "alagon",
+   "dasha228play"
+  ],
+  "stariybog": [
+   "Evelone",
+   "Stariy bog",
+   "Collapse",
+   "Shishak",
+   "Cake"
+  ],
+  "torontotokyo": [
+   "Nightfall",
+   "TORONTOTOKYO",
+   "Recrent",
+   "ALOHADANCE",
+   "Mildixs"
+  ],
+  "gorgc": [
+   "Gorgc",
+   "Gunnar",
+   "Xibbe",
+   "Pablo",
+   "Marcus Time"
+  ]
+ }
+}

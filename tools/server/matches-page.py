@@ -113,6 +113,18 @@ def rosters(team_ids, token, cache: Path):
     return {int(k): v.get('p') or [] for k, v in db.items() if k.isdigit()}
 
 
+EXTRA = {}
+try: EXTRA = json.loads((Path(__file__).with_name('rosters-extra.json')).read_text(encoding='utf-8')).get('teams', {})
+except Exception: pass
+
+
+def roster_of(tm):
+    # Ручной состав (шоу-турниры) важнее: у стримерских команд PandaScore путает игроков
+    key = re.sub(r'[^a-z0-9]', '', re.sub(r'\bteam\b', '', (tm.get('name') or '').lower()))
+    if tm.get('name') != 'TBD' and key in EXTRA: return EXTRA[key]
+    return ROSTERS.get(tm['id']) or []
+
+
 def norm(m, logos):
     teams = []
     score = {r.get('team_id'): r.get('score', 0) for r in (m.get('results') or [])}
@@ -211,7 +223,7 @@ def match_html(m, mode):
     g = tier_group(m['tier'])
     top = ' top' if g == 1 else ''
     meta = f'<span class="tier t{g}">Tier {g}</span>' + meta
-    ra, rb = ROSTERS.get(a['id']) or [], ROSTERS.get(b['id']) or []
+    ra, rb = roster_of(a), roster_of(b)
     ros = (f'<div class="ros"><span class="l">{esc(" · ".join(ra))}</span><span class="r">{esc(" · ".join(rb))}</span></div>' if ra or rb else '')
     return (f'<li class="mt{top}" data-g="{g}" data-tier="{esc(m["tier"] or "-")}"><div class="row">{team_html(a, "l", wa)}{mid}{team_html(b, "r", wb)}</div>'
             f'{ros}<div class="meta">{meta}{watch}</div></li>')
