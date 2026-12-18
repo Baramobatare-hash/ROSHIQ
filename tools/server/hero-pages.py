@@ -91,7 +91,7 @@ def page(title, desc, canonical, body, frame_parts, ld=None):
 <link rel="icon" href="/site/favicon.png">
 {theme}
 {css}
-<link rel="stylesheet" href="/site/heroes.css?v=6">
+<link rel="stylesheet" href="/site/heroes.css?v=7">
 {ldj}
 </head>
 <body class="inner heroes">
@@ -108,9 +108,9 @@ def item_chip(key, items):
     it = items.get(key)
     name_en, name_ru, why = (it[0], it[1], it[5]) if it else (key[5:].replace('_', ' ').title(),) * 2 + ('',)
     why_en = it[6] if it else ''
-    return (f'<li class="it" title="{esc(why)}" data-en-title="{esc(why_en)}">'
-            f'<img src="/site/items/{esc(key[5:])}.png" alt="" width="44" height="32" loading="lazy">'
-            f'<span>{esc(name_en)}</span></li>')   # названия предметов — только английские
+    inner = f'<img src="/site/items/{esc(key[5:])}.png" alt="" width="44" height="32" loading="lazy"><span>{esc(name_en)}</span>'
+    if it: inner = f'<a href="/items/{esc(key[5:].replace("_", "-"))}/">{inner}</a>'   # страница есть у всех предметов из meta.json
+    return f'<li class="it" title="{esc(why)}" data-en-title="{esc(why_en)}">{inner}</li>'   # названия предметов — только английские
 
 
 def hero_positions(h):
@@ -602,6 +602,7 @@ def index_body(heroes, d, patch):
 <h1 data-en="Dota 2 heroes">Герои Dota 2</h1>
 <p data-en="Builds, positions, win rate by rank and laning matchups for every hero. Updated weekly from ranked games.">Сборки, позиции, винрейт по рангам и линии для каждого героя. Обновляется раз в неделю по рейтинговым матчам.</p>
 <input type="search" id="hsearch" placeholder="Найти героя" data-en-placeholder="Find a hero" autocomplete="off">
+<p class="ilink"><a href="/items/" data-en="All items: who buys what →">Все предметы: кто что собирает →</a></p>
 </div></header>
 <div class="midfield"><div class="w hbody">{"".join(groups)}
 <p class="src">Data provided by STRATZ ({esc(d.get("date", ""))}). ROSHIQ не связан с Valve.</p></div></div>
@@ -657,6 +658,16 @@ def main():
         (out / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>', encoding='utf-8')
     print(len(urls) - 1, 'hero pages;', 'patches:', ','.join(p['ver'] for p in patches) or 'none',
           '; heroes changed:', changed, '; winrate weeks:', len(hist.get('dates', [])))
+    # страницы предметов (/items/) — из тех же данных; если модуля или прав на папку нет, герои всё равно готовы
+    ip = Path(__file__).with_name('item-pages.py')
+    if ip.exists() and not a.only:
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location('item_pages', ip)
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            print(m.build(sys.modules[__name__], d, site, fp, a.patch, heroes), 'item pages')
+        except Exception as e:
+            print('item pages failed:', e)
 
 
 if __name__ == '__main__':

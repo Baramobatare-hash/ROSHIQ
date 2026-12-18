@@ -36,6 +36,7 @@ Disallow: /account.html
 
 Sitemap: https://roshiq.ru/sitemap.xml
 Sitemap: https://roshiq.ru/heroes/sitemap.xml
+Sitemap: https://roshiq.ru/items/sitemap.xml
 " 200
 	}
 	handle /event-api/* {

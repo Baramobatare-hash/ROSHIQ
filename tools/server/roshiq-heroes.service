@@ -1,5 +1,5 @@
 [Unit]
-Description=ROSHIQ hero pages (roshiq.ru/heroes)
+Description=ROSHIQ hero and item pages (roshiq.ru/heroes, roshiq.ru/items)
 After=network-online.target roshiq-meta.service
 [Service]
 Type=oneshot
@@ -10,4 +10,4 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/www/roshiq/heroes
+ReadWritePaths=/var/www/roshiq/heroes /var/www/roshiq/items
