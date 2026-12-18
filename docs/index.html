@@ -140,7 +140,17 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
         <label for="matchId" data-en="Review a match online">Разобрать матч онлайн</label></div>
         <div><input id="matchId" name="match" placeholder="ID матча или ссылка" maxlength="512" aria-describedby="matchError" required><button class="btn" data-en="Review">Разобрать</button></div>
         <small id="matchError" hidden role="alert" data-en="Enter a match ID, e.g. 9086076880, or a match link from Dotabuff, OpenDota or STRATZ.">Введите ID матча, например 9086076880, или ссылку на матч из Dotabuff, OpenDota или STRATZ.</small>
-      <a href="app/?mode=profile" class="profile" data-goal="webapp" data-en="Find a player by Steam profile →">Найти игрока по профилю Steam →</a></form>
+      </form>
+<style>
+.hero .quick .pqHint{color:var(--soft)}
+@media(min-width:1101px){.hero #quick{grid-column:1}.hero #pquick{grid-column:2}.hero #quick,.hero #pquick{grid-template-columns:minmax(0,1fr);align-content:start;gap:12px;padding:20px 22px;align-self:stretch}.hero #quick small,.hero #pquick small{grid-column:1/-1;grid-row:auto}}
+</style>
+    <form class="quick pquick" id="pquick" action="/player.html">
+        <div class="quickTitle"><svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <label for="playerQ" data-en="Find a player">Найти игрока</label></div>
+        <div><input id="playerQ" name="q" placeholder="Ник, ID в Dota или ссылка" data-en-placeholder="Nickname, Dota ID or link" maxlength="200" required><button class="btn" data-en="Find">Найти</button></div>
+        <small class="pqHint" data-en="Rank, win rate, favourite heroes and recent matches.">Ранг, винрейт, любимые герои и последние матчи.</small></form>
+<script>(function(){var i=document.getElementById('playerQ');if(!i)return;var ru=i.placeholder;function f(){i.placeholder=document.documentElement.lang==='en'?i.dataset.enPlaceholder:ru}f();document.addEventListener('langchange',f)})();</script>
   </div>
 </header>
 

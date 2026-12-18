@@ -101,6 +101,6 @@
   ph(); document.addEventListener('langchange', () => { ph(); drawFound(); drawProfile(); });
   $('form').addEventListener('submit', e => { e.preventDefault(); search(); });
   fetch(API + '/constants/heroes').then(r => r.json()).then(j => { for (const k in j) { names[j[k].id] = j[k].localized_name; slugs[j[k].id] = String(j[k].localized_name).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); } drawProfile(); }).catch(() => { });
-  const fromUrl = () => { const id = new URLSearchParams(location.search).get('id'); if (/^[1-9]\d{0,9}$/.test(id || '')) { $('q').value = id; open(id, false); } else { prof = null; drawProfile(); } };
+  const fromUrl = () => { const id = new URLSearchParams(location.search).get('id'); if (/^[1-9]\d{0,9}$/.test(id || '')) { $('q').value = id; open(id, false); } else { prof = null; drawProfile(); const q = new URLSearchParams(location.search).get('q'); if (q && !$('q').value) { $('q').value = q.slice(0, 200); search(); } } };
   window.addEventListener('popstate', fromUrl); fromUrl();
 })();
