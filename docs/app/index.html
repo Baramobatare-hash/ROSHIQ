@@ -238,7 +238,7 @@ function markRecent(id){document.querySelectorAll('#recent .rc').forEach(b=>b.cl
 async function showMine(acc,steam){
   rememberAcc(acc);
   status(T('Открываю разбор твоего последнего матча…','Opening the review of your last match…'));
-  const [h,p,rows]=await Promise.all([heroMap(),get('/players/'+acc).catch(()=>null),get('/players/'+acc+'/recentMatches')]);
+  const [h,p,rows]=await Promise.all([heroMap(),get('/players/'+acc).catch(()=>null),get('/players/'+acc+'/recentMatches').then(r=>Array.isArray(r)?r.filter(g=>g.game_mode!==19&&g.lobby_type!==12):r)]);
   if(!rows.length){status(T('Матчей не видно. Скорее всего, профиль скрыт: в Dota 2 включи «Общедоступная история матчей».','No matches visible. The profile is probably private: turn on “Expose Public Match Data” in Dota 2.'),true);return}
   const name=p&&p.profile&&p.profile.personaname?esc(p.profile.personaname):T('Игрок ','Player ')+acc;
   $('recent').innerHTML=`<div class="card recentCard"><div class="rh"><b>${name}</b><span>${T('последние матчи','recent matches')}</span>${steam?'':`<button type="button" class="lnk" id="notMe">${T('не мой профиль','not my profile')}</button>`}</div>
@@ -253,7 +253,7 @@ async function showMine(acc,steam){
 async function showProfile(acc){
   rememberAcc(acc);$('recent').innerHTML='';
   status(T('Загружаю матчи…','Loading matches…'));
-  const [h,p,rows]=await Promise.all([heroMap(),get('/players/'+acc).catch(()=>null),get('/players/'+acc+'/recentMatches')]);
+  const [h,p,rows]=await Promise.all([heroMap(),get('/players/'+acc).catch(()=>null),get('/players/'+acc+'/recentMatches').then(r=>Array.isArray(r)?r.filter(g=>g.game_mode!==19&&g.lobby_type!==12):r)]);
   if(!rows.length){status(T('Матчей не видно. Скорее всего, профиль скрыт: в Dota 2 включи «Общедоступная история матчей».','No matches visible. The profile is probably private: turn on “Expose Public Match Data” in Dota 2.'),true);return}
   const name=p&&p.profile&&p.profile.personaname?esc(p.profile.personaname):T('Игрок ','Player ')+acc;
   out.innerHTML=`<div class="card"><h2>${name} — ${T('последние матчи','recent matches')}</h2><div class="rows">${rows.map(r=>{const rad=r.player_slot<128,won=r.radiant_win==null?null:r.radiant_win===rad;

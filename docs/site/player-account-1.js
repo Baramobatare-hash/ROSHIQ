@@ -147,7 +147,7 @@ async function load(){
  const [p,rows]=await Promise.all([get('').catch(()=>null),get('/recentMatches')]);
  if(n!==request)return;profile=p?.profile;rankTier=p?.rank_tier;leaderRank=p?.leaderboard_rank;
  if(!Array.isArray(rows))throw Error();
- games=rows.filter(g=>Number.isSafeInteger(g.match_id)&&Number.isInteger(g.player_slot)&&typeof g.radiant_win==='boolean'&&g.start_time&&g.duration).sort((a,b)=>b.start_time-a.start_time).slice(0,20);
+ games=rows.filter(g=>g.game_mode!==19&&g.lobby_type!==12&&Number.isSafeInteger(g.match_id)&&Number.isInteger(g.player_slot)&&typeof g.radiant_win==='boolean'&&g.start_time&&g.duration).sort((a,b)=>b.start_time-a.start_time).slice(0,20);
  current=games[0];if(!current)warning='empty'
  }catch(e){if(n===request)warning=!session?'auth':e.message==='429'?'limit':'offline'}
  finally{if(n===request){loading=false;$('steam').hidden=!!session;render()}}

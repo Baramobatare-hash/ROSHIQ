@@ -70,7 +70,7 @@ async function sync(){
  if(state?.id===user.id&&state.g&&Date.now()-state.time<90000){state.contest=user.contest;render();return}
  clear();show(true);state={id:user.id,contest:user.contest,loading:true};render();
  const base=endpoint(user.id);
- const [p,rows]=await Promise.all([api(base).catch(()=>null),api(base+'/recentMatches').then(matches).catch(()=>null)]);
+ const [p,rows]=await Promise.all([api(base).catch(()=>null),api(base+'/recentMatches').then(r=>Array.isArray(r)?r.filter(g=>g.game_mode!==19&&g.lobby_type!==12):r).then(matches).catch(()=>null)]);
  if(n!==seq)return;
  state={...state,p,nick:p?.profile?.personaname,games:rows||[],g:rows?.[0],loading:false,error:!rows,time:Date.now()};render();
  if(rows?.length){state.pending=week(user.id,rows);const w=await state.pending;if(n!==seq)return;state.w=w;render()}

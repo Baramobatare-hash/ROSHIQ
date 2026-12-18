@@ -69,7 +69,7 @@
     if (push) history.pushState(null, '', '?id=' + id + (EN() ? '&lang=en' : ''));
     st.textContent = T('Загружаю профиль из OpenDota…', 'Loading the profile from OpenDota…'); $('result').innerHTML = '';
     try {
-      const [p, wl, rows, hs] = await Promise.all([get(`/players/${id}`), get(`/players/${id}/wl`).catch(() => ({})), get(`/players/${id}/recentMatches`).catch(() => []), get(`/players/${id}/heroes`).catch(() => [])]);
+      const [p, wl, rows, hs] = await Promise.all([get(`/players/${id}`), get(`/players/${id}/wl`).catch(() => ({})), get(`/players/${id}/matches?limit=20&${['match_id','hero_id','kills','deaths','assists','duration','player_slot','radiant_win','start_time'].map(f => 'project=' + f).join('&')}`).catch(() => []), get(`/players/${id}/heroes`).catch(() => [])]);
       if (n !== run) return;
       if (!p || !p.profile) { st.textContent = T('Такого профиля нет в OpenDota или он закрыт.', 'This profile is not on OpenDota or is private.'); return; }
       prof = { id, p, wl: wl || {}, rows: (Array.isArray(rows) ? rows : []).filter(g => typeof g.radiant_win === 'boolean' && g.duration).sort((a, b) => b.start_time - a.start_time).slice(0, 20), heroes: (Array.isArray(hs) ? hs : []).filter(h => h.games > 0).sort((a, b) => b.games - a.games).slice(0, 8) };
