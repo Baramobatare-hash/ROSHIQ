@@ -22,6 +22,7 @@ def tier_group(tier):
     """Уровень турнира PandaScore → Tier 1 (S, A), Tier 2 (B), Tier 3 (C, D, без уровня — любительские лиги и квалификации)."""
     return 1 if tier in ('s', 'a') else 2 if tier == 'b' else 3
 UA = 'ROSHIQ/1.0 (+https://roshiq.ru)'
+ROSTERS = {}
 
 here = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('hero_pages', here / 'hero-pages.py')
@@ -84,6 +85,32 @@ def logo(url, team_id, logos: Path):
 def when(m):
     s = m.get('begin_at') or m.get('scheduled_at')
     return datetime.datetime.fromisoformat(s.replace('Z', '+00:00')).astimezone(MSK) if s else None
+
+
+def rosters(team_ids, token, cache: Path):
+    # Составы команд: /dota2/teams с игроками. Кэш на 12 часов — составы меняются редко, а лимит API общий.
+    try: db = json.loads(cache.read_text(encoding='utf-8'))
+    except Exception: db = {}
+    now = datetime.datetime.now(datetime.timezone.utc).timestamp()
+    need = [i for i in sorted(team_ids) if i and (str(i) not in db or now - db[str(i)].get('t', 0) > 43200)]
+    for k in range(0, min(len(need), 300), 100):
+        part = need[k:k + 100]
+        try:
+            req = urllib.request.Request(f'https://api.pandascore.co/dota2/teams?' + urllib.parse.urlencode({'filter[id]': ','.join(map(str, part)), 'per_page': 100}, safe='[],'),
+                                         headers={'Authorization': f'Bearer {token}', 'Accept': 'application/json', 'User-Agent': UA})
+            with urllib.request.urlopen(req, timeout=25) as r: got = json.load(r)
+        except Exception as e:
+            print('rosters: fetch failed', e); break
+        found = set()
+        for tm in got:
+            names = [(pl.get('name') or '').strip() for pl in (tm.get('players') or []) if pl.get('active', True) is not False]
+            db[str(tm.get('id'))] = {'t': now, 'p': [n for n in names if n][:7]}; found.add(tm.get('id'))
+        for i in part:
+            if i not in found: db[str(i)] = {'t': now, 'p': []}
+    try:
+        tmp = cache.with_suffix('.tmp'); tmp.write_text(json.dumps(db, ensure_ascii=False), encoding='utf-8'); tmp.replace(cache)
+    except Exception as e: print('rosters: save failed', e)
+    return {int(k): v.get('p') or [] for k, v in db.items() if k.isdigit()}
 
 
 def norm(m, logos):
@@ -184,8 +211,10 @@ def match_html(m, mode):
     g = tier_group(m['tier'])
     top = ' top' if g == 1 else ''
     meta = f'<span class="tier t{g}">Tier {g}</span>' + meta
+    ra, rb = ROSTERS.get(a['id']) or [], ROSTERS.get(b['id']) or []
+    ros = (f'<div class="ros"><span class="l">{esc(" · ".join(ra))}</span><span class="r">{esc(" · ".join(rb))}</span></div>' if ra or rb else '')
     return (f'<li class="mt{top}" data-g="{g}" data-tier="{esc(m["tier"] or "-")}"><div class="row">{team_html(a, "l", wa)}{mid}{team_html(b, "r", wb)}</div>'
-            f'<div class="meta">{meta}{watch}</div></li>')
+            f'{ros}<div class="meta">{meta}{watch}</div></li>')
 
 
 def day_title(d, today):
@@ -267,6 +296,10 @@ def main():
         if not token: sys.exit('PANDASCORE_TOKEN не задан')
         raw = load(token); use_logos = logos
     data = {k: [norm(m, use_logos) for m in v if (m.get('status') != 'canceled')] for k, v in raw.items()}
+    if not a.sample:
+        ids = {tm['id'] for v in data.values() for m in v for tm in m['teams'] if tm['id']}
+        ROSTERS.update(rosters(ids, token, out / 'rosters.json'))
+        print('rosters', sum(1 for i in ids if ROSTERS.get(i)), 'of', len(ids))
     now = datetime.datetime.now(MSK)
     fp = hp.frame(site)
     title = 'Матчи Dota 2 сегодня: расписание, результаты и трансляции · ROSHIQ'
@@ -274,7 +307,7 @@ def main():
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "inLanguage": "ru", "url": f'{SITE}/matches/',
           "about": {"@type": "VideoGame", "name": "Dota 2"}, "dateModified": now.isoformat(timespec='seconds')}
     page = hp.page(title, desc, f'{SITE}/matches/', body(data, now), fp, ld)
-    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=3">\n</head>', 1).replace('</body>', '<script src="/site/streamers.js?v=1" defer></script>\n</body>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
+    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=4">\n</head>', 1).replace('</body>', '<script src="/site/streamers.js?v=1" defer></script>\n</body>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
     tmp = out / 'index.html.tmp'
     tmp.write_text(page, encoding='utf-8'); tmp.replace(out / 'index.html')
     print('live', len(data['running']), 'upcoming', len(data['upcoming']), 'past', len(data['past']))
