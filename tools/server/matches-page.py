@@ -274,7 +274,7 @@ def main():
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "inLanguage": "ru", "url": f'{SITE}/matches/',
           "about": {"@type": "VideoGame", "name": "Dota 2"}, "dateModified": now.isoformat(timespec='seconds')}
     page = hp.page(title, desc, f'{SITE}/matches/', body(data, now), fp, ld)
-    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=3">\n</head>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
+    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=3">\n</head>', 1).replace('</body>', '<script src="/site/streamers.js?v=1" defer></script>\n</body>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
     tmp = out / 'index.html.tmp'
     tmp.write_text(page, encoding='utf-8'); tmp.replace(out / 'index.html')
     print('live', len(data['running']), 'upcoming', len(data['upcoming']), 'past', len(data['past']))
