@@ -66,7 +66,7 @@ async function sync(){
  try{user=await api('/event-api/account',6000)}catch{}
  if(n!==seq)return;
  if(!Number.isFinite(user?.until)||!/^[1-9]\d{0,9}$/.test(user?.id)||user.until<=Date.now()){reset();return}
- expiry=setTimeout(reset,Math.max(0,user.until-Date.now()));
+ expiry=setTimeout(reset,Math.min(2147483647,Math.max(0,user.until-Date.now())));
  if(state?.id===user.id&&state.g&&Date.now()-state.time<90000){state.contest=user.contest;render();return}
  clear();show(true);state={id:user.id,contest:user.contest,loading:true};render();
  const base=endpoint(user.id);

@@ -138,7 +138,7 @@ async function load(){
  if(!res.ok)throw Error();
  const user=await res.json();if(n!==request)return;
  if(!/^[1-9]\d{0,9}$/.test(user.id))throw Error();session=user;
- timer=setTimeout(()=>{expired=true;reset();warning='expired';$('steam').hidden=false;message()},Math.max(0,user.until-(Date.parse(res.headers.get('date'))||Date.now())));
+ timer=setTimeout(()=>{expired=true;reset();warning='expired';$('steam').hidden=false;message()},Math.min(2147483647,Math.max(0,user.until-(Date.parse(res.headers.get("date"))||Date.now()))));
  render();
  const url='https://api.opendota.com/api/players/'+user.id;
  const get=async path=>{const r=await fetch(url+path,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error(String(r.status));return r.json()};
