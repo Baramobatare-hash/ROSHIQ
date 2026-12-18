@@ -1,0 +1,104 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+if((location.hostname==='baramobatare-hash.github.io'||location.hostname==='roshiq.ru'||location.hostname==='www.roshiq.ru')){
+(function(m,e,t,r,i,k,a){
+m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114137127', 'ym');
+ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+}
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114137127" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://roshiq.ru/player.html"><meta name="description" content="Поиск игрока Dota 2 по нику или ID: ранг, винрейт, любимые герои и последние матчи. Бесплатно, по данным OpenDota.">
+<meta name="referrer" content="no-referrer"><title>Поиск игрока Dota 2: профиль, винрейт и матчи · ROSHIQ</title>
+<link rel="icon" href="site/favicon.png">
+<script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
+<link rel="stylesheet" href="site/site.css?v=261215">
+<link rel="preload" as="image" href="site/dota-heroes.jpg">
+<link rel="stylesheet" href="site/ambient.css?v=1">
+<link rel="stylesheet" href="site/sections.css?v=1">
+
+<link rel="stylesheet" href="site/account-nav.css?v=6">
+<link rel="stylesheet" href="site/player-1.css"></head>
+<body class="inner meta">
+<a class="skip" href="#main" data-en="Skip to content">К содержанию</a>
+<nav class="nav" aria-label="Главное меню">
+  <div class="w nav-in">
+    <a class="logo" href="/" aria-label="ROSHIQ — на главную"><img class="lg" src="site/logo-orange.png" alt="" width="28" height="28"><span>ROSHIQ</span></a>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks"><span data-en="Menu">Меню</span></button>
+    <div class="nav-links" id="navLinks">
+<a href="/meta.html" data-en="Meta">Мета</a>
+<a href="/meta.html#draft" data-en="Counter picks">Контрпики</a>
+<a href="/heroes/" data-en="Heroes">Герои</a><a href="/items/" data-en="Items">Предметы</a>
+<a href="/matches/" data-en="Matches">Матчи</a>
+<a href="/app/" data-en="Match review">Разбор матча</a>
+<a href="/contest.html" data-en="Contest">Конкурс</a>
+<a href="/help.html" data-en="Help">Помощь</a>
+</div>
+<div class="nav-tools">
+      <div class="tp"><button type="button" id="tpBtn" aria-expanded="false" aria-controls="tpp"><i></i><span data-en="Theme">Тема</span></button>
+        <div class="tpp" id="tpp" hidden><b data-en="Colour">Цвет</b><div id="tpAcc"></div><b data-en="Background">Фон</b><div id="tpBg"></div><button class="bgb" id="motionToggle" type="button" aria-pressed="true" data-en="Animated background">Анимация фона</button></div></div>
+      <button class="lang" type="button" id="lang" aria-label="Switch to English">EN</button>
+      <a class="btn btn-s" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" data-en="Download">Скачать</a>
+    <a class="steamEntry" href="/event-api/login?next=account" aria-label="Войти через Steam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 0A12 12 0 0 0 .02 11.3l6.44 2.67a3.4 3.4 0 0 1 2.07-.69l2.87-4.16v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.1 2.94a3.43 3.43 0 0 1-6.8.68L.33 15.3A12 12 0 1 0 12 0ZM7.1 18.46l-1.39-.57a2.61 2.61 0 1 0 1.43-3.42l1.44.6a1.84 1.84 0 0 1-1.48 3.39Zm5.82-9.4a3.02 3.02 0 1 0 6.04 0 3.02 3.02 0 0 0-6.04 0Zm.76 0a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 1 1-4.52 0Z" fill-rule="evenodd"/></svg><span class="wideLabel">Войти через Steam</span><span class="shortLabel">Войти</span></a></div>
+  </div>
+</nav>
+
+<main id="main">
+<header class="page-h hero"><div class="w">
+<div class="eyebrow" data-en="Dota 2 · Player search">Dota 2 · поиск игрока</div>
+<h1 data-en="Find a player">Найти игрока</h1>
+<p class="lead" data-en="Search by nickname, Dota ID or profile link: rank, win rate, favourite heroes and the last 20 matches.">Ищи по нику, ID в Dota или ссылке на профиль: ранг, винрейт, любимые герои и последние 20 матчей.</p>
+<form id="form" class="pform" autocomplete="off" role="search">
+<input id="q" inputmode="search" aria-label="Ник, ID или ссылка" placeholder="Ник, ID в Dota или ссылка на профиль" data-en-placeholder="Nickname, Dota ID or profile link">
+<button class="btn" id="go" type="submit" data-en="Find">Найти</button>
+</form>
+<p class="chint" data-en="Only past matches of public profiles. Data from OpenDota.">Только прошедшие матчи открытых профилей. Данные OpenDota.</p>
+<p id="status" role="status"></p></div></header>
+<div class="w cwrap"><div id="found"></div><div id="result"></div></div>
+<style>
+.pform{display:grid;grid-template-columns:1fr auto;gap:10px;max-width:720px;margin-top:22px}
+.pform input{height:50px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 80%,transparent);color:var(--text);padding:0 14px;font:500 15px Inter,system-ui,sans-serif;min-width:0}
+.pform input:focus{outline:2px solid var(--lime);outline-offset:1px}.pform .btn{height:50px}
+.chint{font-size:13px;color:var(--soft);margin:10px 0 0}#status{margin:12px 0 0;font-size:14.5px;color:var(--text)}
+.cwrap{padding:10px 0 70px}#result,#found{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:900px}.mtw{overflow-x:auto}#found:empty{display:none}
+.cbox{border:1px solid #ffffff1c;border-radius:15px;background:linear-gradient(135deg,#ffffff06,transparent),color-mix(in srgb,var(--surf) 95%,transparent);padding:24px}
+.cbox h2{margin:0 0 14px;font-size:22px}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.fitem{display:flex;align-items:center;gap:11px;padding:9px;border-radius:11px;border:1px solid var(--line);background:var(--surf2);color:var(--text);text-decoration:none;min-width:0}
+.fitem:hover,.fitem:focus-visible{border-color:var(--lime)}
+.fitem img,.fitem .av,.ph .av{width:42px;height:42px;border-radius:9px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--surf);color:var(--lime);font-weight:900}
+.fitem b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fitem small{display:block;font-size:12px;color:var(--soft)}.fitem>span{min-width:0}
+.ph{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.ph .av{width:76px;height:76px;border-radius:14px;font-size:30px}
+.ph h2{margin:0;font-size:26px;overflow-wrap:anywhere}.ph small{display:block;color:var(--soft);font-size:13.5px;margin-top:3px}.ph>div{min-width:0;flex:1}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.kp div{background:var(--surf2);border-radius:11px;padding:12px}
+.kp b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.kp small{font-size:12.5px;color:var(--soft)}.kp .g{color:var(--lime)}
+.pacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.pacts .btn.ghost{background:var(--surf2);color:var(--text);border:1px solid var(--line)}
+.ph-heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ch{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none}.ch img{width:64px;height:36px;border-radius:7px;object-fit:cover}.ch b{display:block;font-size:14px}.ch small{font-size:12px;color:var(--soft)}
+.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.mt th{font-size:12px;color:var(--soft);font-weight:600;text-align:left;padding:0 8px 8px}.mt td{padding:7px 8px;border-top:1px solid var(--line)}
+.mt .h{display:flex;align-items:center;gap:9px}.mt .h img{width:48px;height:27px;border-radius:5px;object-fit:cover}
+.mt .w{color:var(--lime);font-weight:800}.mt .l{color:#ff6b6b;font-weight:800}.mt a{color:var(--text)}.mt small{color:var(--soft);font-size:12px}
+.cnote{font-size:12.5px;color:var(--soft);margin:12px 0 0}
+@media(max-width:720px){.kp{grid-template-columns:1fr 1fr}.cbox{padding:16px}.mt .hide,.mt .hnm{display:none}.mt td,.mt th{padding-left:5px;padding-right:5px}}
+</style>
+<script src="site/player.js?v=1" defer></script>
+</main><footer class="foot final">
+  <div class="w foot-in">
+    <span>ROSHIQ</span>
+    <a href="./" data-en="Home">На главную</a>
+    <a href="https://t.me/ROSHIQHELP" target="_blank" rel="noopener">Telegram</a>
+    <a href="https://discord.gg/BhZTcTFwuM" target="_blank" rel="noopener">Discord</a>
+    <a href="https://vk.ru/roshiq" target="_blank" rel="noopener" data-en="VK">ВКонтакте</a>
+    <p data-en="ROSHIQ is not affiliated with Valve. Dota 2 is a trademark of Valve Corporation.">ROSHIQ не связан с Valve. Dota 2 — товарный знак Valve Corporation.</p>
+  </div>
+</footer>
+<script src="site/site.js?v=261218c"></script>
+<script src="site/embers.js?v=1"></script>
+<script src="site/signin.js?v=4"></script>
+</body></html>

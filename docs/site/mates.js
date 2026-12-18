@@ -36,7 +36,7 @@
     var wr = pct(p.with_win, p.with_games), d = wr - base;
     var c = el('div', 'mcard ' + kind);
     c.appendChild(el('span', 'mtag', kind === 'best' ? t('Лучший напарник', 'Best teammate') : t('«Проклятый» напарник', '“Cursed” teammate')));
-    var who = el('div', 'mwho'); who.appendChild(avatar(p)); who.appendChild(el('b', null, name(p)));
+    var who = el('div', 'mwho'); who.appendChild(avatar(p)); var nb = el('b'); if (p.personaname) { var pa = el('a', null, name(p)); pa.href = '/player.html?id=' + p.account_id; pa.style.color = 'inherit'; nb.appendChild(pa); } else nb.textContent = name(p); who.appendChild(nb);
     c.appendChild(profileLink(p, who));
     var big = el('div', 'mbig'); big.appendChild(el('strong', null, wr + '%')); big.appendChild(el('span', null, t('побед вместе', 'wins together')));
     c.appendChild(big);
@@ -66,7 +66,7 @@
     rows.forEach(function (p) {
       var wr = pct(p.with_win, p.with_games), d = wr - base;
       var li = el('li', 'mrow');
-      var who = el('div', 'mwho'); who.appendChild(avatar(p)); who.appendChild(el('b', null, name(p)));
+      var who = el('div', 'mwho'); who.appendChild(avatar(p)); var nb = el('b'); if (p.personaname) { var pa = el('a', null, name(p)); pa.href = '/player.html?id=' + p.account_id; pa.style.color = 'inherit'; nb.appendChild(pa); } else nb.textContent = name(p); who.appendChild(nb);
       li.appendChild(profileLink(p, who));
       var bar = el('div', 'mbar'), fill = el('i'); fill.style.width = Math.max(4, Math.min(100, wr)) + '%'; fill.className = wr >= 50 ? 'up' : 'down';
       bar.appendChild(fill); li.appendChild(bar);
