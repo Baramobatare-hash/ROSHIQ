@@ -66,8 +66,8 @@ function filter(){current=visible()[0];draw()}
 function draw(){
  $('rows').replaceChildren();
  for(const g of visible()){
- const row=el('button','','game');row.setAttribute('aria-pressed',String(current===g));
- const d=el('span','');d.append(el('b',hero(g)),el('small',new Date(g.start_time*1000).toLocaleString(lang()==='ru'?'ru-RU':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));
+ const row=el('button','','game');row.setAttribute('aria-pressed',String(current===g));row.dataset.match=g.match_id;row.dataset.slot=g.player_slot;
+ const d=el('span','');d.append(el('b',hero(g)),el('small',new Date(g.start_time*1000).toLocaleString(lang()==='ru'?'ru-RU':'en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})));
  const score=el('span','');score.append(el('b',result(g),win(g)?'won':'lost'),el('small',dur(g)));
  row.append(portrait(g),d,score,el('span',[g.kills,g.deaths,g.assists].join(' / '),'lineScore'));
  row.onclick=()=>{current=g;for(const n of $('rows').children)n.setAttribute('aria-pressed',String(n===row));select();if(matchMedia('(max-width: 900px)').matches)$('advice').scrollIntoView()};
@@ -216,7 +216,7 @@ function overview(){
  for(const v of [0,max/2,max]){const mark=el('span',show(v),'axis');mark.style.top=py(v)+'%';box.append(mark)}
  function focus(i){
  focusIndex=i;const g=rows[i];
- $('pointText').textContent=hero(g)+' · '+new Date(g.start_time*1000).toLocaleDateString(lang()==='ru'?'ru-RU':'en-GB',{day:'numeric',month:'short'})+' · '+choices[metric]+' '+show(values[i]);
+ $('pointText').textContent=hero(g)+' · '+new Date(g.start_time*1000).toLocaleDateString(lang()==='ru'?'ru-RU':'en-GB',{day:'numeric',month:'long'})+' · '+choices[metric]+' '+show(values[i]);
  $('openPoint').onclick=()=>reviewGame(g);
  box.querySelectorAll('button').forEach((n,k)=>n.setAttribute('aria-pressed',String(i===k)));
  }

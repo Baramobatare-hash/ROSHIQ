@@ -43,6 +43,14 @@
     };
     return lib;
   }
+  function getMatch(id) {
+    if (!cache.has(id)) {
+      const p = fetch('https://api.opendota.com/api/matches/' + id, { signal: AbortSignal.timeout(15000) })
+        .then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+      p.catch(() => cache.delete(id)); cache.set(id, p);
+    }
+    return cache.get(id);
+  }
   async function show() {
     const href = detail.getAttribute('href') || '', mm = href.match(/match=(\d+)/), ss = href.match(/slot=(\d+)/);
     if (!mm) { box.hidden = true; return; }
@@ -50,8 +58,7 @@
     box.hidden = false; box.innerHTML = `<p class="verdict">${en ? 'Looking for the match ruiner…' : 'Ищу руинера матча…'}</p>`;
     try {
       const L = (await loadLib())(en);
-      let m = cache.get(id);
-      if (!m) { const r = await fetch('https://api.opendota.com/api/matches/' + id, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw Error(r.status); m = await r.json(); cache.set(id, m); }
+      const m = await getMatch(id);
       if (n !== run) return;
       const me = (m.players || []).find(p => p.player_slot === slot);
       if (!me) throw Error('slot');
@@ -67,6 +74,74 @@
       box.innerHTML = `<p class="verdict">${en ? 'Could not load the match from OpenDota — open the full review.' : 'Не удалось загрузить матч из OpenDota — откройте полный разбор.'}</p>`;
     }
   }
+  // ---------- история матчей: отметки «MVP» и «руинер» у каждой игры и счётчик за последние матчи
+  const rowsBox = document.getElementById('rows');
+  if (rowsBox) {
+    const KEY = 'rq-mr1', MAXKEEP = 400;
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('rq-mr1') || '{}') || {}; } catch (e) { saved = {}; }
+    const keep = () => { try { const ids = Object.keys(saved); if (ids.length > MAXKEEP) ids.sort((a, b) => saved[a][2] - saved[b][2]).slice(0, ids.length - MAXKEEP).forEach(k => delete saved[k]); localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { } };
+    const st = document.createElement('style');
+    st.textContent = `#rows .rqb{display:inline-block;margin-left:8px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.02em;border-radius:5px;padding:2px 6px;vertical-align:2px}
+#rows .rqb.mvp{background:#6fcf8b;color:#06130a}#rows .rqb.ru{background:#f06a5a;color:#1a0603}
+#rqStreak{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;font-size:14px;color:var(--soft,#a0988f)}
+#rqStreak b{color:var(--text);font-size:15px}#rqStreak .n{display:inline-flex;align-items:center;gap:7px;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:6px 11px}
+#rqStreak .n.mvp{border-color:color-mix(in srgb,#6fcf8b 55%,transparent)}#rqStreak .n.ru{border-color:color-mix(in srgb,#f06a5a 55%,transparent)}
+#rqStreak .n i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 6px}#rqStreak .n.mvp i{background:#6fcf8b;color:#06130a}#rqStreak .n.ru i{background:#f06a5a;color:#1a0603}`;
+    document.head.appendChild(st);
+    const sum = document.createElement('div'); sum.id = 'rqStreak'; sum.hidden = true; rowsBox.before(sum);
+    const times = n => { const a = n % 10, b = n % 100; return (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 'раза' : 'раз'; };
+    let queue = [], busy = 0, pass = 0;
+    function verdict(row) { const v = saved[row.dataset.match]; return v && v[3] === +row.dataset.slot ? v : null; }
+    function badge(row, v) {
+      const b = row.querySelector('span b'); if (!b) return;
+      const old = b.querySelector('.rqb'); if (old) old.remove();
+      const slot = +row.dataset.slot, en = EN();
+      if (v[1] === slot) { const i = document.createElement('i'); i.className = 'rqb ru'; i.textContent = en ? 'RUINER' : 'РУИНЕР'; i.title = en ? 'Match ruiner of your team' : 'Руинер твоей команды в этом матче'; b.append(i); }
+      else if (v[0] === slot) { const i = document.createElement('i'); i.className = 'rqb mvp'; i.textContent = 'MVP'; i.title = en ? 'MVP of your team' : 'MVP твоей команды в этом матче'; b.append(i); }
+    }
+    function summary() {
+      const rows = [...rowsBox.querySelectorAll('[data-match]')], en = EN();
+      if (!rows.length) { sum.hidden = true; return; }
+      const done = rows.map(verdict).filter(Boolean), slots = rows.filter(r => verdict(r));
+      const mvp = slots.filter(r => verdict(r)[0] === +r.dataset.slot).length, ru = slots.filter(r => verdict(r)[1] === +r.dataset.slot).length;
+      const wait = rows.length - done.length;
+      sum.hidden = false;
+      sum.innerHTML = (wait ? (en ? `<span>Checked <b>${done.length}</b> of ${rows.length}:</span>` : `<span>Проверено <b>${done.length}</b> из ${rows.length}:</span>`) : en ? `<span>Last <b>${done.length}</b> ${done.length === 1 ? 'match' : 'matches'}:</span>` : `<span>За последние <b>${done.length}</b> ${done.length % 10 === 1 && done.length % 100 !== 11 ? 'матч' : (done.length % 10 >= 2 && done.length % 10 <= 4 && (done.length % 100 < 12 || done.length % 100 > 14)) ? 'матча' : 'матчей'}:</span>`)
+        + `<span class="n mvp"><i>MVP</i><b>${mvp}</b>${en ? '' : ' ' + times(mvp)}</span><span class="n ru"><i>${en ? 'RUINER' : 'РУИНЕР'}</i><b>${ru}</b>${en ? '' : ' ' + times(ru)}</span>`
+        + (wait ? `<span>${en ? 'checking…' : 'проверяю…'}</span>` : '');
+    }
+    async function work(n) {
+      while (queue.length && n === pass) {
+        const row = queue.shift(), id = row.dataset.match, slot = +row.dataset.slot;
+        if (verdict(row)) continue;
+        try {
+          const [L, m] = await Promise.all([loadLib().then(f => f(EN())), getMatch(id)]);
+          const me = (m.players || []).find(p => p.player_slot === slot);
+          if (me) {
+            const res = L.mvpRuiner(m, slot < 128);
+            saved[id] = [res && res.mvp ? res.mvp.p.player_slot : -1, res && res.ruiner ? res.ruiner.p.player_slot : -1, Date.now(), slot];
+            keep();
+          }
+        } catch (e) { }
+        if (n !== pass) return;
+        for (const r of rowsBox.querySelectorAll(`[data-match="${id}"]`)) { const v = verdict(r); if (v) badge(r, v); }
+        summary();
+        await new Promise(r => setTimeout(r, 400));   // OpenDota без ключа: не больше ~60 запросов в минуту
+      }
+    }
+    function annotate() {
+      const rows = [...rowsBox.querySelectorAll('[data-match]')];
+      pass++; queue = [];
+      for (const r of rows) { const v = verdict(r); if (v) badge(r, v); else queue.push(r); }
+      summary();
+      if (queue.length) { const n = pass; work(n); work(n); }
+    }
+    new MutationObserver(annotate).observe(rowsBox, { childList: true });
+    document.addEventListener('langchange', annotate);
+    if (rowsBox.children.length) annotate();
+  }
+
   new MutationObserver(show).observe(detail, { attributes: true, attributeFilter: ['href'] });
   document.addEventListener('langchange', () => { if (!box.hidden) show(); });
   if (detail.getAttribute('href')) show();
