@@ -65,6 +65,8 @@ def frame(site: Path):
     nav, foot = absolutize(nav), absolutize(foot)
     if 'href="/heroes/"' not in nav:
         nav = nav.replace('<a href="/contest.html"', '<a href="/heroes/" data-en="Heroes">Герои</a>\n<a href="/contest.html"', 1)
+    if 'href="/items/"' not in nav:
+        nav = nav.replace('<a href="/heroes/" data-en="Heroes">Герои</a>', '<a href="/heroes/" data-en="Heroes">Герои</a><a href="/items/" data-en="Items">Предметы</a>', 1)
     # из <head> берём только стили сайта
     css = re.findall(r'<link rel="stylesheet" href="site/[^"]+">', src[:head_end])
     css = [c.replace('href="site/', 'href="/site/') for c in css if 'meta.css' not in c and 'player-1' not in c]

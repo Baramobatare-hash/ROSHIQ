@@ -208,7 +208,7 @@ applyLang(startLang,false);
     var p=location.pathname.replace(/index\.html$/,''),d=location.hash==='#draft';
     document.querySelectorAll('#navLinks a').forEach(function(a){
       var u;try{u=new URL(a.getAttribute('href'),location.href)}catch(_){return}
-      var on=u.pathname==='/meta.html'?(p==='/meta.html'&&(u.hash==='#draft')===d):(u.pathname==='/heroes/'?p.indexOf('/heroes/')===0:u.pathname===p);
+      var on=u.pathname==='/meta.html'?(p==='/meta.html'&&(u.hash==='#draft')===d):((u.pathname==='/heroes/'||u.pathname==='/items/')?p.indexOf(u.pathname)===0:u.pathname===p);
       if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     });
   }

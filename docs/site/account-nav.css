@@ -70,3 +70,6 @@
 @media(min-width:961px){.nav-in .nav-links{gap:8px;margin-inline:auto}.nav-in{gap:14px}}
 @media(min-width:961px) and (max-width:1250px){.nav-in .steamEntry .wideLabel{display:none}.nav-in .steamEntry .shortLabel{display:inline}}
 @media(min-width:961px) and (max-width:1120px){.nav-in .nav-links{gap:5px}.nav-in .nav-links a{font-size:12px;padding:5px 6px}.nav-in .tp button span{display:none}.nav-in .logo span{display:none}}
+@media(min-width:1121px){.nav-in .nav-links{gap:6px}.nav-in .nav-links a{padding:6px 10px}}
+@media(min-width:1121px) and (max-width:1400px){.nav-in .nav-links a{font-size:13px;padding:5px 8px}.nav-in .nav-links{gap:5px}}
+@media(min-width:961px) and (max-width:1999px){.nav-in .steamEntry .wideLabel{display:none}.nav-in .steamEntry .shortLabel{display:inline}}
