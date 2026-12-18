@@ -91,7 +91,7 @@ def page(title, desc, canonical, body, frame_parts, ld=None):
 <link rel="icon" href="/site/favicon.png">
 {theme}
 {css}
-<link rel="stylesheet" href="/site/heroes.css?v=5">
+<link rel="stylesheet" href="/site/heroes.css?v=6">
 {ldj}
 </head>
 <body class="inner heroes">
@@ -448,6 +448,24 @@ def patch_body(h, patches, hist, all_ts):
     return f'<section class="hcard patch" id="patch"><h2>{t(title, title_en)}</h2>{trend}{vers_html}{src}</section>'
 
 
+LORE_FILE = Path(__file__).with_name('hero-lore.json')
+try:
+    LORE = json.loads(LORE_FILE.read_text(encoding='utf-8')) if LORE_FILE.exists() else {}
+except Exception as e:
+    print('lore:', e); LORE = {}
+
+
+def lore_body(h):
+    """«История героя»: свой пересказ (не текст Valve) и ссылка на официальную страницу героя."""
+    x = LORE.get(h['key'])
+    if not x: return ''
+    off = 'https://www.dota2.com/hero/' + re.sub(r'[^a-z0-9]', '', h['name'].lower())
+    return (f'<section class="hcard lore" id="lore"><h2>{t("История героя", "Hero story")}</h2>'
+            f'<p class="lore-t" data-en="{esc(x["en"])}">{esc(x["ru"])}</p>'
+            f'<p class="note">{t("Пересказ ROSHIQ. Официальная история — на", "Retold by ROSHIQ. The official story is on")} '
+            f'<a href="{off}" target="_blank" rel="noopener">dota2.com</a>.</p></section>')
+
+
 def hero_body(h, d, by_id, patch, neighbours, patch_html=''):
     items = d['items']
     pos, tot = hero_positions(h)
@@ -562,6 +580,7 @@ def hero_body(h, d, by_id, patch, neighbours, patch_html=''):
 {builds_html}
 {counters_html}
 {lanes_html}
+{lore_body(h)}
 {cta}
 {nav_html}
 {src}
