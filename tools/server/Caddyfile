@@ -62,6 +62,9 @@ Sitemap: https://roshiq.ru/items/sitemap.xml
 	}
 	handle {
 		root * /var/www/roshiq
+		# страницы всегда сверяются с сервером, чтобы после обновления не открывалась старая копия
+		@pages path / *.html */
+		header @pages Cache-Control "no-cache"
 		file_server
 	}
 }
