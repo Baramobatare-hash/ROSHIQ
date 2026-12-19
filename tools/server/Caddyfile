@@ -27,6 +27,14 @@ roshiq.ru {
 	import security
 	header X-Frame-Options "DENY"
 	encode zstd gzip
+	# журнал посещений: из него visits.py считает, сколько людей заходит (хранится ~2 недели)
+	log {
+		output file /var/log/caddy/site.log {
+			roll_size 20MiB
+			roll_keep 4
+			roll_keep_for 336h
+		}
+	}
 	handle /robots.txt {
 		header Content-Type "text/plain; charset=utf-8"
 		respond "User-agent: *
