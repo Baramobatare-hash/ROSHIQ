@@ -170,7 +170,7 @@ tabs=tv.querySelector('.tv-tabs'),ext=tv.querySelector('.tv-ext'),host=location.
 function name(s){return (s.k==='twitch'?'Twitch':'Kick')}
 function pick(i){var s=list[i];if(!s)return;
 pl.src=s.k==='twitch'?'https://player.twitch.tv/?channel='+encodeURIComponent(s.c)+'&parent='+host+'&autoplay=true&muted=false':'https://player.kick.com/'+encodeURIComponent(s.c)+'?autoplay=true';
-var chat=s.k==='twitch';tv.classList.toggle('nochat',!chat);ch.src=chat?'https://www.twitch.tv/embed/'+encodeURIComponent(s.c)+'/chat?parent='+host+'&darkpopout':'about:blank';
+var chat=s.k==='twitch';tv.classList.toggle('nochat',!chat);ch.dataset.channel=chat?'https://www.twitch.tv/embed/'+encodeURIComponent(s.c)+'/chat?parent='+host+'&darkpopout':'about:blank';
 ext.href=s.u;ext.textContent=name(s)+' \u2197';
 [].forEach.call(tabs.children,function(b,j){b.classList.toggle('on',j===i)})}
 function open(btn){try{list=JSON.parse(btn.dataset.s)}catch(e){return}tv.querySelector('.tv-t').textContent=btn.dataset.t||'';
@@ -189,7 +189,7 @@ def team_html(tm, side, win=None):
     lg = (f'<img src="{esc(tm["logo"])}" alt="" width="40" height="40" loading="lazy">' if tm['logo']
           else f'<i>{esc(tm["short"][:3])}</i>')
     cls = ' win' if win is True else (' lose' if win is False else '')
-    return (f'<div class="tm {side}{cls}">{lg}<b class="nm" title="{esc(tm["name"])}">{esc(tm["name"])}</b>'
+    return (f'<div class="tm {side}{cls}" data-team="{tm["id"] or 0}">{lg}<b class="nm" title="{esc(tm["name"])}">{esc(tm["name"])}</b>'
             f'<b class="ab" title="{esc(tm["name"])}">{esc(tm["short"])}</b></div>')
 
 
@@ -225,7 +225,7 @@ def match_html(m, mode):
     meta = f'<span class="tier t{g}">Tier {g}</span>' + meta
     ra, rb = roster_of(a), roster_of(b)
     ros = (f'<div class="ros"><span class="l">{esc(" · ".join(ra))}</span><span class="r">{esc(" · ".join(rb))}</span></div>' if ra or rb else '')
-    return (f'<li class="mt{top}" data-g="{g}" data-tier="{esc(m["tier"] or "-")}"><div class="row">{team_html(a, "l", wa)}{mid}{team_html(b, "r", wb)}</div>'
+    return (f'<li id="pro-{m["id"]}" data-at="{int(at.timestamp()) if at else 0}" class="mt{top}" data-g="{g}" data-tier="{esc(m["tier"] or "-")}"><div class="row">{team_html(a, "l", wa)}{mid}{team_html(b, "r", wb)}</div>'
             f'{ros}<div class="meta">{meta}{watch}</div></li>')
 
 
@@ -284,22 +284,7 @@ def body(data, now):
            f'<p>{t("ROSHIQ подсказывает сборку, контрпики и тайминги прямо в игре. Бесплатно.", "ROSHIQ suggests builds, counters and timings right in the game. Free.")}</p></div>'
            f'<a class="btn" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download" rel="noopener">{t("Скачать ROSHIQ", "Download ROSHIQ")}</a></section>')
     src = (f'<p class="src">{t(f"Обновлено в {upd} мск. Данные: PandaScore. Время матчей может сдвигаться — организаторы часто переносят начало.", f"Updated at {upd} MSK. Data: PandaScore. Match times may shift — organisers often delay the start.")}</p>')
-    script = '''<script>(function(){var b=document.querySelectorAll('.mfilter button'),has=%s,pref=%s;
-var q=document.getElementById('mq'),cur='all';
-document.querySelectorAll('.mt').forEach(function(e){e.dataset.s=e.textContent.toLowerCase().replace(/\\s+/g,' ')});
-function f(k){if(k!=='all'&&has.indexOf(+k)<0)k='all';cur=k;
-var w=(q&&q.value||'').toLowerCase().trim().split(/\\s+/).filter(Boolean);
-document.querySelectorAll('.mt').forEach(function(e){e.hidden=w.length?!w.every(function(x){return e.dataset.s.indexOf(x)>=0}):(k!=='all'&&e.dataset.g!==k)});
-document.querySelectorAll('.nomt').forEach(function(n){n.textContent=w.length?(document.documentElement.lang==='en'?'Nothing found.':'Ничего не найдено.'):n.dataset.t||(n.dataset.t=n.textContent)});
-document.querySelectorAll('.day').forEach(function(d){d.hidden=!d.querySelector('.mt:not([hidden])')});
-document.querySelectorAll('.msec').forEach(function(s){var n=s.querySelector('.nomt');if(!n)return;var any=s.querySelector('.mt:not([hidden])');n.hidden=!!any||!s.querySelector('.mt');s.hidden=w.length>0&&!any});
-var none=document.getElementById('mnone');if(none)none.hidden=!(w.length&&!document.querySelector('.mt:not([hidden])'));
-b.forEach(function(x){x.classList.toggle('on',!w.length&&x.dataset.f===k)});try{localStorage.setItem('roshiq-mf2',k)}catch(e){}}
-b.forEach(function(x){x.addEventListener('click',function(){if(q)q.value='';f(x.dataset.f)})});
-if(q){var ru=q.placeholder;q.addEventListener('input',function(){f(cur)});var ph=function(){q.placeholder=document.documentElement.lang==='en'?q.dataset.enPlaceholder:ru};ph();document.addEventListener('langchange',ph);var u=new URLSearchParams(location.search).get('q');if(u)q.value=u.slice(0,80)}
-var s=null;try{s=localStorage.getItem('roshiq-mf2')}catch(e){}if(!s||(s!=='all'&&has.indexOf(+s)<0))s=pref;f(s);
-function rl(){var tv=document.getElementById('tv');if(document.hidden||(tv&&!tv.hidden)){setTimeout(rl,60000);return}location.reload()}
-if(document.querySelector('.sc.live'))setTimeout(rl,180000);})();</script>''' % (json.dumps(sorted(groups)), json.dumps(pref)) + PLAYER
+    script = PLAYER + '<script src="/site/team-sync.js?v=1" defer></script><script src="/site/watch-sync.js?v=1" defer></script>'
     none = f'<section class="hcard" id="mnone" hidden><p class="empty">{t("Ничего не нашлось. Проверь написание или попробуй часть названия: например, «Spirit» вместо «Team Spirit».", "Nothing found. Check the spelling or try part of the name, e.g. “Spirit” instead of “Team Spirit”.")}</p></section>'
     return head + f'<div class="midfield"><div class="w hbody">{none}{"".join(sec)}{cta}{src}</div></div>' + script
 
@@ -328,7 +313,16 @@ def main():
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": title, "inLanguage": "ru", "url": f'{SITE}/matches/',
           "about": {"@type": "VideoGame", "name": "Dota 2"}, "dateModified": now.isoformat(timespec='seconds')}
     page = hp.page(title, desc, f'{SITE}/matches/', body(data, now), fp, ld)
-    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=5">\n</head>', 1).replace('</body>', '<script src="/site/streamers.js?v=1" defer></script>\n</body>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
+    page = page.replace('</head>', '<link rel="stylesheet" href="/site/matches.css?v=rq20f"><link rel="stylesheet" href="/site/watch.css?v=1"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/site/rq180.png"><link rel="stylesheet" href="/site/mobile.css?v=1"><script defer src="/site/install.js?v=1"></script>\n</head>', 1).replace('</body>', '<script src="/site/streamers.js?v=1" defer></script>\n</body>', 1).replace('<body class="inner heroes">', '<body class="inner heroes matches">', 1)
+    agenda = []
+    for kind in ('running','upcoming'):
+        for m in sorted(data[kind],key=lambda g:g['at'] or now):
+            at=m['at']
+            if kind=='upcoming' and (not at or at>now+datetime.timedelta(days=8)): continue
+            agenda.append(dict(id=m['id'],at=int(at.timestamp()) if at else None,live=kind=='running',event=m['event'],teams=[[tm['id'],tm['name']] for tm in m['teams']]))
+    feed=out/'agenda.json.tmp'
+    feed.write_text(json.dumps(dict(time=int(now.timestamp()),games=agenda),ensure_ascii=False),encoding='utf8')
+    feed.replace(out/'agenda.json')
     tmp = out / 'index.html.tmp'
     tmp.write_text(page, encoding='utf-8'); tmp.replace(out / 'index.html')
     print('live', len(data['running']), 'upcoming', len(data['upcoming']), 'past', len(data['past']))

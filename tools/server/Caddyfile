@@ -27,6 +27,16 @@ roshiq.ru {
 	import security
 	header X-Frame-Options "DENY"
 	encode zstd gzip
+	# своя страница вместо пустой, если адреса нет
+	handle_errors {
+		@nf expression `{http.error.status_code} == 404`
+		handle @nf {
+			root * /var/www/roshiq
+			rewrite * /404.html
+			header Cache-Control "no-cache"
+			file_server
+		}
+	}
 	# журнал посещений: из него visits.py считает, сколько людей заходит (хранится ~2 недели)
 	log {
 		output file /var/log/caddy/site.log {
@@ -51,8 +61,7 @@ Sitemap: https://roshiq.ru/items/sitemap.xml
 	}
 	# OpenDota и ИИ-тренер через наш сервер: в России без VPN браузер до них часто не достаёт
 	handle_path /od/* {
-		reverse_proxy https://api.opendota.com {
-			header_up Host {upstream_hostport}
+		reverse_proxy 127.0.0.1:8796 {
 			header_up -Cookie
 			header_up -Referer
 			header_up -X-Forwarded-For

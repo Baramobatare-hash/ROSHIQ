@@ -89,8 +89,8 @@ body.inner.heroes{--focus:30%;font-size:17px;color:var(--text)}
 #hsearch{margin-top:24px;width:min(440px,100%);font:450 15px/1.4 Inter,system-ui,sans-serif;color:var(--text);background:#0c0c0ef0;border:1px solid #ffffff30;border-radius:12px;padding:13px 16px}
 #hsearch:focus{outline:none;border-color:var(--lime)}
 
-@media(prefers-reduced-motion:no-preference){html:has(#motionToggle[aria-pressed=true]) .hgrid a:hover{transform:translateY(-3px)}}
-html:has(#motionToggle[aria-pressed=false]) .hgrid a:hover img{transform:none}
+@media(prefers-reduced-motion:no-preference){html .hgrid a:hover{transform:translateY(-3px)}}
+
 @media(prefers-reduced-motion:reduce){.hgrid img{transition:none}.hgrid a:hover img{transform:none}}
 
 @media(max-width:900px){

@@ -1,0 +1,18 @@
+.itemFacts .gearStats,.itemFacts .components{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.gearStats>div,.components>span{background:#09090a;border:1px solid #ffffff16;border-radius:9px;padding:11px 14px;font-size:13px;color:#ccc}
+.gearStats>div{flex:1 1 125px}
+.gearStats b{display:block;color:#fff;font-size:18px;margin-top:5px}
+.gearStats>div:first-child b,.components b{color:#ffac54}
+.components b{margin-left:5px}
+.itemFacts h3{margin-top:20px;font-size:16px}
+.itemFacts p,.itemFacts li{font-size:15px;line-height:1.55;color:#e4e1de;margin:6px 0}
+.itemFacts .effect{margin:18px 0}
+.itemFacts .effect p:first-child{font-weight:650}
+.itemFacts details{padding:13px 0;border-bottom:1px solid #ffffff14}
+.itemFacts summary{font-size:17px;font-weight:750;color:#ff994c;cursor:pointer}
+.itemFacts ul{padding:0 0 0 19px;margin:10px 0 0}
+.itemFacts .buff{color:var(--rq-win,#74e5aa)}
+.itemFacts .nerf{color:var(--rq-loss,#ff897f)}
+.gearSource{font-size:12px;margin-top:16px;color:#aaa}
+.gearSource a{color:inherit;text-decoration:underline}
+html[lang=en] .itemFacts .ru,html:not([lang=en]) .itemFacts .en{display:none}

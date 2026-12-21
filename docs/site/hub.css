@@ -1,0 +1,49 @@
+.patchHead,#updates{max-width:1010px;margin:auto}
+.patchHead{padding-block:36px 25px}
+.patchHead h1{font-size:clamp(34px,5vw,60px);margin:12px 0}
+.patchHead em{color:var(--acc);font-style:normal}
+#updates{padding-block:14px 80px}
+#updates .hcard{padding:clamp(16px,2.6vw,26px);margin-bottom:14px}
+.pcTools,.pcFilters,.pcHead,.lobbyActions,#pcSource{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pcTools label,#lobby #posting,.mic{font-size:13px;color:#c6c3c1;font-weight:600}
+.pcTools label{flex:1 1 174px}
+.pcTools label:nth-child(2){flex:2 1 260px}
+.pcTools input,.pcTools select,#lobby #comment,#lobby .partyFoot select{display:block;width:100%;margin-top:6px;border:1px solid #ffffff24;border-radius:9px;background:#09090a;color:white;padding:0 12px;height:46px;font:600 15px Inter,system-ui;color-scheme:dark;outline:none;min-width:0}
+.pcTools input:focus-visible,#lobby #comment:focus-visible{border-color:#ffffff65;box-shadow:none}
+.pcTools select:focus-visible,#lobby .partyFoot select:focus-visible{outline:2px solid #ccc}
+.pcFilters{gap:6px;margin-top:18px}
+.pcFilters button,#pcStatus button{background:#ffffff08;border:1px solid #ffffff18;color:#ddd;padding:9px 13px;font-size:14px;border-radius:8px;cursor:pointer;font-weight:650}
+.pcFilters button:after{content:attr(data-count);margin-left:8px;opacity:.75}
+.pcFilters button[aria-pressed=true],.pcFilters button:hover{color:var(--acc);border-color:#ff843766;background:#ff843713}
+#pcSource,#pcStatus,.pcHead small{font:500 13px/1.55 Inter,system-ui;color:#b7b5b2}
+#pcSource{margin-top:17px;align-items:start}
+#pcSource span{flex:1 1 300px}
+#pcSource a,#updates h3,#lobby #online{color:var(--acc)}
+#pcStatus{margin:20px 0 14px}
+.pcHead{margin-bottom:14px}
+.pcHead img{height:52px;width:auto;border-radius:8px}
+#updates h2,#updates h2 a{font-size:21px;margin:0;color:#fff;text-decoration:none}
+#updates h2 a:hover{color:var(--acc)}
+#updates h3{font-size:15px;margin:16px 0 6px}
+#updates article p{max-width:none;display:flex;gap:10px;font:500 15px/1.5 Inter,system-ui;color:#e0deda;margin:6px 0}
+.pcRate{margin-left:auto;text-align:right}
+.pcRate b{display:block;margin-top:3px;font-size:15px}
+#updates .up{color:#74e5aa}
+#updates .down{color:#ff897f}
+#updates [hidden]{display:none!important}
+#lobby .partyNote{max-width:none}
+#lobby .lobbyActions{margin:12px 0 16px;align-items:flex-end}
+#lobby .mic{display:flex;gap:8px;align-items:center;min-height:46px;cursor:pointer}
+#lobby .mic input{width:17px;height:17px;accent-color:var(--acc)}
+#lobby #posting{flex:1 1 215px}
+#lobby #sign{margin-left:auto}
+#lobby #online:before{content:'●';color:#74e5aa;margin-right:7px}
+#lobby #online:empty:before{display:none}
+#lobby .partyFoot select{width:auto;margin:0 0 0 auto;height:38px}
+#lobby .partySlots.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+#lobby .lobbyText{overflow-wrap:anywhere;color:#ddd;margin-top:12px}
+#lobby #count{display:block;margin:0 0 12px}
+#lobby .pickers label{min-width:0}
+@media(max-width:880px){#lobby .partySlots.five{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.pcTools label,.pcTools label:nth-child(2){flex:1 1 100%}.pcFilters button{padding:8px 9px;font-size:13px}.pcRate{width:100%;text-align:left;margin:0}.pcHead img{height:38px}#updates h2,#updates h2 a{font-size:18px}#lobby .partyFoot select{margin-left:0}#lobby #posting{flex-basis:100%}#lobby .pickers label{flex:1 1 125px}#lobby .pickers select{font-size:13px;padding:0 5px}#lobby .pickers label:first-child{flex-basis:100%}}
+.hhead:has(.partyHead,.patchHead) .returnRow{max-width:1010px;margin-inline:auto}

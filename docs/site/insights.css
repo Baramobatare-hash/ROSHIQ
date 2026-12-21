@@ -1,0 +1,48 @@
+#myGame .pf-personal{grid-column:1/-1;min-width:0;display:grid;gap:9px;border-top:1px solid #ffffff18;padding-top:12px;font-size:13px;color:#c9c7c5}
+.pf-personal .pf-form,.pf-personal .pf-favorites,.pf-personal .pf-heroLink{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pf-personal .pf-form>b:first-child,.pf-personal .pf-heroLink b{color:#fff}
+.pf-personal .pf-formBar{flex:1;display:flex;gap:3px;min-width:120px;max-width:360px}
+.pf-formBar a{flex:1;max-width:22px;position:relative;padding:7px 0}
+.pf-formBar a:before{content:"";display:block;background:#70dfaa;height:8px;border-radius:2px}
+.pf-formBar .pf-defeat:before{background:#ff8479}
+.pf-formBar a:hover:before{background:white}
+.pf-personal a{color:var(--lime);text-decoration:none}
+.pf-personal .pf-heroLink{gap:6px;border:1px solid #ffffff1a;border-radius:7px;background:#0004;padding:4px 7px;flex-wrap:nowrap;color:#d2cecb;font-size:12px}
+.pf-personal .pf-heroLink:hover{border-color:var(--lime)}
+.pf-personal .pf-heroLink img{width:34px;height:21px;object-fit:cover;border-radius:4px}
+#myGame .pf-tip b{color:var(--lime)}
+.meta #friends .self{border:1px solid var(--lime);color:var(--lime);font-weight:700}
+.meta .picks .inspectPick{margin-top:6px;background:transparent;color:var(--text);border-color:#ffffff24}
+.meta .picks .inspectPick:hover{border-color:var(--lime);color:var(--lime)}
+#composition{display:grid;gap:14px;margin-bottom:24px}
+#composition:empty{display:none}
+.draftBoard,.draftGear{background:linear-gradient(125deg,#ffffff05,transparent),var(--surf);border:1px solid #ffffff1c;padding:20px;border-radius:16px}
+.draftRow{display:grid;grid-template-columns:1fr 155px 1fr;align-items:center;gap:12px;text-align:center;font-size:14px;padding:4px 0}
+.draftRow:first-child{margin-bottom:5px}
+.draftRow>b:first-child{color:#ff897f;text-align:left}
+.draftRow>b:last-child{color:#74e5aa;text-align:right}
+.draftMeter{display:flex;align-items:center;gap:12px;font-size:13px}
+.draftMeter:last-child{flex-direction:row-reverse}
+.draftMeter div{display:flex;gap:3px;flex:1}
+.draftMeter:first-child div{flex-direction:row-reverse}
+.draftMeter i{height:7px;border-radius:2px;flex:1;background:#ffffff14}
+.draftMeter .set{background:#ff897f}
+.draftMeter:last-child .set{background:#74e5aa}
+#composition small{display:block;color:#bcbac1;font-size:13px;margin-top:9px}
+#composition p{margin-top:7px;font-size:14px;color:#dedbe0}
+.draftPickTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#composition h3{margin:0;color:var(--text);font-size:18px}
+.draftItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.draftItems article{background:#0004;border:1px solid #ffffff14;border-radius:10px;padding:13px}
+.draftItems b{display:flex;align-items:center;gap:9px}
+.draftItems img{width:42px;border-radius:5px}
+@media(max-width:680px){
+ .draftBoard,.draftGear{padding:12px}
+ .draftRow{font-size:12px;grid-template-columns:1fr 96px 1fr;gap:4px}
+ .draftMeter{gap:4px;font-size:11px}
+ .draftItems{grid-template-columns:1fr}
+ .pf-personal .pf-formBar{flex:1 0 100%;order:5;max-width:none}
+ .pf-personal .pf-favorites{gap:6px}
+ .pf-personal .pf-favorites>span:first-child{width:100%}
+ .pf-personal .pf-form{gap:7px}
+}

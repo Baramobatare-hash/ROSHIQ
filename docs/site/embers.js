@@ -1,10 +1,6 @@
 (() => {
-  const toggle = document.querySelector('#motionToggle');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width: 720px)');
-  const preference = 'roshiq-site-motion';
-  let enabled = true;
-  try { enabled = localStorage.getItem(preference) !== 'off'; } catch {}
   const observer = new IntersectionObserver(entries => {
     for (const {target,isIntersecting} of entries)
       target.firstChild.classList.toggle('active',isIntersecting);
@@ -12,8 +8,7 @@
   function render() {
     observer.disconnect();
     document.querySelectorAll('.atmosphere').forEach(el => el.remove());
-    toggle.setAttribute('aria-pressed',String(enabled));
-    if (!enabled || reduced.matches || document.hidden) return;
+    if (reduced.matches || document.hidden) return;
     for (const section of document.querySelectorAll('.hero, .midfield, .final')) {
       const middle = section.classList.contains('midfield');
       const layer = document.createElement('div');
@@ -34,11 +29,6 @@
       observer.observe(layer);
     }
   }
-  toggle.addEventListener('click',()=>{
-    enabled = !enabled;
-    try { localStorage.setItem(preference,enabled?'on':'off'); } catch {}
-    render();
-  });
   reduced.addEventListener('change',render);
   mobile.addEventListener('change',render);
   document.addEventListener('visibilitychange',render);

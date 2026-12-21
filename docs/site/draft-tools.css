@@ -1,0 +1,18 @@
+#draftPanel .actions{gap:10px;margin:16px 0 22px}
+#draftPanel .actions #summary{font-size:14px;margin:0;flex:1 1 250px}
+#draftPanel .draftTools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#draftPanel .draftTools button{font-size:13px;line-height:1.25;min-height:38px;padding:9px 12px;white-space:normal}
+#draftPanel .draftTools button:disabled{opacity:.46;cursor:default}
+#draftPanel #copyDraft:not(:disabled),#draftPanel #swapHero{background:#ff893910;color:var(--lime);border-color:#ff89394d}
+#draftMessage:not(:empty){display:block;flex-basis:100%;color:var(--lime);font-size:14px}
+#draftMessage:empty,#shareField[hidden]{display:none}
+#draftPanel #shareField{width:100%;font-size:14px}
+#draftPanel .draftPickTitle>.draftTools{margin-left:auto}
+#myGame a.pf-draftLink,#out a.pf-draftLink{display:inline-flex;align-items:center;text-decoration:none;color:#ff9c55;font-size:13px;font-weight:700;line-height:1.4;padding:5px 0;margin-top:5px}
+#myGame a.pf-draftLink:hover,#out a.pf-draftLink:hover{text-decoration:underline}
+@media(max-width:600px){
+ #draftPanel .actions .draftTools{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ #draftPanel .draftPickTitle>.draftTools{margin:0}
+ #draftPanel .draftTools button{padding:9px}
+}
+.draftItems b a{color:inherit;text-decoration:none}.draftItems b a:is(:hover,:focus-visible){color:var(--lime)}

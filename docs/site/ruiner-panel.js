@@ -24,9 +24,13 @@
 
   const EN = () => document.documentElement.lang === 'en';
   let lib = null, names = null, cache = new Map(), run = 0;
-  async function loadLib() {
+  let pendingLib;
+  function loadLib() {
+    return pendingLib ??= buildLib().catch(e=>{pendingLib=null;throw e});
+  }
+  async function buildLib() {
     if (lib) return lib;
-    const [src, hs] = await Promise.all([fetch('/app/deep.js?v=5').then(r => r.text()), fetch('https://api.opendota.com/api/constants/heroes').then(r => r.json()).catch(() => null)]);
+    const [src, hs] = await Promise.all([fetch('/app/deep.js?v=review1').then(r => r.text()), fetch('https://api.opendota.com/api/constants/heroes').then(r => r.json()).catch(() => null)]);
     names = {};
     if (hs) for (const k in hs) names[hs[k].id] = { name: hs[k].localized_name, npc: hs[k].name };
     // T, EN, LOCALE, esc, clock, nf, heroName, heroes, get — те же помощники, что на странице разбора
@@ -47,10 +51,12 @@
     if (!cache.has(id)) {
       const p = fetch('https://api.opendota.com/api/matches/' + id, { signal: AbortSignal.timeout(15000) })
         .then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
-      p.catch(() => cache.delete(id)); cache.set(id, p);
+      p.catch(() => {if(cache.get(id)===p)cache.delete(id)}); cache.set(id, p);
+      if(cache.size>6)cache.delete(cache.keys().next().value);
     }
     return cache.get(id);
   }
+  window.reviewMatchData=id=>getMatch(String(id));
   async function show() {
     const href = detail.getAttribute('href') || '', mm = href.match(/match=(\d+)/), ss = href.match(/slot=(\d+)/);
     if (!mm) { box.hidden = true; return; }
@@ -91,7 +97,7 @@
     document.head.appendChild(st);
     const sum = document.createElement('div'); sum.id = 'rqStreak'; sum.hidden = true; rowsBox.before(sum);
     const times = n => { const a = n % 10, b = n % 100; return (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 'раза' : 'раз'; };
-    let queue = [], busy = 0, pass = 0;
+    const queue = new Set(); let busy = false;
     function verdict(row) { const v = saved[row.dataset.match]; return v && v[3] === +row.dataset.slot ? v : null; }
     function badge(row, v) {
       const b = row.querySelector('span b'); if (!b) return;
@@ -101,20 +107,25 @@
       else if (v[0] === slot) { const i = document.createElement('i'); i.className = 'rqb mvp'; i.textContent = 'MVP'; i.title = en ? 'MVP of your team' : 'MVP твоей команды в этом матче'; b.append(i); }
     }
     function summary() {
-      const rows = [...rowsBox.querySelectorAll('[data-match]')], en = EN();
+      const rows = [...rowsBox.querySelectorAll('[data-match][data-fresh=true]')], en = EN();
       if (!rows.length) { sum.hidden = true; return; }
       const done = rows.map(verdict).filter(Boolean), slots = rows.filter(r => verdict(r));
       const mvp = slots.filter(r => verdict(r)[0] === +r.dataset.slot).length, ru = slots.filter(r => verdict(r)[1] === +r.dataset.slot).length;
-      const wait = rows.length - done.length;
-      sum.hidden = false;
-      sum.innerHTML = (wait ? (en ? `<span>Checked <b>${done.length}</b> of ${rows.length}:</span>` : `<span>Проверено <b>${done.length}</b> из ${rows.length}:</span>`) : en ? `<span>Last <b>${done.length}</b> ${done.length === 1 ? 'match' : 'matches'}:</span>` : `<span>За последние <b>${done.length}</b> ${done.length % 10 === 1 && done.length % 100 !== 11 ? 'матч' : (done.length % 10 >= 2 && done.length % 10 <= 4 && (done.length % 100 < 12 || done.length % 100 > 14)) ? 'матча' : 'матчей'}:</span>`)
+      const wait = busy || queue.size;
+      sum.hidden = !done.length && !wait;
+      sum.innerHTML = '<span>'+(en?'Checked ':'Проверено ')+'<b>'+done.length+'</b>'+(en?' of ':' из ')+rows.length+'</span>'
         + `<span class="n mvp"><i>MVP</i><b>${mvp}</b>${en ? '' : ' ' + times(mvp)}</span><span class="n ru"><i>${en ? 'RUINER' : 'РУИНЕР'}</i><b>${ru}</b>${en ? '' : ' ' + times(ru)}</span>`
         + (wait ? `<span>${en ? 'checking…' : 'проверяю…'}</span>` : '');
     }
-    async function work(n) {
-      while (queue.length && n === pass) {
-        const row = queue.shift(), id = row.dataset.match, slot = +row.dataset.slot;
-        if (verdict(row)) continue;
+    async function work() {
+      if (busy || document.hidden) return;
+      busy = true;
+      while (queue.size && !document.hidden) {
+        const row = queue.values().next().value;
+        queue.delete(row);
+        if (!row.isConnected || verdict(row)) continue;
+        const id = row.dataset.match, slot = +row.dataset.slot;
+        summary();
         try {
           const [L, m] = await Promise.all([loadLib().then(f => f(EN())), getMatch(id)]);
           const me = (m.players || []).find(p => p.player_slot === slot);
@@ -124,19 +135,30 @@
             keep();
           }
         } catch (e) { }
-        if (n !== pass) return;
+
         for (const r of rowsBox.querySelectorAll(`[data-match="${id}"]`)) { const v = verdict(r); if (v) badge(r, v); }
         summary();
-        await new Promise(r => setTimeout(r, 400));   // OpenDota без ключа: не больше ~60 запросов в минуту
+        await new Promise(r => setTimeout(r, 1100));
       }
-    }
-    function annotate() {
-      const rows = [...rowsBox.querySelectorAll('[data-match]')];
-      pass++; queue = [];
-      for (const r of rows) { const v = verdict(r); if (v) badge(r, v); else queue.push(r); }
+      busy=false;
       summary();
-      if (queue.length) { const n = pass; work(n); work(n); }
     }
+    const near = new IntersectionObserver(entries=>{
+      for(const {target,isIntersecting} of entries){
+        if(isIntersecting && target.isConnected && !verdict(target))queue.add(target);
+        else queue.delete(target);
+      }
+      work();
+    },{rootMargin:'160px 0px'});
+    function annotate() {
+      near.disconnect();queue.clear();
+      for(const row of rowsBox.querySelectorAll('[data-match][data-fresh=true]')){
+        const v=verdict(row);
+        if(v)badge(row,v);else near.observe(row);
+      }
+      summary();
+    }
+    document.addEventListener('visibilitychange',work);
     new MutationObserver(annotate).observe(rowsBox, { childList: true });
     document.addEventListener('langchange', annotate);
     if (rowsBox.children.length) annotate();

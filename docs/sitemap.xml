@@ -2,47 +2,50 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://roshiq.ru/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://roshiq.ru/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://roshiq.ru/?lang=en"/>
   </url>
   <url>
     <loc>https://roshiq.ru/?lang=en</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://roshiq.ru/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://roshiq.ru/?lang=en"/>
   </url>
   <url>
     <loc>https://roshiq.ru/help.html</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://roshiq.ru/help.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://roshiq.ru/help.html?lang=en"/>
   </url>
   <url>
     <loc>https://roshiq.ru/help.html?lang=en</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://roshiq.ru/help.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://roshiq.ru/help.html?lang=en"/>
   </url>
   <url>
     <loc>https://roshiq.ru/transparency.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://roshiq.ru/transparency.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://roshiq.ru/transparency.html?lang=en"/>
   </url>
   <url>
     <loc>https://roshiq.ru/transparency.html?lang=en</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <xhtml:link rel="alternate" hreflang="ru" href="https://roshiq.ru/transparency.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://roshiq.ru/transparency.html?lang=en"/>
   </url>
   <url>
     <loc>https://roshiq.ru/contest.html</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url><loc>https://roshiq.ru/meta.html</loc></url>
 <url><loc>https://roshiq.ru/heroes/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
 <url><loc>https://roshiq.ru/matches/</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>
 <url><loc>https://roshiq.ru/app/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
 <url><loc>https://roshiq.ru/compare.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url><url><loc>https://roshiq.ru/player.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://roshiq.ru/year/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://roshiq.ru/party/</loc></url>
+  <url><loc>https://roshiq.ru/patches/</loc></url>
 </urlset>

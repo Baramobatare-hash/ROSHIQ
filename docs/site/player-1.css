@@ -38,13 +38,13 @@
 @media(prefers-reduced-motion:no-preference){
  @view-transition{navigation:auto}
  ::view-transition-old(root){animation-duration:.13s}::view-transition-new(root){animation-duration:.22s}
- html:has(#motionToggle[aria-pressed=false])::view-transition-group(*),html:has(#motionToggle[aria-pressed=false])::view-transition-old(*),html:has(#motionToggle[aria-pressed=false])::view-transition-new(*){animation:none!important}
- html:has(#motionToggle[aria-pressed=true]) :is(#myGame,.pf-metrics strong,#metrics>div,.pf-panel,.pane:not([hidden]),.pf-match,#pointText,.feature){animation:pf-enter .3s ease-out both}
- html:has(#motionToggle[aria-pressed=true]) .pf-loading{animation:pf-shine 1.4s linear infinite}
- html:has(#motionToggle[aria-pressed=true]) :is(.pf-match,.pf-btn,.heroPaths a,.feature,.statRow img,.game img,.slot img){transition:transform .2s ease,border-color .2s,box-shadow .2s}
+
+ html :is(#myGame,.pf-metrics strong,#metrics>div,.pf-panel,.pane:not([hidden]),.pf-match,#pointText,.feature){animation:pf-enter .3s ease-out both}
+ html .pf-loading{animation:pf-shine 1.4s linear infinite}
+ html :is(.pf-match,.pf-btn,.heroPaths a,.feature,.statRow img,.game img,.slot img){transition:transform .2s ease,border-color .2s,box-shadow .2s}
  @media(hover:hover){
- html:has(#motionToggle[aria-pressed=true]) :is(.pf-match,.pf-btn,.heroPaths a,.feature):hover{transform:translateY(-3px)}
- html:has(#motionToggle[aria-pressed=true]) :is(.statRow,.game,.slot):hover img{transform:scale(1.08)}
+ html :is(.pf-match,.pf-btn,.heroPaths a,.feature):hover{transform:translateY(-3px)}
+ html :is(.statRow,.game,.slot):hover img{transform:scale(1.08)}
  }
 }
 .pf-dialog button{position:static;width:auto;height:auto}.pf-dialog .pf-close{flex:none}.pf-dialog .pf-tabs button{border-radius:9px}.pf-dialog:not([open]){display:none}.pf-metrics strong{display:inline-block}

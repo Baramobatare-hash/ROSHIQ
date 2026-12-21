@@ -37,7 +37,7 @@
   if(!raw)return null;
   try{
    const url=new URL(raw,location.href);
-   if(url.origin!==location.origin||!/^\/(?:index\.html|account\.html|contest\.html|help\.html|transparency\.html|meta\.html|app\/(?:index\.html)?)?$/.test(url.pathname))return null;
+   if(url.origin!==location.origin||!/^\/(?:(?:index|account|contest|help|transparency|meta|player|compare)\.html|(?:app|matches|party|patches|heroes|items)\/(?:index\.html|[a-z0-9-]+\/)?)?$/.test(url.pathname))return null;
    url.searchParams.delete('login');url.searchParams.delete('reason');
    return url;
   }catch{return null}

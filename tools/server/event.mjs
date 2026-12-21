@@ -1,3 +1,5 @@
+import {teamStore} from './teams.mjs';
+import {lobby} from './party.mjs';
 import http from 'node:http';
 import {randomBytes,createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,renameSync,existsSync} from 'node:fs';
@@ -51,21 +53,25 @@ function contestRequest(body){
  })
 }
 
+const followedTeams=teamStore(file,site);
+const party=lobby(file.replace(/[^/]*$/,'parties.json'),profile,site);
 http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','private, no-store');res.setHeader('Referrer-Policy','no-referrer');
  res.setHeader('X-Content-Type-Options','nosniff');
  const send=(n,value)=>{res.writeHead(n,{'Content-Type':'application/json'});res.end(JSON.stringify(value))};
  const go=(url,c)=>{if(c)res.setHeader('Set-Cookie',c);res.writeHead(303,{Location:url});res.end()};
- let cabinet=false; const fail=reason=>{
+ let cabinet=false,partyLogin=false,yearLogin=false; const fail=reason=>{
   console.info('steam-auth',reason);
   const code=encodeURIComponent(reason);
-  return go(cabinet?'/account.html?login=failed&reason='+code:'/contest.html?login=failed&reason='+code+'#list');
+  return go(yearLogin?'/year/?login=failed':partyLogin?'/party/?login=failed':cabinet?'/account.html?login=failed&reason='+code:'/contest.html?login=failed&reason='+code+'#list');
  };
  try{
  const u=new URL(req.url,site),path=u.pathname.slice('/event-api/'.length),q=u.searchParams;
  const key=hash(req.headers.cookie?.match(/(?:^|; *)__Host-roshiqEvent=([a-f0-9]{64})(?:;|$)/)?.[1]),raw=req.headers.cookie?.match(/(?:^|; *)__Host-roshiqEvent=([a-f0-9]{64})(?:;|$)/)?.[1];
  const s=key?sessions.get(key):undefined,id=s?.until>Date.now()?s.id:null;
  if(id&&s.until-Date.now()<TTL-DAY){s.until=Date.now()+TTL;res.setHeader('Set-Cookie',cookie(raw,TTL/1000));saveSessions()}
+ if(path==='teams')return await followedTeams(req,id,()=>!!id&&sessions.get(key)===s&&s.until>Date.now(),send);
+ if(path==='party')return await party(req,id,()=>!!id&&sessions.get(key)===s&&s.until>Date.now(),send);
  if(req.method==='GET'){
  if(path==='account'){
   if(!id)return send(401,{});
@@ -74,17 +80,17 @@ http.createServer(async(req,res)=>{
  if(path==='summary')return send(200,snapshot(id));
  if(path==='login'){
   // Already signed in: never replace the session cookie (browsers may prefetch or preload this link).
-  if(id)return go(q.get('next')==='account'?'/account.html':'/contest.html#list');
+  if(id)return go(q.get('next')==='year'?'/year/':q.get('next')==='party'?'/party/':q.get('next')==='account'?'/account.html':'/contest.html#list');
   if(/prefetch|prerender/i.test(String(req.headers['sec-purpose']||req.headers.purpose||'')))return send(204,{});
   if(sessions.size>10000)return send(429,{});
   const k=token(),state=token(),ret=site+'/event-api/return/'+state;
-  sessions.set(hash(k),{until:Date.now()+600000,ret,cabinet:q.get('next')==='account'});
+  sessions.set(hash(k),{until:Date.now()+600000,ret,year:q.get('next')==='year',party:q.get('next')==='party',cabinet:q.get('next')==='account'});
   const v=new URL(steam);
   for(const [field,val] of Object.entries({ns,mode:'checkid_setup',identity:ns+'/identifier_select',claimed_id:ns+'/identifier_select',return_to:ret,realm:site+'/'}))v.searchParams.set('openid.'+field,val);
   return go(v.href,cookie(k,600));
  }
  if(path==='return'||/^return\/[a-f0-9]{64}$/.test(path)){
-  cabinet=!!s?.cabinet;
+  cabinet=!!s?.cabinet;partyLogin=!!s?.party;yearLogin=!!s?.year;
   const get=k=>q.get('openid.'+k),claim=get('claimed_id'),m=claim?.match(/^https:\/\/steamcommunity\.com\/openid\/id\/(7656\d{13})$/);
   if(!s?.ret||s.until<Date.now())return fail('session');
   if(get('mode')==='cancel')return fail('cancel');
@@ -117,7 +123,7 @@ http.createServer(async(req,res)=>{
   if(acc<=0||acc>4294967295n)return fail('account');
   console.info('steam-auth','ok');
   const k=token();sessions.set(hash(k),{id:String(acc),until:Date.now()+TTL});saveSessions();
-  return go(cabinet?'/account.html':'/contest.html#list',cookie(k,TTL/1000));
+  return go(yearLogin?'/year/':partyLogin?'/party/':cabinet?'/account.html':'/contest.html#list',cookie(k,TTL/1000));
  }
  }
  if(req.method==='POST'&&req.headers.origin===site&&req.headers['x-event']==='1'&&id){

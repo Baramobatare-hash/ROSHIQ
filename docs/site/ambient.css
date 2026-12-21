@@ -24,10 +24,10 @@
  100%{opacity:0;transform:translate3d(var(--drift),-145px,0) rotate(42deg)}
 }
 @keyframes glowDrift{from{opacity:.35;transform:translateY(14%)}to{opacity:1;transform:translateY(-24%)}}
-#motionToggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;padding:9px 10px}
-#motionToggle:after{content:"";width:24px;height:14px;border-radius:10px;background:radial-gradient(circle at 7px 50%,white 4px,transparent 5px),#45474c}
-#motionToggle[aria-pressed=true]:after{background:radial-gradient(circle at 17px 50%,#131415 4px,transparent 5px),var(--lime)}
-@media(prefers-reduced-motion:reduce){.atmosphere,#motionToggle{display:none}}
+
+
+
+@media(prefers-reduced-motion:reduce){.atmosphere{display:none}}
 .hero{position:relative;isolation:isolate;background:linear-gradient(0deg,var(--ink),transparent 52%),linear-gradient(90deg,#080a0eef 0%,#080a0ec9 38%,#080a0e46 90%),url(dota-heroes.jpg) center var(--focus,38%)/cover no-repeat}
 .eyebrow{display:flex;align-items:center;gap:12px;color:var(--lime);font:750 11px/1.5 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin:0 0 16px}
 .eyebrow:before{content:"";width:28px;height:2px;background:linear-gradient(90deg,currentColor 65%,transparent 65% 77%,currentColor 77%)}

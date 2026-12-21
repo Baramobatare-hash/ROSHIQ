@@ -10,12 +10,14 @@
   let names = {}, slugs = {}, found = null, prof = null, run = 0;
 
   const rank = (t, lb) => { if (!t) return ''; const m = Math.floor(t / 10) - 1, s = t % 10; const n = (EN() ? RANKS_EN : RANKS)[m]; return n ? n + (m === 7 ? (lb ? ' #' + lb : '') : s ? ' ' + 'I II III IV V'.split(' ')[s - 1] : '') : ''; };
-  const img = id => id && id !== 150 ? `/site/portraits/${id}.png` : '/site/logo-orange.png';
+  const img = id => id ? `/site/portraits/${id}.png` : '/site/logo-orange.png';
   const hn = id => names[id] || '#' + id;
   const win = g => (g.player_slot < 128) === g.radiant_win;
-  const av = (src, name) => src && AV.test(src) ? `<img class="av" src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<span class="av">${esc((Array.from(name || '?')[0] || '?').toUpperCase())}</span>`;
+  const av = (src, name) => src && AV.test(src) ? `<img class="av" data-l="${esc((Array.from(name || '?')[0] || '?').toUpperCase())}" src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<span class="av">${esc((Array.from(name || '?')[0] || '?').toUpperCase())}</span>`;
   const ago = ts => { if (!ts) return ''; const d = Math.floor((Date.now() / 1000 - ts) / 86400); if (d < 1) return T('сегодня', 'today'); if (d < 2) return T('вчера', 'yesterday'); if (d < 31) return T(d + ' дн. назад', d + ' days ago'); return new Date(ts * 1000).toLocaleDateString(EN() ? 'en-GB' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); };
   const dur = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+  document.addEventListener('error', e => { const i = e.target; if (!i.matches || !i.matches('img.av')) return; const s = document.createElement('span'); s.className = 'av'; s.textContent = i.dataset.l || '?'; i.replaceWith(s); }, true);
 
   function parseAccount(t) {
     t = (t || '').trim(); if (!t) return null;
@@ -50,7 +52,7 @@
     const share = location.origin + '/player.html?id=' + id;
     let html = `<div class="cbox"><div class="ph">${av(p.profile && p.profile.avatarfull, name)}<div><h2>${esc(name)}</h2><small>${esc(r || T('Ранг скрыт или неизвестен', 'Rank hidden or unknown'))} · ID ${id}${rows[0] ? ' · ' + T('последняя игра ', 'last game ') + ago(rows[0].start_time) : ''}</small></div></div>
 <div class="kp"><div><b>${total ? total.toLocaleString(EN() ? 'en-GB' : 'ru-RU') : '—'}</b><small>${T('матчей всего', 'matches total')}</small></div><div><b class="${wr >= 50 ? 'g' : ''}">${wr == null ? '—' : wr + '%'}</b><small>${T('винрейт за всё время', 'all-time win rate')}</small></div><div><b class="${r20 >= 50 ? 'g' : ''}">${r20 == null ? '—' : r20 + '%'}</b><small>${T(`побед в последних ${rows.length}`, `wins in last ${rows.length}`)}</small></div><div><b>${kda}</b><small>${T('KDA в последних матчах', 'KDA in recent games')}</small></div></div>
-<div class="pacts"><a class="btn" href="/compare.html?b=${id}${EN() ? '&lang=en' : ''}">${T('Сравнить со мной', 'Compare with me')}</a><a class="btn ghost" href="https://www.dotabuff.com/players/${id}" target="_blank" rel="noopener">Dotabuff</a><button class="btn ghost" type="button" id="copyP">${T('Скопировать ссылку', 'Copy link')}</button></div></div>`;
+<div class="pacts"><a class="btn" href="/compare.html?b=${id}${EN() ? '&lang=en' : ''}">${T('Сравнить со мной', 'Compare with me')}</a><a class="btn ghost" href="/year/?id=${id}${EN() ? '&lang=en' : ''}">${T('Итоги года', 'Year in review')}</a><a class="btn ghost" href="https://www.dotabuff.com/players/${id}" target="_blank" rel="noopener">Dotabuff</a><button class="btn ghost" type="button" id="copyP">${T('Скопировать ссылку', 'Copy link')}</button></div></div>`;
     if (heroes.length) html += `<div class="cbox"><h2>${T('Любимые герои', 'Favourite heroes')}</h2><div class="ph-heroes">` + heroes.map(h => {
       const s = slugs[h.hero_id], inner = `<img src="${img(h.hero_id)}" alt="" loading="lazy"><span><b>${esc(hn(h.hero_id))}</b><small>${T(`${h.games} игр · ${Math.round(100 * h.win / h.games)}% побед`, `${h.games} games · ${Math.round(100 * h.win / h.games)}% wins`)}</small></span>`;
       return s ? `<a class="ch" href="/heroes/${s}/">${inner}</a>` : `<div class="ch">${inner}</div>`;

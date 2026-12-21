@@ -86,9 +86,9 @@ body.inner.meta{--focus:33%;margin:0;font-size:17px;color:var(--text)}
  #enemies,#friends{gap:5px}.meta .self{font-size:12px}.items small{width:100%}
 }
 @media(max-width:440px){.picker{grid-template-columns:repeat(3,minmax(0,1fr))}.meta #head,.meta .statRow{grid-template-columns:26px minmax(0,1fr) 67px 54px;gap:4px}.name img{width:34px;height:29px}.name b{overflow-wrap:anywhere}.meta .statRow{font-size:12px}.meta .feature{gap:7px;padding:9px}.feature strong,.feature b{font-size:14px}.meta select,.meta input{font-size:13px;padding:10px}}
-@media(prefers-reduced-motion:no-preference){html:has(#motionToggle[aria-pressed=true]) .feature:hover,html:has(#motionToggle[aria-pressed=true]) .picker button:not(:disabled):hover{transform:translateY(-3px)}.meta:has(#motionToggle[aria-pressed=true]) .picks article{animation:arrive .24s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(6px)}}}
+@media(prefers-reduced-motion:no-preference){html .feature:hover,html .picker button:not(:disabled):hover{transform:translateY(-3px)}.meta .picks article{animation:arrive .24s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(6px)}}}
 @media(prefers-reduced-motion:reduce){.feature img{transition:none}.feature:hover img{transform:none}}
 
 @media(max-width:760px){.meta #positions{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible;padding:0}.meta #positions button{white-space:normal;padding:7px 3px;min-height:44px;line-height:1.2;font-size:12px}.meta .tools input,.meta .tools select{padding-inline:9px}.meta #head button{font-size:11px}.meta .name img{flex-shrink:0}}
 @media(max-width:370px){.meta #positions button{font-size:11px}.meta .statRow .name img{display:none}.meta .feature img{width:21%}.meta .feature strong{font-size:13px}}
-html:has(#motionToggle[aria-pressed=false]) .feature:hover img{transform:none}
+

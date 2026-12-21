@@ -36,7 +36,7 @@
 .contest #list .earned summary:before{content:'✓';color:#101511;background:var(--good);font-size:22px}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes floatCup{50%{transform:translateY(-5px);filter:drop-shadow(0 0 18px #ffad4480)}}
-html:has(#motionToggle[aria-pressed=false]) .prize:before,html:has(#motionToggle[aria-pressed=false]) .prize svg{animation:none}
+
 @media(prefers-reduced-motion:reduce){.prize:before,.prize svg{animation:none}}
 @media(max-width:960px){.arenaGrid,.eventSplit{grid-template-columns:1fr;gap:28px}.contest .page-h{padding:40px 0 0}.prize{padding:18px}.prize svg{width:74px}.timer{margin-top:12px;padding-top:10px}.counters{margin-top:14px;padding:16px;gap:12px;flex-wrap:wrap}.counters>div{display:grid;gap:0}.counters span,.counters a{font-size:13px}.counters b{font-size:24px}}
 @media(max-width:520px){.contest .hero h1{font-size:clamp(36px,10vw,50px)}.counters{justify-content:space-between}.eventSplit aside,.player{padding:18px}.dates{font-size:13px}.contest #list summary{padding:14px}.player .btn{width:100%}}

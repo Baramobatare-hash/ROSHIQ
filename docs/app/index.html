@@ -1,18 +1,19 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-bg="black" data-acc="orange">
 <head>
-<script src="/site/net.js?v=1"></script>
+<script src="/site/net.js?v=d22"></script>
 <script>if(location.hostname.endsWith("github.io"))location.replace("https://roshiq.ru"+location.pathname.replace(/^\/ROSHIQ/,"")+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-en="Dota 2 match review: ruiner, MVP and mistakes — ROSHIQ">Разбор матча Dota 2: руинер, MVP и ошибки — ROSHIQ</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="ROSHIQ"><meta property="og:title" content="Разбор матча Dota 2: руинер, MVP и ошибки · ROSHIQ"><meta property="og:description" content="Вставь ID матча: кто MVP и руинер, оценка по фазам, тайминги предметов и перевес по золоту."><meta property="og:url" content="https://roshiq.ru/app/"><meta property="og:image" content="https://roshiq.ru/site/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" data-en="Paste a Dota 2 match ID or link: the ruiner and MVP of your team, comparison with the hero norm, item timings and gold advantage. Free, nothing to install." content="Вставь ID или ссылку на матч Dota 2: руинер и MVP твоей команды, сравнение с нормой героя, тайминги предметов и перевес по золоту. Бесплатно, без установки.">
 <link rel="canonical" href="https://roshiq.ru/app/">
 <link rel="icon" href="../site/favicon.png">
 
 
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 :root{--ink:#0B0B0A;--panel:#151413;--panel2:#1D1B19;--line:#2A2724;--text:#F2F0EC;--grey:#A9A6A2;--faint:#6E6A66;--acc:#FF8A3D;--bad:#FF6B57;--good:#7BD88F}
 *{box-sizing:border-box}
@@ -135,11 +136,11 @@ body.has-result .hero h1{font-size:clamp(22px,3vw,30px)}
 .top3 a.ru i{background:var(--bad);color:#1a0603}.top3 a.mvp i{background:var(--good);color:#06130a}
 .scWrap img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
 </style>
-<script>try{var a=localStorage.getItem('roshiq-site-acc'),g=localStorage.getItem('roshiq-site-bg');if(a)document.documentElement.dataset.acc=a;if(g)document.documentElement.dataset.bg=g}catch(e){}</script>
+
 <link rel="preload" as="image" href="../site/dota-heroes.jpg">
-<link rel="stylesheet" href="../site/ambient.css?v=1">
-<link rel="stylesheet" href="../site/review.css?v=2">
-<link rel="stylesheet" href="../site/account-nav.css?v=6">
+<link rel="stylesheet" href="../site/ambient.css?v=rq20f">
+<link rel="stylesheet" href="../site/review.css?v=rq20f">
+<link rel="stylesheet" href="../site/account-nav.css?v=rq20f">
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
 if((location.hostname==='baramobatare-hash.github.io'||location.hostname==='roshiq.ru'||location.hostname==='www.roshiq.ru')){
@@ -154,14 +155,20 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114137127" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
-</head>
+<link rel="stylesheet" href="/site/web-20.css?v=rq20f"><link rel="stylesheet" href="/site/sections-nav.css?v=1"><link rel="stylesheet" href="/site/polish.css?v=d22"><link rel="stylesheet" href="/site/draft-tools.css?v=1"><style>.reviewFocus small{color:var(--soft);font-size:13px}.reviewFocus h2{margin-top:7px}.reviewFocus p.verdict{margin:11px 0;line-height:1.55}.reviewFocus p b:not(:empty){margin-right:5px}.reviewFocus .reviewGood b{color:#79d9a5}.reviewFocus .reviewGoal{background:#ff893d0d;border-left:3px solid var(--lime);padding:12px 15px;border-radius:4px 10px 10px 4px}.reviewFocus .reviewGoal b{color:var(--lime)}</style></head>
 <body>
-<nav class="reviewNav"><div class="frame">
-<a class="brand" href="../"><img src="../site/logo-orange.png" alt="" width="32" height="32">ROSHIQ</a>
-<div class="rnLinks"><a href="/meta.html" data-en="Meta">Мета</a><a href="/meta.html#draft" data-en="Counter picks">Контрпики</a><a href="/heroes/" data-en="Heroes">Герои</a><a href="/items/" data-en="Items">Предметы</a><a href="/matches/" data-en="Matches">Матчи</a><a href="/app/" aria-current="page" data-en="Match review">Разбор матча</a><a href="/contest.html" data-en="Contest">Конкурс</a><a href="/help.html" data-en="Help">Помощь</a></div>
-<a class="back" href="../" data-en="Home">На главную</a>
-<button class="bgb" id="motionToggle" type="button" aria-pressed="true" data-en="Animation">Анимация</button>
-<a class="steamEntry" href="/event-api/login?next=account" aria-label="Войти через Steam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 0A12 12 0 0 0 .02 11.3l6.44 2.67a3.4 3.4 0 0 1 2.07-.69l2.87-4.16v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.1 2.94a3.43 3.43 0 0 1-6.8.68L.33 15.3A12 12 0 1 0 12 0ZM7.1 18.46l-1.39-.57a2.61 2.61 0 1 0 1.43-3.42l1.44.6a1.84 1.84 0 0 1-1.48 3.39Zm5.82-9.4a3.02 3.02 0 1 0 6.04 0 3.02 3.02 0 0 0-6.04 0Zm.76 0a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 1 1-4.52 0Z" fill-rule="evenodd"/></svg><span class="wideLabel">Войти через Steam</span><span class="shortLabel">Войти</span></a></div></nav>
+<nav id="rqNav" class="nav" aria-label="Главное меню">
+  <div class="rqBar">
+    <a class="rqBrand" href="/" aria-label="ROSHIQ — на главную"><img class="lg" src="/site/logo-orange.png" alt="" width="28" height="28"><span>ROSHIQ</span></a>
+    <button class="rqToggle" type="button" id="webMenu" aria-expanded="false" aria-controls="navLinks"><svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1.4"/><rect x="2" y="12" width="6" height="6" rx="1.4"/><rect x="12" y="2" width="6" height="6" rx="1.4"/><rect x="12" y="12" width="6" height="6" rx="1.4"/></svg><span data-en="All sections">Все разделы</span></button>
+    <div class="rqList" id="navLinks">
+<a href="/app/"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l5-6 4 3 5-8"/></svg><span data-en="Match review">Разбор матча</span></a><a href="/meta.html"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9h4v11zm6 0V4h4v16zm6 0v-8h4v8z"/></svg><span data-en="Meta">Мета</span></a><a href="/meta.html#draft"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l4 1 13 16M21 3l-4 1L4 20M3 14l6 6m6 0 6-6"/></svg><span data-en="Counterpicks">Контрпики</span></a>
+<a href="/heroes/"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17V9q8-13 16 0v8l-5 4v-8l4-3-7 2-7-2 4 3v8z"/></svg><span data-en="Heroes">Герои</span></a><a href="/items/"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/></svg><span data-en="Items">Предметы</span></a><a href="/matches/"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M10 9l5 3-5 3z"/></svg><span data-en="Matches">Матчи</span></a>
+<a href="/party/"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 6 0 0 1 14 0v3m0-18q7 4 0 8m2 2q5 2 4 8"/></svg><span data-en="Find a party">Поиск пати</span></a><a href="/patches/"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h5"/></svg><span data-en="Patches">Патчи</span></a><a class="aux firstAux" href="/contest.html"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 2v6m-5 1h10"/></svg><span data-en="Contest">Конкурс</span></a><a class="aux" href="/help.html"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3v.1"/></svg><span data-en="Help">Помощь</span></a></div>
+    <div class="rqTools"><a class="helpTop" href="/help.html" data-en="Help">Помощь</a>
+      <button class="lang" type="button" id="lang" aria-label="Switch to English">EN</button><a class="winNav" title="Скачать для Windows" href="https://github.com/Baramobatare-hash/ROSHIQ/releases/latest" data-goal="download"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg><span data-en="Download for Windows">Скачать для Windows</span></a><a class="steamEntry" href="/event-api/login?next=account" aria-label="Войти через Steam"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 0A12 12 0 0 0 .02 11.3l6.44 2.67a3.4 3.4 0 0 1 2.07-.69l2.87-4.16v-.06a4.54 4.54 0 1 1 4.54 4.54h-.1l-4.1 2.94a3.43 3.43 0 0 1-6.8.68L.33 15.3A12 12 0 1 0 12 0ZM7.1 18.46l-1.39-.57a2.61 2.61 0 1 0 1.43-3.42l1.44.6a1.84 1.84 0 0 1-1.48 3.39Zm5.82-9.4a3.02 3.02 0 1 0 6.04 0 3.02 3.02 0 0 0-6.04 0Zm.76 0a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 1 1-4.52 0Z" fill-rule="evenodd"/></svg><span class="wideLabel">Войти через Steam</span><span class="shortLabel">Войти</span></a></div>
+  </div>
+</nav>
 <main>
 <div class="hero"><div class="frame returnRow"><a class="returnLink" href="/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Back">Назад</span></a></div><div class="frame">
 <div class="eyebrow" data-en="Dota 2 match review">Разбор матча Dota 2</div>
@@ -179,26 +186,26 @@ ym(114137127, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLa
   </form>
   <p class="hint" id="hint">Например 9086076880 или dotabuff.com/matches/9086076880</p>
   </div></div></div>
-  <div class="midfield"><div class="frame"><div id="recent"></div><div id="out" aria-live="polite"></div></div></div>
-  <footer class="final"><div class="frame" data-en="Data — <a href=&quot;https://www.opendota.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>OpenDota</a>. ROSHIQ is an independent project; Valve has not reviewed or endorsed it. We store nothing on a server: requests go from your browser straight to OpenDota (and, if you ask for an AI explanation, to the ROSHIQ AI server without your nickname or ID).">Данные — <a href="https://www.opendota.com" target="_blank" rel="noopener">OpenDota</a>. ROSHIQ — независимый проект, Valve его не проверяла и не одобряла. Мы ничего не сохраняем на сервере: запросы идут из твоего браузера напрямую в OpenDota.</div></footer>
+  <div class="midfield"><div class="frame"><div id="recent"></div><div id="out" aria-live="polite"></div><div class="webLinks reviewLinks"><a href="/party/" data-en="Find a party →">Найти пати →</a><a href="/#windows" data-en="In-game tips for Windows →">Подсказки в игре для Windows →</a></div></div></div>
+  <footer class="final"><div class="frame" data-en="Data — <a href=&quot;https://www.opendota.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>OpenDota</a>. ROSHIQ is an independent project; Valve has not reviewed or endorsed it. Requests go to OpenDota through the ROSHIQ server, which briefly keeps public responses so pages open faster (and, if you ask for an AI explanation, to the ROSHIQ AI server without your nickname or ID).">Данные — <a href="https://www.opendota.com" target="_blank" rel="noopener">OpenDota</a>. ROSHIQ — независимый проект, Valve его не проверяла и не одобряла. Запросы идут в OpenDota через сервер ROSHIQ: он ненадолго запоминает публичные ответы, чтобы страницы открывались быстрее.</div></footer>
 </main>
-<script>
+<script src="/site/review.js?v=1"></script><script>
 const API='https://api.opendota.com/api';
 const SITE='https://roshiq.ru/';
 // ИИ-объяснение: посредник на Cloudflare Workers (нейросеть Cloudflare Workers AI, без ключей на сайте и без установки моделей)
 const AI_URL='https://roshiq-ai.baramobatare.workers.dev/explain';
-const tg=window.Telegram&&window.Telegram.WebApp;
-// --- язык: ?lang=en|ru → выбор на сайте ROSHIQ → язык Telegram или браузера (русский для русского и соседних языков)
+
+// --- язык: ?lang=en|ru → выбор на сайте ROSHIQ → язык браузера (русский для русского и соседних языков)
 const LANG=(()=>{const q=(location.search.match(/[?&]lang=(en|ru)\b/)||[])[1];if(q)return q;
   try{const s=localStorage.getItem('roshiq-site-lang');if(s==='en'||s==='ru')return s}catch(e){}
   if(/bot|crawl|spider|slurp|yandex|google|bing|lighthouse/i.test(navigator.userAgent||''))return 'ru';
-  const ls=[(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.language_code)||'',...(navigator.languages||[navigator.language||''])].filter(Boolean);
+  const ls=[...(navigator.languages||[navigator.language||''])].filter(Boolean);
   if(!ls.length||ls.some(l=>/^(ru|uk|be|kk|ky|tg|uz|tk|hy|az|ka|mn)\b/i.test(l)))return 'ru';return 'en'})();
 const EN=LANG==='en',T=(ru,en)=>EN?en:ru,LOCALE=EN?'en-GB':'ru-RU';
 if(EN){document.documentElement.lang='en';
   document.querySelectorAll('[data-en]').forEach(el=>{if(el.tagName==='META')el.setAttribute('content',el.dataset.en);else el.innerHTML=el.dataset.en});
   document.querySelectorAll('[data-en-label]').forEach(el=>el.setAttribute('aria-label',el.dataset.enLabel))}
-try{if(tg&&tg.initData!==undefined){tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor('#0B0B0A');tg.setBackgroundColor&&tg.setBackgroundColor('#0B0B0A')}}catch(e){}
+
 const $=id=>document.getElementById(id), out=$('out');
 let mode='match';
 function setMode(m){mode=m;$('modeMatch').setAttribute('aria-pressed',m==='match');$('modeProfile').setAttribute('aria-pressed',m==='profile');
@@ -216,9 +223,13 @@ function parseMatch(t){t=(t||'').trim();const m=t.match(/match(?:es)?\/(\d{6,})/
 function parseAccount(t){t=(t||'').trim();if(/steamcommunity\.com\/id\//i.test(t))return {vanity:true};const d=(t.match(/\d+/g)||[]).join('');if(!d)return null;let id=BigInt(d);const base=76561197960265728n;if(id>=base)id-=base;return id>0n&&id<4294967296n?{id:id.toString()}:null}
 
 // --- данные OpenDota
-async function get(path){const r=await fetch(API+path);if(r.status===429)throw new Error(T('OpenDota просит подождать минуту — слишком много запросов.','OpenDota asks to wait a minute — too many requests.'));if(!r.ok)throw new Error(r.status===404?T('Не найдено в OpenDota.','Not found on OpenDota.'):T('OpenDota ответила ошибкой ','OpenDota returned error ')+r.status+'.');return r.json()}
+async function get(path){let r;
+ const temporary=msg=>Object.assign(new Error(msg),{temporary:true});
+ try{r=await fetch(API+path)}catch{throw temporary(T('OpenDota долго не отвечает. Попробуй ещё раз через минуту.','OpenDota is slow to respond. Try again in a minute.'))}
+ if(r.status>=500||r.status===408)throw temporary(T('OpenDota временно недоступна. Попробуй ещё раз через минуту.','OpenDota is temporarily unavailable. Try again in a minute.'));
+ if(r.status===429)throw temporary(T('OpenDota просит подождать минуту — слишком много запросов.','OpenDota asks to wait a minute — too many requests.'));if(!r.ok)throw new Error(r.status===404?T('Не найдено в OpenDota.','Not found on OpenDota.'):T('OpenDota ответила ошибкой ','OpenDota returned error ')+r.status+'.');return r.json()}
 let heroes=null;
-async function heroMap(){if(heroes)return heroes;try{const c=JSON.parse(localStorage.getItem('rq-heroes')||'null');if(c&&Date.now()-c.t<7*864e5){heroes=c.h;return heroes}}catch(e){}
+async function heroMap(){if(heroes)return heroes;try{const c=JSON.parse(localStorage.getItem('rq-heroes2')||'null');if(c&&Date.now()-c.t<7*864e5){heroes=c.h;return heroes}}catch(e){}
   let list;
   try{list=await get('/constants/heroes');if(!list||!Object.keys(list).length)throw Error()}
   catch(e){
@@ -227,11 +238,11 @@ async function heroMap(){if(heroes)return heroes;try{const c=JSON.parse(localSto
     return heroes;
   }
   heroes={};for(const k in list){const h=list[k];heroes[h.id]={name:h.localized_name,npc:h.name}}
-  try{localStorage.setItem('rq-heroes',JSON.stringify({t:Date.now(),h:heroes}))}catch(e){}return heroes}
+  try{localStorage.setItem('rq-heroes2',JSON.stringify({t:Date.now(),h:heroes}))}catch(e){}return heroes}
 const heroName=id=>(heroes&&heroes[id]&&heroes[id].name)||'?';
 
 // --- меньше действий: свой профиль запоминаем, вошедшему через Steam сразу открываем последний матч
-let ME=null;
+let ME=null,profileRows=[],profileOwner=null;
 const knownAcc=()=>{if(ME)return ME;try{return localStorage.getItem('rq-acc')}catch(e){return null}};
 function rememberAcc(a){try{localStorage.setItem('rq-acc',String(a))}catch(e){}}
 function forgetAcc(){ME=null;try{localStorage.removeItem('rq-acc')}catch(e){}$('recent').innerHTML='';out.innerHTML='';$('q').focus()}
@@ -247,6 +258,7 @@ async function showMine(acc,steam){
       return `<button type="button" class="rc ${won===true?'w':won===false?'l':''}" data-m="${r.match_id}"><b>${esc(heroName(r.hero_id))}</b><small>${r.kills}/${r.deaths}/${r.assists} · ${won===true?T('победа','win'):won===false?T('пораж.','loss'):'—'}</small></button>`}).join('')}</div></div>`;
   $('recent').querySelectorAll('.rc').forEach(b=>b.onclick=()=>run(()=>showMatch(b.dataset.m,acc)));
   const nm=$('notMe');if(nm)nm.onclick=forgetAcc;
+  profileOwner=String(acc);profileRows=rows;
   await showMatch(rows[0].match_id,acc);
 }
 
@@ -263,16 +275,59 @@ async function showProfile(acc){
 }
 
 // --- матч
-async function showMatch(id,acc,slot){
+let currentGame;
+const cachedGames=new WeakSet();
+async function loadGame(id){
+  const key='/app/cache/match/'+id;
+  try {
+    const game=await get('/matches/'+id);
+    if(String(game?.match_id)===String(id)&&game.players?.length===10&&game.duration>0){
+      (async()=>{
+        const cache=await caches.open('rq-match-v1');
+        await cache.put(key,Response.json(game,{headers:{'X-Saved':String(Date.now())}}));
+        const keys=await cache.keys();
+        await Promise.all(keys.slice(0,-12).map(k=>cache.delete(k)));
+      })().catch(()=>{});
+    }
+    return game;
+  }catch(error){
+    if(!error.temporary)throw error;
+    try {
+      const cache=await caches.open('rq-match-v1');
+      const r=await cache.match(key);
+      if(r&&Date.now()-Number(r.headers.get('X-Saved'))<7*86400000){
+        const game=await r.json();
+        if(String(game.match_id)===String(id)&&game.players?.length===10){
+          cachedGames.add(game);
+          return game;
+        }
+      }
+    }catch{}
+    throw error;
+  }
+}
+function cacheNote(m,slot){
+  if(!cachedGames.has(m))return;
+  const note=document.createElement('p'),retry=document.createElement('button');
+  note.className='status';
+  note.textContent=T('OpenDota недоступна. Показана сохранённая копия матча. ','OpenDota is unavailable. Showing a saved match. ');
+  retry.textContent=T('Обновить','Refresh');
+  retry.onclick=()=>run(()=>showMatch(m.match_id,null,slot,true));
+  note.append(retry);
+  out.prepend(note);
+}
+
+async function showMatch(id,acc,slot,refresh=false){
   status(T('Загружаю матч…','Loading the match…'));
-  const [h,m]=await Promise.all([heroMap(),get('/matches/'+id)]);
+  const [h,m]=await Promise.all([heroMap(),!refresh && slot!=null && currentGame?.match_id==id ? currentGame : loadGame(id)]);
   if(!Array.isArray(m?.players)||!m.players.length)throw new Error(T('Для этого матча пока нет данных об игроках. Попробуйте позже.','Player data is not available yet. Try again later.'));
+  currentGame=m;
   let me=null;
   if(slot!=null)me=m.players.find(p=>p.player_slot==slot);
   else{acc=acc||knownAcc();if(acc)me=m.players.find(p=>String(p.account_id)===String(acc))}
   markRecent(id);
-  if(!me){pickPlayer(m);return}
-  render(m,me);
+  if(!me){pickPlayer(m);cacheNote(m,null);return}
+  render(m,me);cacheNote(m,me.player_slot);
   const top=($('recent').firstChild?$('recent'):out).getBoundingClientRect().top+scrollY-70;if(scrollY<top-200||scrollY>top+400)window.scrollTo({top,behavior:'smooth'});
 }
 function pickPlayer(m){
@@ -302,7 +357,7 @@ function timeline(m,me){
   for(const d of deaths){const k=kills.filter(x=>x.ours&&Math.abs(x.t-d.t)<=TRADE).length;const ob=objs.find(o=>takenByYou(o)&&Math.abs(o.t-d.t)<=TRADE_OBJ);const who=heroName(d.by);
     if(k)ev.push({t:d.t,kind:'death',s:0,txt:EN?`Killed by ${who} — traded: ${k} ${k===1?'kill':'kills'}`:`Смерть от ${who} — размен: ${k} ${k===1?'убийство':k<5?'убийства':'убийств'}`});
     else if(ob)ev.push({t:d.t,kind:'death',s:0,txt:EN?`Killed by ${who} — traded: took ${bname(ob)}`:`Смерть от ${who} — размен: взяли ${bname(ob)}`});
-    else ev.push({t:d.t,kind:'death',s:-1,txt:EN?`Killed by ${who} — no trade`:`Смерть от ${who} — без размена`})}
+    else ev.push({t:d.t,kind:'death',s:-1,txt:EN?`Killed by ${who} — no quick response logged`:`Смерть от ${who} — без быстрого ответа в журнале`})}
   for(const o of objs){if(o.kind==='roshan')ev.push({t:o.t,kind:'roshan',s:o.ours?1:-1,txt:o.ours?T('Твоя команда убила Рошана','Your team killed Roshan'):T('Враги убили Рошана','The enemy killed Roshan')});
     else ev.push({t:o.t,kind:o.kind,s:o.ours?-1:1,txt:(o.ours?T('Потеряли ','Lost '):T('Снесли ','Destroyed '))+bname(o)})}
   let last=-10;const dl=ev.filter(e=>e.kind==='death');
@@ -337,29 +392,54 @@ function chart(gold,xp,deaths){
   return s+'</svg>';
 }
 function evHtml(list){return list.map(e=>`<div class="ev ${e.s<0?'bad':e.s>0?'good':''}"><time>${clock(e.t)}</time><span>${esc(e.txt)}</span></div>`).join('')}
+function rosterDraft(players,slot,lang){
+ if(!Array.isArray(players)||players.length!==10)return '';
+ const slots=new Set(),ids=new Set(),friends=[],enemies=[];
+ let self;
+ for(const p of players){
+  const s=p?.player_slot,id=p?.hero_id;
+  if(!Number.isInteger(s)||!(s>=0&&s<5||s>=128&&s<133)||slots.has(s)||!Number.isInteger(id)||id<1||id>9999||ids.has(id))return '';
+  slots.add(s);ids.add(id);
+  if(s===slot)self=id;
+  else if((slot<128)===(s<128))friends.push(id);
+  else enemies.push(id)
+ }
+ if(!self||friends.length!==4||enemies.length!==5)return '';
+ return '/meta.html?lang='+(lang==='en'?'en':'ru')+'&picks='+[enemies.join('-'),friends.join('-'),self,0,'ALL'].join('.')+'#draft'
+}
+
+function matchFocus(m,me){
+ return RQReview.review(m,me,me.account_id&&String(me.account_id)===profileOwner?profileRows:[],EN)
+}
+function coachBlock(r){
+ const line=(label,text,cls='')=>text?'<p class="verdict '+cls+'"><b>'+label+'</b> '+esc(text)+'</p>':'';
+ return '<section class="card reviewFocus"><small>'+T('Роль по статистике · ','Estimated role · ')+esc(r.roleName)+'</small><h2>'+esc(r.title)+'</h2>'+
+ line('',r.fact)+line('',r.context)+line(T('В повторе ·','Replay check ·'),r.check)+line(T('Что получилось ·','What worked ·'),r.good,'reviewGood')+line(T('Цель на игру ·','Next game ·'),r.goal,'reviewGoal')+'</section>'
+}
 function render(m,me){
   const rad=me.player_slot<128,won=m.radiant_win==null?null:m.radiant_win===rad,parsed=!!(m.radiant_gold_adv&&m.radiant_gold_adv.length&&m.version);
   const res=mvpRuiner(m,rad);
+  const draftLink=rosterDraft(m.players,me.player_slot,LANG);
   document.body.classList.add('has-result');
   let html=`<div class="card"><h2>${esc(heroName(me.hero_id))}${me.personaname?' · '+esc(me.personaname):''}</h2>
-   <div class="sum"><div><small>${T('Итог','Result')}</small><b class="res ${won?'w':won===false?'l':''}">${won===true?T('Победа','Win'):won===false?T('Поражение','Loss'):'—'}</b></div><div><small>${T('У/С/П','K/D/A')}</small><b>${me.kills}/${me.deaths}/${me.assists}</b></div><div><small>${T('Золото/мин','GPM')}</small><b>${me.gold_per_min??'—'}</b></div><div><small>${T('Опыт/мин','XPM')}</small><b>${me.xp_per_min??'—'}</b></div><div><small>${T('Длительность','Duration')}</small><b>${clock(m.duration)}</b></div></div>${topLine(res,me)}</div>`;
-  html+=cardShell()+mvpHtml(m,me);
+   <div class="sum"><div><small>${T('Итог','Result')}</small><b class="res ${won?'w':won===false?'l':''}">${won===true?T('Победа','Win'):won===false?T('Поражение','Loss'):'—'}</b></div><div><small>${T('У/С/П','K/D/A')}</small><b>${me.kills}/${me.deaths}/${me.assists}</b></div><div><small>${T('Золото/мин','GPM')}</small><b>${me.gold_per_min??'—'}</b></div><div><small>${T('Опыт/мин','XPM')}</small><b>${me.xp_per_min??'—'}</b></div><div><small>${T('Длительность','Duration')}</small><b>${clock(m.duration)}</b></div></div>${topLine(res,me)}${draftLink?`<a class="pf-draftLink" href="${esc(draftLink)}">${T('Открыть драфт матча →','Open match draft →')}</a>`:''}</div>`;
+  html+=coachBlock(matchFocus(m,me))+cardShell()+mvpHtml(m,me);
   if(!parsed){
     html+=benchHtml(me)+playersHtml(m,me,res);
     html+=`<div class="card"><h2>${T('Запись матча ещё не разобрана','The replay hasn’t been parsed yet')}</h2><p class="verdict">${T('Без разбора не видно перевеса по минутам и смертей. OpenDota разбирает запись бесплатно, обычно за 2–15 минут. Повторы хранятся ограниченное время, у очень старых матчей разбора может не быть.','Without parsing there is no minute-by-minute advantage and no deaths. OpenDota parses replays for free, usually in 2–15 minutes. Replays are kept for a limited time, so very old matches may not be parsable.')}</p><div class="cta"><button class="btn" id="parse">${T('Попросить разбор','Request parsing')}</button><button class="btn ghost" id="again">${T('Проверить снова','Check again')}</button></div></div>`;
     out.innerHTML=html+cta();wirePlayers(m);fillCard(m,me,res,null);
     $('parse').onclick=async()=>{$('parse').disabled=true;try{await fetch(API+'/request/'+m.match_id,{method:'POST'});$('parse').textContent=T('Запрошено — загляни через несколько минут','Requested — check back in a few minutes')}catch(e){$('parse').textContent=T('Не получилось, попробуй позже','That didn’t work, try later');$('parse').disabled=false}};
-    $('again').onclick=()=>run(()=>showMatch(m.match_id,null,me.player_slot));
+    $('again').onclick=()=>run(()=>showMatch(m.match_id,null,me.player_slot,true));
     return;
   }
   const tl=timeline(m,me),untr=tl.deaths.filter(d=>d.s<0).length;
   const gl=goldLines(m,me);
-  html+=`<div class="card"><h2>${T('Ход матча','How the match went')}</h2>${gl?`<div class="seg tabs" role="tablist"><button type="button" aria-pressed="true" data-v="adv">${T('Перевес команд','Team advantage')}</button><button type="button" aria-pressed="false" data-v="gold">${T('Золото героев','Hero gold')}</button></div>`:''}<div data-view="adv">${chart(tl.gold,tl.xp,tl.deaths)}<p class="legend">${T('Заливка — перевес по золоту (выше нуля — у твоей команды), пунктир — по опыту. Отметки снизу — твои смерти, красные — без размена.','Fill — gold advantage (above zero means your team is ahead), dashed — XP. Marks at the bottom are your deaths; red ones had no trade.')}</p></div>${gl?`<div data-view="gold" hidden>${gl}</div>`:''}</div>`;
+  html+=`<div class="card"><h2>${T('Ход матча','How the match went')}</h2>${gl?`<div class="seg tabs" role="tablist"><button type="button" aria-pressed="true" data-v="adv">${T('Перевес команд','Team advantage')}</button><button type="button" aria-pressed="false" data-v="gold">${T('Золото героев','Hero gold')}</button></div>`:''}<div data-view="adv">${chart(tl.gold,tl.xp,tl.deaths)}<p class="legend">${T('Заливка — перевес по золоту (выше нуля — у твоей команды), пунктир — по опыту. Отметки снизу — твои смерти, красные — без быстрого ответа в журнале.','Fill — gold advantage (above zero means your team is ahead), dashed — XP. Marks at the bottom are your deaths; red ones had no trade.')}</p></div>${gl?`<div data-view="gold" hidden>${gl}</div>`:''}</div>`;
   html+=phasesHtml(m,me,tl)+benchHtml(me)+itemsShell(me);
-  if(tl.deaths.length)html+=`<div class="card"><p class="verdict">${T('Смертей без размена:','Deaths without a trade:')} <b>${untr} ${T('из','of')} ${tl.deaths.length}</b>. ${T('Размен — команда убила врага за 20 секунд до или после или за 30 секунд взяла вышку, барак или Рошана.','A trade means your team killed an enemy within 20 seconds before or after, or took a tower, barracks or Roshan within 30 seconds.')}</p></div>`;
+  if(tl.deaths.length)html+=`<div class="card"><p class="verdict">${T('Без быстрого ответа по журналу:','Deaths with no quick response logged:')} <b>${untr} ${T('из','of')} ${tl.deaths.length}</b>. ${T('Размен — команда убила врага за 20 секунд до или после или за 30 секунд взяла вышку, барак или Рошана.','A trade means your team killed an enemy within 20 seconds before or after, or took a tower, barracks or Roshan within 30 seconds.')}</p></div>`;
   html+=`<div class="card"><h2>${T('Ключевые эпизоды','Key moments')}</h2><div id="evs">${evHtml(tl.key)||'<p class="verdict">'+T('Особых событий в записи нет.','Nothing notable in the replay.')+'</p>'}</div>${tl.ev.length>tl.key.length?`<button class="btn ghost more" id="all">${T('Показать все события','Show all events')} (${tl.ev.length})</button>`:''}</div>`;
   html+=detailsHtml(m,me)+playersHtml(m,me,res);
-  html+=`<div class="card ai"><h2>${T('Где была ошибка — объяснение ИИ','Where it went wrong — AI explanation')}</h2><div id="aiOut"><p class="verdict">${T('Нейросеть посмотрит на цифры этого матча и простыми словами объяснит, что пошло не так и что попробовать в следующей игре.','The AI looks at this match’s numbers and explains in plain words what went wrong and what to try next game.')}</p></div><div class="cta"><button class="btn" id="aiGo">${T('Объяснить','Explain')}</button></div></div>`;
+  html+=`<div class="card ai"><h2>${T('Дополнительный комментарий ИИ','Additional AI notes')}</h2><div id="aiOut"><p class="verdict">${T('Проверить, есть ли дополнительные наблюдения по статистике этой игры.','Check for additional observations from this match.')}</p></div><div class="cta"><button class="btn" id="aiGo">${T('Объяснить','Explain')}</button></div></div>`;
   out.innerHTML=html+cta();
   const all=$('all');if(all)all.onclick=()=>{$('evs').innerHTML=evHtml(tl.ev);all.remove()};
   out.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{const c=b.closest('.card');c.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));c.querySelectorAll('[data-view]').forEach(v=>v.hidden=v.dataset.view!==b.dataset.v)});
@@ -377,8 +457,8 @@ function facts(m,me,tl){
   const bm=me.benchmarks||{},pct=k=>bm[k]&&bm[k].pct!=null?Math.round(bm[k].pct*100):null;
   const buys=(me.purchase_log||[]).filter(b=>b.time>0&&!/recipe|ward|tango|flask|clarity|tpscroll|smoke|dust|branches|faerie|enchanted_mango|blood_grenade|tome/.test(b.key)).slice(0,14).map(b=>clock(b.time)+' '+b.key.replace(/_/g,' '));
   return {
-    hero:heroName(me.hero_id), result:m.radiant_win==null?'неизвестно':(m.radiant_win===rad?'победа':'поражение'), duration:clock(m.duration),
-    lane:{1:'лёгкая линия',2:'центральная линия',3:'сложная линия',4:'лес/роуминг'}[me.lane_role]||'неизвестна', core_or_support:me.is_roaming?'роумер':(me.last_hits!=null&&m.duration?((me.last_hits/(m.duration/60))<2.5?'похоже на саппорта (мало добиваний)':'похоже на кора'):'неизвестно'), lane_efficiency_pct:me.lane_efficiency_pct??null,
+    review:matchFocus(m,me),hero:heroName(me.hero_id), result:m.radiant_win==null?'неизвестно':(m.radiant_win===rad?'победа':'поражение'), duration:clock(m.duration),
+    lane:{1:'лёгкая линия',2:'центральная линия',3:'сложная линия',4:'лес/роуминг'}[me.lane_role]||'неизвестна', core_or_support:matchFocus(m,me).role, lane_efficiency_pct:me.lane_efficiency_pct??null,
     kda:`${me.kills}/${me.deaths}/${me.assists}`, gpm:me.gold_per_min, xpm:me.xp_per_min, last_hits:me.last_hits, denies:me.denies,
     last_hits_10min:at(me.lh_t,10), net_worth:me.net_worth, level:me.level, hero_damage:me.hero_damage, tower_damage:me.tower_damage, healing:me.hero_healing,
     stuns_sec:me.stuns!=null?Math.round(me.stuns):null, obs_placed:me.obs_placed??null, sen_placed:me.sen_placed??null, camps_stacked:me.camps_stacked??null,
@@ -424,22 +504,31 @@ async function explain(m,me,tl){
     let r;try{r=await send()}catch(e){await new Promise(z=>setTimeout(z,1500));r=await send()}
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.text)throw new Error(j.error||(r.status===429?T('Слишком много запросов. Попробуй через минуту.','Too many requests. Try again in a minute.'):T('ИИ сейчас недоступен. Попробуй позже.','The AI is unavailable right now. Try later.')));
-    box.innerHTML=aiHtml(j.text)+'<p class="note">'+T('Объяснение пишет нейросеть по цифрам матча из OpenDota. Она может ошибаться — сверяйся с графиком и эпизодами выше.','This explanation is written by an AI from the OpenDota match numbers. It can be wrong — check it against the chart and key moments above.')+'</p>';
+    box.innerHTML=aiHtml(RQReview.extra(j.text,matchFocus(m,me),EN))+'<p class="note">'+T('Объяснение пишет нейросеть по цифрам матча из OpenDota. Она может ошибаться — сверяйся с графиком и эпизодами выше.','This explanation is written by an AI from the OpenDota match numbers. It can be wrong — check it against the chart and key moments above.')+'</p>';
     btn.remove();
   }catch(e){box.innerHTML=`<p class="verdict">${esc(/fetch|network/i.test(e.message||'')?T('Не удалось связаться с ИИ. Проверь интернет и попробуй ещё раз.','Couldn’t reach the AI. Check your connection and try again.'):(e.message||T('ИИ сейчас недоступен. Попробуй позже.','The AI is unavailable right now. Try later.')))}</p>`;btn.disabled=false;btn.textContent=T('Попробовать снова','Try again')}
 }
 function cta(){return `<div class="card"><h2>${T('Подсказки прямо во время игры','Tips right during the game')}</h2><p class="verdict">${T('ROSHIQ для Windows подсказывает в матче — драфт, сборки, таймеры, Рошан — и сам делает такой разбор после игры. Бесплатно.','ROSHIQ for Windows helps during the match — draft, builds, timers, Roshan — and makes this review for you after the game. Free.')}</p><div class="cta"><a class="btn" href="${SITE}${EN?'?lang=en':''}" target="_blank" rel="noopener">${T('ROSHIQ для ПК','ROSHIQ for PC')}</a></div></div>`}
 
-async function run(fn){try{await fn()}catch(e){status(e.message==='Failed to fetch' ? T('Не удалось получить данные OpenDota. Проверьте соединение и повторите попытку.','Could not load OpenDota data. Check your connection and try again.') : e.message||T('Что-то пошло не так. Попробуй ещё раз.','Something went wrong. Try again.'),true)}}
+async function run(fn){try{await fn()}catch(e){document.body.classList.remove('has-result');status(e.message==='Failed to fetch' ? T('Не удалось получить данные OpenDota. Проверьте соединение и повторите попытку.','Could not load OpenDota data. Check your connection and try again.') : e.message||T('Что-то пошло не так. Попробуй ещё раз.','Something went wrong. Try again.'),true);
+ if(e.temporary){
+   const b=document.createElement('button');b.textContent=T('Повторить','Retry');
+   b.onclick=()=>run(fn);out.append(b);
+ }
+}}
 $('otherBtn').onclick=()=>{document.body.classList.remove('has-result');$('q').focus()};
 $('q').addEventListener('paste',()=>setTimeout(()=>{if($('q').value.trim())$('f').requestSubmit()},0));
 $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value;
   if(/players\/|profiles\/|steamcommunity|\b7656\d{13}\b/i.test(t))setMode('profile');else if(/match(?:es)?\/\d/i.test(t))setMode('match');
   if(mode==='profile'){const a=parseAccount(t);if(a&&a.id){run(()=>showMine(a.id));return}}
-  if(mode==='match'){const id=parseMatch(t);if(!id){status(T('Не похоже на ID матча. Пример: 9086076880.','That doesn’t look like a match ID. Example: 9086076880.'),true);return}run(()=>showMatch(id))}
+  if(mode==='match'){const id=parseMatch(t);if(!id){status(T('Не похоже на ID матча. Пример: 9086076880.','That doesn’t look like a match ID. Example: 9086076880.'),true);return}
+ const params=new URLSearchParams(location.search);
+ const slot=params.get('match')===String(id)?params.get('slot'):null;
+ run(()=>showMatch(id,null,/^(?:[0-4]|12[89]|13[0-2])$/.test(slot)?Number(slot):null))}
   else{const a=parseAccount(t);if(!a){status(T('Не нашёл Steam ID в ссылке.','No Steam ID found in the link.'),true);return}if(a.vanity){status(T('Ссылка вида steamcommunity.com/id/имя не содержит номера. Открой профиль на Dotabuff или OpenDota и вставь ту ссылку.','A steamcommunity.com/id/name link has no number. Open the profile on Dotabuff or OpenDota and paste that link instead.'),true);return}run(()=>showProfile(a.id))}};
-// открытие по ссылке: ?match=…, ?player=… или t.me/бот/app?startapp=m9086076880 / p123456789
-(function(){const q=new URLSearchParams(location.search);let sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||q.get('startapp')||'';
+
+</script><script src="deep.js?v=review1"></script><script>
+(function(){const q=new URLSearchParams(location.search);let sp=q.get('startapp')||'';
   const m=q.get('match')||(sp[0]==='m'?sp.slice(1):null),p=q.get('player')||(sp[0]==='p'?sp.slice(1):null);
   if(m&&parseMatch(m)){$('q').value=m;const slot=q.get('slot');run(()=>showMatch(parseMatch(m),null,/^(?:[0-4]|12[89]|13[0-2])$/.test(slot)?Number(slot):null))}else if(p&&parseAccount(p)&&parseAccount(p).id){setMode('profile');$('q').value=p;run(()=>showMine(parseAccount(p).id))}
   else (async()=>{   // ничего не передали: вошёл через Steam — его матч; был здесь раньше — запомненный профиль
@@ -447,14 +536,12 @@ $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value;
     if(steam){ME=steam;run(()=>showMine(steam,true))}else{const a=knownAcc();if(a)run(()=>showMine(a,false))}})()})();
 </script>
 <script>
-document.querySelectorAll('.reviewNav a:not(.steamEntry)').forEach(a=>a.href=(location.protocol==='file:'?'../index.html':'../')+'?lang='+LANG);
-const accentLogo={lime:'green',crimson:'red',azure:'blue',violet:'violet',teal:'teal',gold:'gold'}[document.documentElement.dataset.acc];
-if(accentLogo)document.querySelector('.brand img').src='../site/logo-'+accentLogo+'.png';
+document.querySelectorAll('.reviewNav .brand').forEach(a=>a.href=(location.protocol==='file:'?'../index.html':'../')+'?lang='+LANG);
 </script>
-<script src="../site/embers.js?v=1"></script>
-<script src="../site/signin.js?v=3"></script>
-<script src="deep.js?v=5"></script>
-</body>
+<script src="../site/embers.js?v=rq20f"></script>
+<script src="../site/signin.js?v=d22"></script>
+
+<script src="/site/web-20.js?v=d22"></script><script src="/site/sections-nav.js?v=d22"></script><script src="/site/polish.js?v=1"></script></body>
 </html>
 
 

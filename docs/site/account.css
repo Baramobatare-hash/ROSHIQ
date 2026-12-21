@@ -91,4 +91,6 @@
 @media(max-width:1100px){#overview{gap:18px}.trends,.series{padding:19px}}
 @media(max-width:900px){#overview{grid-template-columns:minmax(0,1fr);margin-bottom:22px}.account .hero:has(#member:not([hidden])){padding-bottom:18px}}
 @media(max-width:560px){#avatar{width:66px;font-size:28px;border-radius:16px;padding:3px}#avatar img{border-radius:11px}.playerTitle{gap:12px}.playerTitle .eyebrow{font-size:10px}.playerTitle .eyebrow:before{display:none}.tagLine{gap:4px 10px}.tagLine #tag,#rank{font-size:12px}#member .playerTitle h1{font-size:29px}.identity .actions{gap:8px}.trends,.series{padding:16px}#switches button,#heroSort button{font-size:12px;padding:8px}#formStrip{gap:3px}#formStrip button{font-size:12px}#plot{height:134px;margin-left:37px}.axis{text-indent:-37px;font-size:10px}#compare>div{font-size:13px}.point{width:11px}.point:before{width:6px;height:6px}.formHead{gap:4px}}
-@media(prefers-reduced-motion:no-preference){html:has(#motionToggle[aria-pressed=true]) #plot svg{animation:drawSeries .42s ease-out} @keyframes drawSeries{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
+@media(prefers-reduced-motion:no-preference){html #plot svg{animation:drawSeries .42s ease-out} @keyframes drawSeries{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}}
+.actions .yearLink{background:#ff8a3d14;color:#ff9d5c;border:1px solid #ff8a3d80;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}
+.actions .yearLink:hover{border-color:#ff8a3d}

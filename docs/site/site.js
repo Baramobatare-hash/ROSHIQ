@@ -82,29 +82,6 @@ if(menuBtn){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menuBtn.getAttribute('aria-expanded')==='true'){menu(false);menuBtn.focus()}});
 }
 
-// --- Тема: те же акценты и фоны, что в программе ---
-var ACC=[['orange','#FF8A3D'],['lime','#B5FF4D'],['crimson','#FF4D5E'],['violet','#A78BFF'],['azure','#4DB8FF'],['teal','#3DF5D0'],['gold','#FFC93D']];
-var BG=[['','Тёплый','Warm'],['deep','Глубокий','Deep'],['black','Чёрный','Black']];
-var tpBtn=document.getElementById('tpBtn'),tpp=document.getElementById('tpp');
-function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}}
-function mark(){
-  var a=root.dataset.acc||'orange',g=root.dataset.bg||'';
-  var lsrc='/site/logo-'+(a==='crimson'?'red':a==='azure'?'blue':a==='lime'?'green':a)+'.png';document.querySelectorAll('img.lg').forEach(function(i){i.src=lsrc});
-  document.querySelectorAll('#tpAcc button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===a)});
-  document.querySelectorAll('#tpBg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===g)});
-}
-if(tpBtn){
-  var accBox=document.getElementById('tpAcc'),bgBox=document.getElementById('tpBg');
-  ACC.forEach(function(x){var b=document.createElement('button');b.type='button';b.dataset.v=x[0];b.style.background=x[1];b.setAttribute('aria-label',x[0]);
-    b.addEventListener('click',function(){root.dataset.acc=x[0];save('roshiq-site-acc',x[0]);mark()});accBox.appendChild(b)});
-  BG.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='bgb';b.dataset.v=x[0];b.textContent=x[1];b.dataset.en=x[2];
-    b.addEventListener('click',function(){if(x[0])root.dataset.bg=x[0];else delete root.dataset.bg;save('roshiq-site-bg',x[0]);mark()});bgBox.appendChild(b)});
-  mark();
-  tpBtn.addEventListener('click',function(){var o=tpp.hidden;tpp.hidden=!o;tpBtn.setAttribute('aria-expanded',o)});
-  document.addEventListener('click',function(e){if(!tpp.hidden&&!e.target.closest('.tp')){tpp.hidden=true;tpBtn.setAttribute('aria-expanded','false')}});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!tpp.hidden){tpp.hidden=true;tpBtn.setAttribute('aria-expanded','false');tpBtn.focus()}});
-}
-
 // --- Релиз: прямые ссылки на файлы, версия и размер — с GitHub, руками не правим ---
 var meta=document.getElementById('dlMeta');
 function relApply(r){
@@ -194,7 +171,7 @@ if(quick){
     e.preventDefault();
     var value=input.value.trim(),match=value.match(/^(?:.*?match(?:es)?\/)?(\d{6,19})(?:[/?#].*)?$/i);
     if(!match){err.hidden=false;input.setAttribute('aria-invalid','true');input.focus();return}
-    trackGoal('webapp',{place:'coach',language:window.siteLang});
+    trackGoal('webapp',{place:'quick',language:window.siteLang});
     location.assign((location.protocol==='file:'?'app/index.html':'app/')+'?match='+match[1]+'&lang='+window.siteLang);
   });
 }

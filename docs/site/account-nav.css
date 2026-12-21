@@ -39,7 +39,7 @@
 @media(max-width:365px){
  .nav-in .nav-tools .steamEntry,.reviewNav .steamEntry{padding:0 8px;gap:5px;font-size:13px}
  .nav-in .nav-tools .steamEntry svg{width:18px}
- .reviewNav #motionToggle{padding:6px}
+
 }
 @media(min-width:961px) and (max-width:1210px){
  .nav-in .nav-tools .btn-s{display:inline-flex}

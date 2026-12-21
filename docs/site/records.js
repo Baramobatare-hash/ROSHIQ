@@ -3,7 +3,7 @@
 (() => {
   const fav = document.getElementById('favourites');
   if (!fav) return;
-  const sec = document.createElement('section'); sec.id = 'records'; sec.hidden = true; fav.after(sec);
+  const sec = document.createElement('section'); sec.id = 'records'; sec.hidden = true; sec.className='w';document.getElementById('dashboard').after(sec);
   const css = document.createElement('style');
   css.textContent = `#records{border:1px solid #ffffff1c;border-radius:15px;background:linear-gradient(135deg,#ffffff06,transparent),color-mix(in srgb,var(--surf) 95%,transparent);padding:25px}
 #records h2{margin:0 0 4px}#records .rsub{margin:0 0 16px;font-size:13px;color:var(--soft,#a0988f);line-height:1.45}
@@ -23,8 +23,8 @@
   const nf = n => Math.round(n).toLocaleString(EN() ? 'en-GB' : 'ru-RU');
   const day = t => { const d = new Date(t * 1000), o = { day: 'numeric', month: 'long' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString(EN() ? 'en-GB' : 'ru-RU', o).replace(/\s?г\.$/, ''); };
   const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  const KEY = 'rq-records1', TTL = 3 * 3600 * 1000;
-  const FIELDS = ['match_id', 'hero_id', 'kills', 'deaths', 'assists', 'gold_per_min', 'xp_per_min', 'last_hits', 'hero_damage', 'duration', 'start_time', 'player_slot', 'radiant_win'];
+  
+  const FIELDS = ['match_id', 'hero_id', 'kills', 'deaths', 'assists', 'gold_per_min', 'xp_per_min', 'last_hits', 'hero_damage', 'duration', 'start_time', 'player_slot', 'radiant_win','game_mode','lobby_type','lane_role','is_roaming','obs_placed','sen_placed'];
   let names = null, data = null;
 
   // рекорд: [ключ, подпись, значение по матчу, формат значения]
@@ -58,7 +58,7 @@
   }
 
   function heroName(id) { return (names && names[id]) || '#' + id; }
-  function img(id) { return id && id !== 150 ? `/site/portraits/${id}.png` : '/site/logo-orange.png'; }
+  function img(id) { return id ? `/site/portraits/${id}.png` : '/site/logo-orange.png'; }
   function wins(n) { if (EN()) return n === 1 ? 'win' : 'wins'; const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'победа' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'победы' : 'побед'; }
 
   function render() {
@@ -72,27 +72,20 @@
       items.push(`<a class="rec" href="/app/?match=${r.m}&amp;slot=${r.s}"><img src="${img(r.h)}" alt="" loading="lazy"><span class="rl"><b>${esc(T(label[0], label[1]))}</b><small>${esc(heroName(r.h))} · ${r.k}/${r.d}/${r.a} · ${esc(day(r.t))}</small></span><span class="rv">${esc(fmt(r.v))}</span></a>`);
     }
     sec.hidden = false;
-    sec.innerHTML = `<h2>${T('Личные рекорды', 'Personal records')}</h2><p class="rsub">${T(`За всё время · ${nf(data.n)} матчей в OpenDota. Нажмите, чтобы открыть разбор матча.`, `All time · ${nf(data.n)} matches on OpenDota. Click to open the match review.`)}</p><div class="rlist">${items.join('')}</div>`;
+    sec.innerHTML = `<h2>${T('Личные рекорды', 'Personal records')}</h2><p class="rsub">${T(`От 10 минут · ${nf(data.n)} матчей в OpenDota. Нажмите, чтобы открыть разбор матча.`, `10+ minutes · ${nf(data.n)} matches on OpenDota. Click to open the match review.`)}</p><div class="rlist">${items.join('')}</div>`;
   }
 
-  async function load() {
-    let id = null;
-    try { const r = await fetch('/event-api/account', { cache: 'no-store' }); if (r.ok) { const u = await r.json(); if (/^[1-9]\d{0,9}$/.test(String(u.id))) id = String(u.id); } } catch (e) { }
-    if (!id) return;
-    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.id === id && Date.now() - c.at < TTL) data = c.data; } catch (e) { }
-    const hs = fetch('https://api.opendota.com/api/constants/heroes').then(r => r.json()).then(j => { names = {}; for (const k in j) names[j[k].id] = j[k].localized_name; }).catch(() => { names = {}; });
-    if (!data) {
-      sec.hidden = false; sec.innerHTML = `<h2>${T('Личные рекорды', 'Personal records')}</h2><p class="rmsg">${T('Считаю рекорды по всем вашим матчам…', 'Counting records over all your matches…')}</p>`;
-      try {
-        const q = FIELDS.map(f => 'project=' + f).join('&');
-        const r = await fetch(`https://api.opendota.com/api/players/${id}/matches?${q}`, { signal: AbortSignal.timeout(25000) });
-        if (!r.ok) throw Error(r.status);
-        data = compute(await r.json());
-        try { localStorage.setItem(KEY, JSON.stringify({ id, at: Date.now(), data })); } catch (e) { }
-      } catch (e) { sec.innerHTML = `<h2>${T('Личные рекорды', 'Personal records')}</h2><p class="rmsg">${T('Не удалось получить матчи из OpenDota. Обновите страницу чуть позже.', 'Could not load matches from OpenDota. Refresh a bit later.')}</p>`; return; }
-    }
-    await hs; render();
-  }
-  document.addEventListener('langchange', render);
-  load();
+  window.clearAccountRecords=()=>{data=null;sec.hidden=true;sec.replaceChildren()};
+  window.accountMatches=async id=>{
+    const q=FIELDS.map(f=>'project='+f).join('&');
+    const r=await fetch('https://api.opendota.com/api/players/'+id+'/matches?'+q,{cache:'no-store',signal:AbortSignal.timeout(30000)});
+    if(!r.ok)throw Error(r.status);
+    const rows=await r.json();
+    if(!Array.isArray(rows))throw Error();
+    return rows.filter(g=>g&&g.game_mode!==19&&g.lobby_type!==12)
+  };
+  window.showAccountRecords=rows=>{
+    names=heroes;data=compute(rows);render()
+  };
+  document.addEventListener('langchange',render);
 })();

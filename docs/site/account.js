@@ -19,7 +19,7 @@ const pct=rows=>Math.round(100*rows.filter(win).length/rows.length)+'%';
 const dur=g=>Math.floor(g.duration/60)+':'+String(g.duration%60).padStart(2,'0');
 const result=g=>win(g)?t('Победа','Win'):t('Поражение','Loss');
 function el(tag,txt,cls){const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=txt;return n}
-function portrait(g){const img=new Image();img.alt='';img.src=heroes[g.hero_id]&&g.hero_id!==150?'site/portraits/'+g.hero_id+'.png':'site/logo-orange.png';return img}
+function portrait(g){const img=new Image();img.alt='';img.src=heroes[g.hero_id]?'site/portraits/'+g.hero_id+'.png':'site/logo-orange.png';return img}
 function reset(){
  seriesRun++;rankTier=leaderRank=null;metric=0;focusIndex=-1;$('overview').hidden=true;
  for(const id of ['avatar','rank','report','plot','pointText','scope','compare','formStrip'])$(id).replaceChildren();

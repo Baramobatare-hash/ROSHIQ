@@ -297,28 +297,10 @@ function cardScore(me) {
   return Math.round(used.reduce((s, k) => s + W[k] * b[k].pct * 100, 0) / w);
 }
 function cardNotes(m, me, tl) {
-  const b = me.benchmarks || {}, hero = heroName(me.hero_id);
-  const lab = { gold_per_min: ['GPM', 'GPM'], xp_per_min: ['XPM', 'XPM'], last_hits_per_min: ['Добивания в минуту', 'Last hits per minute'], deaths_per_min: ['Смертей за 10 минут', 'Deaths per 10 minutes'], hero_damage_per_min: ['Урон по героям в минуту', 'Hero damage per minute'] };
-  const mins = Math.max(1, m.duration / 60);
-  const val = k => k === 'deaths_per_min' ? fx(me.deaths / mins * 10) : k === 'last_hits_per_min' ? fx(me.last_hits / mins) : k === 'gold_per_min' ? String(me.gold_per_min) : k === 'xp_per_min' ? String(me.xp_per_min) : String(Math.round(me.hero_damage / mins));
-  const rows = Object.keys(lab).filter(k => b[k] && b[k].pct != null).map(k => ({ k, p: pct0(b[k].pct) }));
-  let mistake = null, good = null;
-  // 1) проигранная линия
-  if (me.gold_t && me.gold_t.length > 10) {
-    const foe = laneFoes(m, me, coresOf(m.players));
-    if (foe && foe.gold_t && foe.gold_t.length > 10) { const d = me.gold_t[10] - foe.gold_t[10];
-      if (d <= -800) mistake = T(`Проиграл линию: −${nf(d)} золота против ${heroName(foe.hero_id)} к 10:00.`, `Lost the lane: −${nf(d)} gold vs ${heroName(foe.hero_id)} by 10:00.`); }
-  }
-  // 2) смерти без размена
-  if (!mistake && tl && tl.deaths.length) { const u = tl.deaths.filter(d => d.s < 0).length;
-    if (u >= 5) mistake = T(`${u} ${plural(u, 'смерть', 'смерти', 'смертей')} без размена из ${tl.deaths.length} — команда ничего не получила взамен.`, `${u} of ${tl.deaths.length} deaths without a trade — the team got nothing back.`); }
-  // 3) самый слабый показатель против игроков на герое
-  const weak = rows.filter(r => r.p < 33).sort((a, b2) => a.p - b2.p)[0];
-  if (!mistake && weak) mistake = T(`${lab[weak.k][0]} ${val(weak.k)} — хуже, чем у ${100 - weak.p}% игроков на ${hero}.`, `${lab[weak.k][1]} ${val(weak.k)} — worse than ${100 - weak.p}% of ${hero} players.`);
-  const strong = rows.filter(r => r.p >= 60).sort((a, b2) => b2.p - a.p)[0];
-  if (strong) good = T(`${lab[strong.k][0]} ${val(strong.k)} — лучше, чем у ${strong.p}% игроков на ${hero}.`, `${lab[strong.k][1]} ${val(strong.k)} — better than ${strong.p}% of ${hero} players.`);
-  return { mistake, good };
+  const focus=window.RQReview.review(m,me,[],EN);
+  return {mistake:focus.goal||focus.check,good:focus.good};
 }
+
 function loadImg(src) { return new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
 const portraitSrc = id => id && id !== 150 ? `../site/portraits/${id}.png` : null;
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -402,7 +384,7 @@ async function drawCard(m, me, res, tl) {
   });
   // главное исправить / что получилось
   const notes = cardNotes(m, me, tl), y3 = y2 + th + 12, nh = withR ? 120 : 170;
-  const list = [[notes.mistake, T('ГЛАВНОЕ ИСПРАВИТЬ', 'MAIN THING TO FIX'), PAL.bad], [notes.good, T('ЧТО ПОЛУЧИЛОСЬ', 'WHAT WENT WELL'), PAL.good]].filter(x => x[0]);
+  const list = [[notes.mistake, T('НА СЛЕДУЮЩУЮ ИГРУ', 'NEXT GAME'), PAL.bad], [notes.good, T('ЧТО ПОЛУЧИЛОСЬ', 'WHAT WENT WELL'), PAL.good]].filter(x => x[0]);
   if (!list.length) list.push([T('Чистый матч — главной ошибки не нашлось.', 'Clean game — no main mistake found.'), T('ИТОГ', 'SUMMARY'), A]);
   const nw2 = (W - 2 * P - (list.length - 1) * gap) / list.length;
   list.forEach(([txt, title, col], i) => {

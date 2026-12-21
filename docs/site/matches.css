@@ -13,7 +13,7 @@
 .msec .dot{width:12px;height:12px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 60%,transparent);animation:livePulse 1.6s infinite}
 @keyframes livePulse{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.msec .dot{animation:none}}
-html:has(#motionToggle[aria-pressed=false]) .msec .dot{animation:none}
+
 .msec .empty{color:var(--soft);margin:0}
 
 .day+.day{margin-top:22px}

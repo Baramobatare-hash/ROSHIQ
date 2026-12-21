@@ -1,0 +1,43 @@
+#dashboard #games,.rightCol{min-width:0;scroll-margin-top:84px}
+.account #records{grid-column:1/-1}
+.account #records .rlist{grid-template-columns:repeat(3,minmax(0,1fr))}
+.account #records .rec{min-width:0;background:#0003;border-color:#ffffff10}
+.account #records .rec:hover{border-color:var(--lime)}
+#historyDays{padding:16px;background:linear-gradient(120deg,#191614,#101012);border-radius:14px;border:1px solid #ffffff19}
+.dayLabel,.historyMeta,#historyStats,#historyPages,#pageFoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.dayLabel small,#historyInfo{font-size:12px;color:#bbb}
+.activityGrid{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:12px}
+#historyDays button{padding:0;min-width:0;min-height:30px;border-radius:6px;font-size:12px;background:#ffffff08;color:#777;border:1px solid transparent}
+#historyDays button:not(:disabled):hover,#historyDays button[aria-pressed=true]{border-color:white}
+.historyTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.historyTools label{color:#bbb;font-size:12px}
+#games .historyTools select,#games #gameId,#games #historyPages select{width:100%;min-width:0;max-width:100%;display:block;background:#101011;color:#eee;border:1px solid #ffffff26;border-radius:8px;padding:8px;font:600 13px Inter,system-ui;height:40px;outline:none;color-scheme:dark;margin-top:4px}
+#games .historyTools :is(select,input):focus-visible{border-color:#fff8!important;box-shadow:none!important}
+#games .historyMeta button,#games #historyStats button,#advice #backHistory{font-size:13px;color:var(--lime);background:none;border:none;padding:7px 0}
+#historyStats{justify-content:flex-start;gap:14px;margin:9px 0 10px;font-size:14px}
+#historyPages:empty,#pageFoot:empty{display:none}
+#games #historyPages select{width:auto;margin:0}
+#historyPages,#pageFoot{margin:14px 0}
+#games :is(#historyPages,#pageFoot) button{padding:10px 12px;font-size:13px}
+#dashboard #advice{scroll-margin-top:85px}
+#backHistory{display:block;margin:0 0 8px}
+#dashboard .game{scroll-margin-top:90px}
+@media(min-width:901px){
+ #dashboard .rightCol,#dashboard #games{position:sticky;top:var(--pin,84px);align-self:start}
+}
+@media(max-width:1100px){.account #records .rlist{grid-template-columns:repeat(2,minmax(0,1fr))}.historyTools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){#dashboard .rightCol{grid-row:auto}#dashboard #games{grid-row:1}#dashboard .rightCol #advice{grid-column:1/-1}}
+@media(max-width:640px){.account #records .rlist{grid-template-columns:minmax(0,1fr)}.activityGrid{grid-template-columns:repeat(7,1fr)}#dashboard .game{font-size:13px}#dashboard .game small{font-size:11px}#dashboard .game .lineScore{font-size:12px}#dashboard #games .rowHead{margin-bottom:12px}#games #filter{max-width:100%}}
+.account #dashboard{padding-bottom:22px}
+.account #records{margin-bottom:58px}
+.account #historyDays #monthCard{display:block;color:var(--lime);padding:4px 0 0;background:none;margin:9px 0 0;border:none;font-size:13px}
+#games :is(#historyPages,#pageFoot) button{background:#171718;color:#fff;border-radius:8px;border:1px solid #ffffff21;font-weight:700;cursor:pointer}
+#games :is(#historyPages,#pageFoot) button:not(:disabled):hover{color:var(--lime);border-color:var(--lime)}
+#games :is(#historyPages,#pageFoot) button:disabled{color:#aaa;cursor:default;opacity:.5}
+
+#historyDays .activityGrid button{background:var(--fill);color:#fff;font-weight:650;font-variant-numeric:tabular-nums}
+#historyDays .activityGrid button:disabled{color:#8d8d98;opacity:1}
+#historyDays .activityGrid button[aria-pressed=true]{outline:2px solid var(--lime);outline-offset:0}
+#historyDays .dayLegend{display:flex;gap:5px 15px;flex-wrap:wrap;margin-top:9px}
+#historyDays .dayLegend span{display:inline-flex;align-items:center;gap:5px;color:#d0cfcf;font-size:12px}
+#historyDays .dayLegend span:before{content:'';width:10px;height:10px;background:var(--swatch);border-radius:3px;box-shadow:inset 0 0 0 1px #ffffff29}

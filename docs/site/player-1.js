@@ -7,17 +7,17 @@ function el(tag,cls='',value=''){const n=document.createElement(tag);n.className
 function button(label,fn,cls=''){const b=el('button',cls,label);b.type='button';b.onclick=fn;return b}
 function link(label,url,cls=''){let a=el('a',cls,label);a.href=url;return a}
 const won=m=>(m.player_slot<128)===m.radiant_win,hero=m=>names[m.hero_id]||t('Герой','Hero'),score=m=>[m.kills,m.deaths,m.assists].map(x=>x??'–').join(' / '),rate=a=>a.length?Math.round(100*a.filter(won).length/a.length)+'%':'—';
-const portrait=m=>names[m?.hero_id]&&+m.hero_id!==150?'site/portraits/'+Number(m.hero_id)+'.png':'site/logo-orange.png';
-const pretty=m=>new Date(m.start_time*1000).toLocaleString(t('ru-RU','en-GB'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const portrait=m=>names[m?.hero_id]?'site/portraits/'+Number(m.hero_id)+'.png':'site/logo-orange.png';
+const pretty=m=>new Date(m.start_time*1000).toLocaleString(t('ru-RU','en-GB'),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 const result=m=>won(m)?t('Победа','Victory'):t('Поражение','Defeat');
 const api=async(path,ms=9000)=>{const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error(r.status);return r.json()};
-const matches=rows=>rows.filter(m=>Number.isSafeInteger(m.match_id)&&Number.isInteger(m.player_slot)&&typeof m.radiant_win==='boolean'&&m.start_time&&m.duration).sort((a,b)=>b.start_time-a.start_time);
+const matches=rows=>rows.filter(m=>m.game_mode!==19&&m.lobby_type!==12&&Number.isSafeInteger(m.match_id)&&Number.isInteger(m.player_slot)&&typeof m.radiant_win==='boolean'&&m.start_time&&m.duration).sort((a,b)=>b.start_time-a.start_time);
 const endpoint=id=>'https://api.opendota.com/api/players/'+id;
 async function week(id,recent){
  const cutoff=Date.now()/1000-7*86400;
  if(recent.length&&recent.at(-1).start_time<cutoff)return {rows:recent.filter(m=>m.start_time>=cutoff)};
  try{
- const rows=matches(await api(endpoint(id)+'/matches?date=8&project=hero_id&project=kills&project=deaths&project=assists',6500));
+ const rows=matches(await api(endpoint(id)+'/matches?date=8&project=game_mode&project=lobby_type&project=hero_id&project=kills&project=deaths&project=assists',6500));
  const all=new Map([...rows,...recent].map(g=>[g.match_id,g]));
  return {rows:[...all.values()].filter(m=>m.start_time>=cutoff)}
  }catch{return {rows:recent.filter(m=>m.start_time>=cutoff),partial:true}}
@@ -28,14 +28,207 @@ function rank(p){
  return name?name+(i===8?(p.leaderboard_rank?' #'+p.leaderboard_rank:''):' '+(['','I','II','III','IV','V'][r%10]||'')):t('Ранг неизвестен','Rank unavailable')
 }
 function tip(g,games){
- if(g.deaths>=8)return t('В последнем матче у тебя '+g.deaths+' смертей. Пересмотри первую и найди безопасный путь назад.','Review the first death in your last match. Was there an escape route?');
- if(g.deaths>=5)return t('Перед выходом за крипами посмотри на миникарту. Кто из соперников пропал?','Check the minimap before farming the next wave. Who is missing?');
- if(g.assists>g.kills)return t('Сыграй с командой ещё раз. Перед дракой отметь, кому из союзников нужна защита.','Play around your team. Before the fight, decide which ally to protect.');
- if(games.slice(0,3).length===3&&games.slice(0,3).every(x=>!won(x)))return t('Три поражения подряд. Сделай паузу и пересмотри первую смерть в последней игре.','Three losses in a row. Take a break and review your first death.');
- return t('Перед следующим пиком проверь, кто из соперников может остановить '+hero(g)+'.','Before drafting, check which opponents can shut down '+hero(g)+'.')
+ const m=state.match,me=m?.players?.find(p=>p.player_slot===g.player_slot);
+ if(!me&&!state.rosterError)return t('Проверяю эпизоды…','Checking the match…');
+ const r=RQReview.review(m||g,me||g,games,english());
+ return r.goal||r.check
 }
 let state,seq=0,expiry;
 function show(on){home.hidden=!on;pro.hidden=on;document.dispatchEvent(new CustomEvent('playerstatus',{detail:on}))}
+function rosterDraft(players,slot,lang){
+ if(!Array.isArray(players)||players.length!==10)return '';
+ const slots=new Set(),ids=new Set(),friends=[],enemies=[];
+ let self;
+ for(const p of players){
+  const s=p?.player_slot,id=p?.hero_id;
+  if(!Number.isInteger(s)||!(s>=0&&s<5||s>=128&&s<133)||slots.has(s)||!Number.isInteger(id)||id<1||id>9999||ids.has(id))return '';
+  slots.add(s);ids.add(id);
+  if(s===slot)self=id;
+  else if((slot<128)===(s<128))friends.push(id);
+  else enemies.push(id)
+ }
+ if(!self||friends.length!==4||enemies.length!==5)return '';
+ return '/meta.html?lang='+(lang==='en'?'en':'ru')+'&picks='+[enemies.join('-'),friends.join('-'),self,0,'ALL'].join('.')+'#draft'
+}
+
+function lineup(s){
+ const {g}=s,box=el('section','pf-lineup');
+ box.setAttribute('aria-label',t('Состав последнего матча','Last match lineup'));
+ function paint(){
+  box.replaceChildren();
+  if(!s.roster){
+   const note=el('small','',s.rosterError?t('Состав матча пока недоступен.','Lineup unavailable.'):t('Загружаем состав матча…','Loading lineup…'));
+   box.append(note);
+   if(s.rosterError)box.append(button(t('Повторить','Retry'),()=>{s.rosterError=false;paint();load()},'pf-btn'));
+   return;
+  }
+  const strip=el('div','pf-strip');
+  const tally=el('div','pf-tally');
+  const [ours,theirs]=s.totals;
+  tally.append(el('strong','',ours),el('span','',':'),el('strong','',theirs));
+  tally.setAttribute('aria-label',t('Ваша команда','Your team')+' '+ours+', '+t('Соперники','Opponents')+' '+theirs);
+  const preview=el('aside','pf-preview');
+  preview.id='pf-preview';
+  preview.setAttribute('popover','auto');
+  preview.setAttribute('aria-live','polite');
+  let active,closeTimer,events;
+  function dismiss(){
+   clearTimeout(closeTimer);
+   events?.abort();
+   active?.removeAttribute('aria-describedby');
+   active=null;
+   if(preview.matches(':popover-open'))preview.hidePopover();
+  }
+  function delay(){clearTimeout(closeTimer);closeTimer=setTimeout(dismiss,180)}
+  preview.addEventListener('beforetoggle',e=>{if(e.newState==='closed'){
+    events?.abort();active?.removeAttribute('aria-describedby');active=null;clearTimeout(closeTimer);
+  }});
+  preview.onpointerenter=()=>clearTimeout(closeTimer);
+  preview.onpointerleave=e=>{if(e.pointerType==='mouse')delay()};
+  preview.onfocusout=delay;
+  function bind(a,p,name,ally){
+   if(!preview.showPopover){a.title=a.getAttribute('aria-label');return}
+   function open(){
+    clearTimeout(closeTimer);
+    if(active===a)return;
+    dismiss();
+    active=a;
+    const head=el('div','pf-summary'),title=el('div');
+    title.append(el('strong','',hero(p)),el('span','',name));
+    head.append(a.querySelector('img').cloneNode(),title);
+    const stats=el('dl','pf-stats');
+    const number=n=>Number.isFinite(n)?n.toLocaleString(t('ru-RU','en-US')):'—';
+    for(const [label,value] of [
+     [t('У / С / П','K / D / A'),score(p)],
+     [t('Золото/мин','Gold/min'),number(p.gold_per_min)],
+     [t('Добивания','Last hits'),number(p.last_hits)],
+     [t('Урон героям','Hero damage'),number(p.hero_damage)]
+    ])stats.append(el('dt','',label),el('dd','',value));
+    preview.replaceChildren(head,stats,link(t('Разбор игрока →','Player review →'),a.href));
+    preview.classList.toggle('pf-enemy',!ally);
+    preview.showPopover();
+    a.setAttribute('aria-describedby',preview.id);
+    const r=a.getBoundingClientRect(),w=preview.offsetWidth,h=preview.offsetHeight;
+    const y=r.top>=h+16?r.top-h-8:r.bottom+8;
+    preview.style.left=Math.max(8,Math.min(innerWidth-w-12,r.left+(r.width-w)/2))+'px';
+    preview.style.top=Math.max(8,Math.min(innerHeight-h-8,y))+'px';
+    events=new AbortController();
+    const opts={signal:events.signal};
+    for(const target of [window,strip])target.addEventListener('scroll',dismiss,opts);
+    window.addEventListener('resize',dismiss,opts);
+   }
+   a.onpointerenter=e=>{if(e.pointerType==='mouse')open()};
+   a.onpointerleave=e=>{if(e.pointerType==='mouse')delay()};
+   a.onfocus=()=>{if(a.matches(':focus-visible'))open()};
+   a.onblur=e=>{if(!preview.contains(e.relatedTarget))delay()};
+   a.onclick=e=>{
+    if(e.pointerType==='touch'||e.pointerType==='pen'||e.sourceCapabilities?.firesTouchEvents){
+     e.preventDefault();open();
+    }
+   };
+  }
+
+  for(const ally of [true,false]){
+   const team=el('div',ally?'pf-side pf-allies':'pf-side pf-foes');
+   const heading=ally?t('Ваша команда','Your team'):t('Соперники','Opponents');
+   team.append(el('b','',heading));
+   for(const p of s.roster.filter(p=>((p.player_slot<128)===(g.player_slot<128))===ally)){
+    const self=p.player_slot===g.player_slot;
+    const name=self?t('Вы','You'):p.personaname||p.name||hero(p);
+    const a=link('','app/?match='+g.match_id+'&slot='+p.player_slot+'&lang='+(english()?'en':'ru'),'pf-pick'+(self?' pf-self':''));
+    a.setAttribute('aria-label',heading+' · '+name+' · '+hero(p)+' · '+score(p));
+    bind(a,p,name,ally);
+    const img=new Image();img.alt='';img.src=portrait(p);
+    img.onerror=()=>{img.onerror=null;img.src='site/logo-orange.png'};
+    a.append(img,el('span','',name));team.append(a);
+   }
+   if(!ally)strip.append(tally);
+   strip.append(team);
+  }
+  box.append(strip,preview);
+  const draftLink=rosterDraft(s.roster,g.player_slot,t('ru','en'));
+  if(draftLink)box.append(link(t('Открыть драфт матча →','Open match draft →'),draftLink,'pf-draftLink'));
+ }
+ async function load(){
+  if(!s.pendingRoster)s.pendingRoster=api('https://api.opendota.com/api/matches/'+g.match_id).then(m=>{
+   if(m?.match_id!==g.match_id||!Array.isArray(m.players))throw Error();
+   const players=m.players.filter(p=>Number.isInteger(p.player_slot)&&p.player_slot>=0&&p.player_slot<256&&p.hero_id>0).sort((a,b)=>a.player_slot-b.player_slot);
+   if(!players.some(p=>p.player_slot===g.player_slot&&p.hero_id===g.hero_id)||!players.some(p=>(p.player_slot<128)!==(g.player_slot<128)))throw Error();
+   const goals=[m.radiant_score,m.dire_score].map(v=>Number.isInteger(v)&&v>=0?v:'—');
+   s.totals=g.player_slot<128?goals:goals.reverse();
+   s.match=m;return players;
+  });
+  try{s.roster=await s.pendingRoster}catch{s.pendingRoster=null;s.rosterError=true}
+  if(state===s&&box.isConnected){
+   paint();const tipNode=home.querySelector('.pf-tip .nextAction');
+   if(tipNode)tipNode.textContent=tip(g,s.games)
+  }
+ }
+ paint();if(!s.roster&&!s.rosterError)load();
+ return box;
+}
+
+let patchFeed;
+async function favoritePatch(box,list){
+ try{
+  if(!patchFeed)patchFeed=(async()=>{
+   const [[v]]=await api('/site/patches/index.json');
+   if(!/^\d+\.\d+[a-z]?$/.test(v))throw Error();
+   return {v,rows:await api('/site/patches/'+v+'.json')}
+  })();
+  const {v,rows}=await patchFeed;
+  if(!box.isConnected)return;
+  const changes=list.map(group=>rows.find(x=>x.kind==='heroes'&&x.icon==='/site/portraits/'+group[0].hero_id+'.png')).filter(Boolean);
+  const url='/patches/?patch='+encodeURIComponent(v)+'&lang='+t('ru','en');
+  box.replaceChildren(link(t('Частые герои · патч ','Most played · patch ')+v+' ↗',url));
+  if(!changes.length)box.append(el('span','',t('Для твоих частых героев изменений нет','No changes for your most played heroes')));
+  for(const h of changes){
+   const a=link(h.name+' · '+h.notes.length+' ↗',url+'&q='+encodeURIComponent(h.name),'pf-heroLink');
+   a.title=h.notes.map(n=>n[english()?3:2]).join('\n');
+   box.append(a)
+  }
+ }catch{patchFeed=null;box.replaceChildren(link(t('Открыть центр обновлений ↗','Open patch hub ↗'),'/patches/'))}
+}
+function byHero(games){
+ const map=new Map();
+ for(const g of games)if(names[g.hero_id]){
+  if(!map.has(g.hero_id))map.set(g.hero_id,[]);
+  map.get(g.hero_id).push(g)
+ }
+ return [...map.values()].sort((a,b)=>b.length-a.length);
+}
+function personal(s){
+ const recent=s.games.slice(0,20),wins=recent.filter(won).length,winning=won(recent[0]);
+ const stop=recent.findIndex(m=>won(m)!==winning),run=stop<0?recent.length:stop;
+ const wrap=el('div','pf-personal'),form=el('div','pf-form');
+ form.append(el('b','',t('Матчей · ','Matches · ')+recent.length),el('span','',wins+t(' В / ',' W / ')+(recent.length-wins)+t(' П',' L')),el('b','',rate(recent)));
+ const strip=el('div','pf-formBar');
+ for(const m of [...recent].reverse()){
+  const a=link('','/app/?match='+m.match_id+'&slot='+m.player_slot+'&lang='+t('ru','en'),won(m)?'pf-victory':'pf-defeat');
+  a.title=[pretty(m),hero(m),result(m),score(m)].join(' · ');a.setAttribute('aria-label',a.title);strip.append(a)
+ }
+ form.append(strip,el('b',winning?'pf-win':'pf-loss',t('Серия · ','Streak · ')+run+(stop<0&&run===20?'+':'')+t(winning?' В':' П',winning?' W':' L')));
+ wrap.append(form);
+ const top=byHero(s.w?.rows||[]).filter(a=>a.length>=2).sort((a,b)=>b.filter(won).length/b.length-a.filter(won).length/a.length||b.length-a.length).slice(0,3);
+ if(top.length){
+  const row=el('div','pf-favorites');
+  row.append(el('span','',t('Лучшие за 7 дней','7-day leaders')+(s.w.partial?t(' · последние 20',' · last 20'):'')));
+  for(const group of top){
+   const g=group[0],slug=hero(g).toLowerCase().replaceAll("'","").replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+   const a=link('','/heroes/'+slug+'/','pf-heroLink'),img=new Image();img.alt='';img.src=portrait(g);
+   a.append(img,el('b','',hero(g)),el('span','',group.filter(won).length+'/'+group.length+' · '+rate(group)));
+   a.title=t('Победы / игры · винрейт. Минимум две игры.','Wins / games · win rate. At least two games.');row.append(a)
+  }
+  wrap.append(row);
+ }else if(s.w?.rows.length)wrap.append(el('small','',t('Для топа недели нужно хотя бы две игры на одном герое.','Weekly leaders require two games on the same hero.')));
+ const favorites=byHero(recent).slice(0,3);
+ if(favorites.length){
+  const row=el('div','pf-favorites');row.title=t('Три самых частых героя в последних матчах · число изменений','Three most played recent heroes · change count');
+  wrap.append(row);favoritePatch(row,favorites)
+ }
+ return wrap;
+}
+
 function render(){
  if(!home||!state)return;
  const {g,games,p,nick,contest:c,w,loading,error}=state;
@@ -47,7 +240,7 @@ function render(){
  if(loading){let sk=el('div','pf-loading');sk.setAttribute('aria-busy','true');home.append(sk);return}
  if(g){
  let row=link('','app/?match='+g.match_id+'&slot='+g.player_slot+'&lang='+lang,'pf-match');
- let pic=new Image();pic.src=portrait(g);pic.alt='';let title=el('div');title.append(el('small','',t('Последний матч','Last match')+' · '+pretty(g)),el('strong','',hero(g)),el('span',won(g)?'pf-win':'pf-loss',result(g)+'  ·  '+score(g)));row.append(pic,title,el('b','pf-next','→'));home.append(row);
+ let pic=new Image();pic.src=portrait(g);pic.alt='';let title=el('div');title.append(el('small','',t('Последний матч','Last match')+' · '+pretty(g)),el('strong','',hero(g)),el('span',won(g)?'pf-win':'pf-loss',result(g)+'  ·  '+score(g)));row.append(pic,title,el('b','pf-next','→'));home.append(row,lineup(state));
  }else{
  home.append(el('p','pf-tip',error?t('OpenDota не отвечает. Попробуйте обновить данные.','OpenDota is unavailable. Try refreshing.'):t('Матчей пока нет. Включите «Общедоступную историю матчей» в Dota 2.','No matches yet. Enable Expose Public Match Data in Dota 2.')),button(t('Обновить','Retry'),sync,'pf-btn'))
  }
@@ -55,7 +248,7 @@ function render(){
  if(g){let item=el('div');item.append(el('small','',w?.partial?t('За 7 дней · из последних 20','7 days · last 20 only'):t('Винрейт за 7 дней','7-day win rate')),el('strong','',w?rate(w.rows):'…'),el('span','',w?' · '+t('игр ','games ')+w.rows.length:''));metrics.append(item)}
  if(c&&Date.now()<Date.parse('2027-01-16T00:00:00+03:00')){let item=link('','contest.html?lang='+lang);item.append(el('small','',t('Конкурс ачивок ↗','Contest ↗')),el('strong','',c.registered?(c.done?.length||0)+' / 10':t('Участвовать','Enter')));metrics.append(item)}
  if(metrics.childElementCount)home.append(metrics);
- if(g){let advice=el('p','pf-tip',tip(g,games));home.append(advice)}
+ if(g){let advice=el('p','pf-tip','');advice.append(el('span','nextAction',tip(g,games)));advice.prepend(el('b','',t('Цель на игру · ','Next goal · ')));home.append(personal(state),advice)}
  const actions=el('div','pf-actions');actions.append(link(t('Мой кабинет','My account'),'account.html?lang='+lang,'pf-btn pf-main'));
  if(g||c?.registered)actions.append(button(t('Поделиться','Share'),()=>openCards(state),'pf-btn'));
  home.append(actions)
@@ -72,7 +265,7 @@ async function sync(){
  const base=endpoint(user.id);
  const [p,rows]=await Promise.all([api(base).catch(()=>null),api(base+'/recentMatches').then(r=>Array.isArray(r)?r.filter(g=>g.game_mode!==19&&g.lobby_type!==12):r).then(matches).catch(()=>null)]);
  if(n!==seq)return;
- state={...state,p,nick:p?.profile?.personaname,games:rows||[],g:rows?.[0],loading:false,error:!rows,time:Date.now()};render();
+ state={...state,p,nick:p?.profile?.personaname,games:rows?.slice(0,20)||[],g:rows?.[0],loading:false,error:!rows,time:Date.now()};render();
  if(rows?.length){state.pending=week(user.id,rows);const w=await state.pending;if(n!==seq)return;state.w=w;render()}
 }
 function reset(){seq++;clearTimeout(expiry);clear();state=null;if(home){show(false);home.replaceChildren()}}

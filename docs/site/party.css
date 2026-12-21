@@ -1,0 +1,34 @@
+.partyHead,.partyWrap{max-width:1010px;margin:auto}
+.partyHead{padding-block:40px 28px}
+.partyHead h1{font-size:clamp(33px,5vw,60px);line-height:1.06;margin:12px 0}
+.partyHead em{color:var(--acc,#ff8939);font-style:normal}
+.partyHead p{max-width:610px}
+.partyWrap{padding-block:12px 70px}
+.partyWrap [hidden]{display:none!important}
+.partyWrap .hcard{margin:0 0 16px;padding:clamp(17px,3vw,28px)}
+.partyTop,.pickers,.partyFoot{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.partyWrap h2{margin:0;font-size:21px;letter-spacing:-.03em}
+.partyTop>span,.partyNote,.partyFoot,#rooms small,.pickers label{color:#bdb9b6;font-size:13px;line-height:1.5}
+.pickers{align-items:flex-end;margin-top:18px}
+.pickers label{flex:1 1 145px;font-weight:600}
+.pickers select{display:block;width:100%;padding:0 12px;height:46px;margin-top:6px;font:600 15px Inter,system-ui;color:white;outline-color:#ff8939;background:#0a0a0b;border:1px solid #ffffff26;border-radius:9px;color-scheme:dark}
+.partyNote{margin:15px 0 0}
+.partyWrap .btn{min-height:46px;cursor:pointer}
+#notice:not(:empty){margin-top:12px;color:#ffab69}
+#rooms .mine{border-color:#ff89398a}
+.partySlots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}
+.partySlots>a,.partySlots>div{border-radius:9px;display:flex;gap:10px;align-items:center;background:#0005;border:1px solid #ffffff14;min-height:78px;padding:10px;min-width:0;color:white;text-decoration:none}
+.partySlots>div{border-style:dashed;justify-content:center;color:#999;font-size:13px}
+.partySlots img{width:38px;height:38px;border-radius:7px}
+.partySlots span{min-width:0}
+.partySlots b,.partySlots small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.partySlots a:hover{border-color:#ff8939}
+.partyFoot button,.partyFoot a{font-weight:700;color:#ff994e;background:none;border:none;cursor:pointer;padding:8px 0;font-size:15px}
+#rooms .empty{text-align:center;padding:35px 16px;background:linear-gradient(105deg,#161310,#111113);border-radius:14px;border:1px solid #ffffff14}
+@media(max-width:800px){.partySlots{grid-template-columns:repeat(2,minmax(0,1fr))}.partySlots img{width:29px;height:29px}.partySlots>a{gap:6px;padding:6px}.partySlots small{font-size:11px!important}.pickers .btn{width:100%;justify-content:center}.partyHead{padding-block:20px}}
+
+/* Keep the artwork behind the footer down to the viewport edge on short lists. */
+body.inner.heroes{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body.inner.heroes>main,body.inner.heroes>nav{flex:none;min-width:0}
+body.inner.heroes>footer.final{flex:1 0 auto;display:flex;flex-direction:column;justify-content:flex-end}
+#rooms .empty h2,#rooms .empty p{margin-inline:auto;text-align:center}

@@ -10,6 +10,7 @@
   const FIELDS = ['match_id', 'hero_id', 'kills', 'deaths', 'assists', 'gold_per_min', 'xp_per_min', 'last_hits', 'hero_damage', 'duration', 'player_slot', 'radiant_win', 'start_time'];
   let names = {}, last = null;
 
+  document.addEventListener('error', e => { const i = e.target; if (!i.matches || !i.matches('img.av')) return; const s = document.createElement('span'); s.className = 'av'; s.textContent = i.dataset.l || '?'; i.replaceWith(s); }, true);
   function parseAccount(t) {
     t = (t || '').trim(); if (!t) return null;
     if (/steamcommunity\.com\/id\//i.test(t)) return { vanity: true };
@@ -51,10 +52,10 @@
     ['gpm', ['Золото в минуту', 'Gold per minute'], 0, false], ['xpm', ['Опыт в минуту', 'Experience per minute'], 0, false], ['lh', ['Добивания', 'Last hits'], 0, false], ['dmg', ['Урон по героям', 'Hero damage'], 0, false]];
   const RANKS = ['Рекрут', 'Страж', 'Рыцарь', 'Герой', 'Легенда', 'Властелин', 'Божество', 'Титан'], RANKS_EN = ['Herald', 'Guardian', 'Crusader', 'Archon', 'Legend', 'Ancient', 'Divine', 'Immortal'];
   const rank = t => { if (!t) return ''; const m = Math.floor(t / 10) - 1, s = t % 10; const n = (EN() ? RANKS_EN : RANKS)[m]; return n ? n + (m < 7 && s ? ' ' + 'I II III IV V'.split(' ')[s - 1] : '') : ''; };
-  const img = id => id && id !== 150 ? `/site/portraits/${id}.png` : '/site/logo-orange.png';
+  const img = id => id ? `/site/portraits/${id}.png` : '/site/logo-orange.png';
 
   function head(p, cls) {
-    const av = p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${esc((p.name || '?').slice(0, 1).toUpperCase())}</span>`;
+    const av = p.avatar ? `<img class="av" data-l="${esc((p.name || '?').slice(0, 1).toUpperCase())}" src="${esc(p.avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${esc((p.name || '?').slice(0, 1).toUpperCase())}</span>`;
     return `<div class="who ${cls}">${av}<div><b>${esc(p.name)}</b><small>${esc(rank(p.rank))}${p.rank ? ' · ' : ''}${T(`${p.n} матчей`, `${p.n} matches`)}</small></div></div>`;
   }
   function render() {

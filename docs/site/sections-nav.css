@@ -1,0 +1,63 @@
+#rqNav{--accent:#ff8a3d;position:sticky;inset:0 0 auto;z-index:60;display:block;height:auto;padding:0;margin:0;background:#000;border-bottom:1px solid #ffffff14;color:#f6f5f3;font:600 14px/1.25 Inter,system-ui,sans-serif;overflow:visible}
+#rqNav *{box-sizing:border-box}
+#rqNav a{text-decoration:none}
+#rqNav .rqBar,#rqNav .rqBrand,#rqNav .rqTools,#rqNav .rqTools>*,#rqNav .rqToggle{display:flex;align-items:center;white-space:nowrap}
+#rqNav .rqBar{position:relative;height:64px;width:min(94%,1240px);margin:auto;gap:18px}
+#rqNav .rqBrand{gap:9px;color:inherit;font-size:21px;letter-spacing:-.035em;font-weight:900;padding-right:22px;position:relative}
+#rqNav .rqBrand:after{content:"";height:68%;border-right:1px solid #59412a;position:absolute;right:0}
+#rqNav .lg{width:36px;height:36px}
+#rqNav .rqToggle{padding:0 9px;gap:11px;background:transparent;border:0;box-shadow:none;margin:0;height:42px;width:auto;min-width:36px;color:inherit;font:inherit;cursor:pointer;justify-content:center}
+#rqNav .rqToggle:after{content:"";width:7px;height:7px;margin:0;background:none;box-shadow:none;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#rqNav .rqToggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#rqNav .rqToggle:is(:hover,[aria-expanded=true]){color:var(--accent)}
+#rqNav .rqTools{margin-left:auto;gap:clamp(8px,1vw,16px)}
+#rqNav .rqTools>*{font:700 14px/1.2 Inter,system-ui,sans-serif;justify-content:center;gap:8px;border-radius:9px;min-height:40px;height:40px;margin:0;padding:0 14px;cursor:pointer;color:inherit;background:#0c0c0d;border:1px solid #ffffffa1;box-shadow:none}
+#rqNav .rqTools .helpTop{background:none;border:0;padding:0;color:#aaa;font-weight:550}
+#rqNav .rqTools #lang{width:40px;padding:0;font-size:13px;border-color:#ffffff40}
+#rqNav .rqTools .winNav{color:var(--accent);border-color:#ff8a3d80;background:#ff8a3d0c}
+#rqNav .rqTools .steamEntry{width:auto}
+#rqNav .rqTools .wideLabel{display:none}
+#rqNav .rqTools .shortLabel{display:inline}
+#rqNav .rqTools>*:hover{border-color:var(--accent);color:var(--accent);background:#ff8a3d12}
+#rqNav #navLinks{display:none;position:absolute;inset:calc(100% - 3px) auto auto var(--menu-left,0px);width:min(460px,100%);margin:0;padding:12px;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:calc(100dvh - 75px);overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff24;border-radius:14px;background:linear-gradient(135deg,#19191b,#0e0e10);box-shadow:0 20px 60px #000b,inset 0 1px #fff1}
+#rqNav #navLinks.open{display:grid}
+#rqNav #navLinks a{display:flex;gap:10px;padding:13px 12px;align-items:center;text-align:left;font:640 15px/1.2 Inter,system-ui,sans-serif;color:#ddd;border:0;margin:0;border-radius:8px;white-space:normal;background:none}
+#rqNav svg{flex:none}
+#rqNav #navLinks .aux{border-top:1px solid #ffffff1a;border-radius:0;color:#aaa;font-size:14px}
+#rqNav #navLinks a:is(:hover,:focus-visible){background:#ffffff0d;color:var(--accent)}
+#rqNav #navLinks a[aria-current]{color:#ff913d;background:#ff8a3d14;box-shadow:inset 3px 0 var(--accent);border-radius:8px}
+@media(prefers-reduced-motion:no-preference){
+ #rqNav #navLinks.open{animation:rqOpen .16s ease-out}
+ @keyframes rqOpen{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:960px){
+ #rqNav .rqTools .winNav{width:40px;padding:0}
+ #rqNav .winNav span,#rqNav .rqToggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #rqNav .rqToggle{padding:0;width:40px}
+ #rqNav .rqToggle svg{width:21px;height:21px}
+ #rqNav .rqToggle:after,#rqNav .rqBrand:after{display:none}
+ #rqNav .rqBrand{padding:0}
+ #rqNav .rqBar{gap:8px}
+}
+@media(max-width:720px){
+ #rqNav .rqBar{height:58px;gap:3px;width:92%}
+ #rqNav .rqTools{gap:5px}
+ #rqNav .rqTools .helpTop{display:none}
+ #rqNav .rqTools .steamEntry{padding:0 9px;gap:6px;font-size:13px}
+ #rqNav .rqTools .steamEntry svg{width:19px}
+ #rqNav .lg{width:28px;height:28px}
+ #rqNav .rqBrand{font-size:17px;gap:6px}
+ #rqNav #navLinks{left:0}
+ #rqNav #navLinks a,#rqNav #navLinks .aux{padding-inline:7px;gap:6px;font-size:13px}
+}
+@media(max-width:420px){#rqNav .rqBrand span{display:none}}
+@media(max-width:355px){#rqNav #navLinks{padding:6px}#rqNav #navLinks a{padding-inline:4px;font-size:12px}}
+/* Neutral typing focus, retaining an indicator for keyboard users. */
+html body :is(input:not([type]),input[type=text],input[type=search],input[type=number],input[type=email],input[type=url],input[type=tel],input[type=password],textarea,[contenteditable=true]):focus{
+ outline:2px solid #989da6!important;outline-offset:1px!important;border-color:#848992!important;box-shadow:none!important
+}
+#top .webForms form.quick>div:focus-within{border-color:#afb3bb!important;box-shadow:0 0 0 1px #afb3bb!important}
+#top .webForms form.quick input:focus{outline:none!important;box-shadow:none!important}
+#rqNav svg{width:18px;height:18px;display:block}
+#rqNav .steamEntry svg{width:22px;height:22px}
+@media(max-width:720px){#rqNav .steamEntry svg{width:19px;height:19px}}

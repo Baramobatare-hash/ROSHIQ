@@ -66,7 +66,7 @@
     }
     const note=document.querySelector('.refreshNote');
     note.hidden=$('metrics').hidden=!times.length;
-    if(times.length) note.textContent=(en()?'Updated ':'Обновлено ')+new Date(Math.min(...times)*1000).toLocaleString(locale,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    if(times.length) note.textContent=(en()?'Updated ':'Обновлено ')+new Date(Math.min(...times)*1000).toLocaleString(locale,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   }
   async function load(){
     if(document.hidden || location.protocol==='file:')return;

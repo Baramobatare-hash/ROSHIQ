@@ -1,8 +1,8 @@
-/* ROSHIQ site 0.40 — тёмная тема, акцент берётся из темы (те же цвета, что в программе) */
+/* ROSHIQ site 0.40 — тёмная тема, чёрный фон и оранжевый акцент */
 :root{--ink:#050505;--surf:#0E0D0C;--surf2:#161412;--line:#292623;--text:#F4F2EF;--grey:#AAA9A7;--soft:#C8C6C3;--lime:#FF8A3D;--good:#5BD98A;--bad:#FF6B57;--r:10px}
-html[data-acc=lime]{--lime:#B5FF4D} html[data-acc=crimson]{--lime:#FF4D5E} html[data-acc=violet]{--lime:#A78BFF} html[data-acc=azure]{--lime:#4DB8FF}
-html[data-acc=teal]{--lime:#3DF5D0} html[data-acc=gold]{--lime:#FFC93D} html[data-acc=orange]{--lime:#FF8A3D}
-html[data-bg=deep]{--ink:#050606;--surf:#0B0E0C;--surf2:#121613;--line:#1A1E1B} html[data-bg=black]{--ink:#000;--surf:#0A0A0A;--surf2:#111;--line:#161917}
+   
+  html[data-acc=orange]{--lime:#FF8A3D}
+ html[data-bg=black]{--ink:#000;--surf:#0A0A0A;--surf2:#111;--line:#161917}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{background:var(--ink);color:var(--text);font:400 17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
