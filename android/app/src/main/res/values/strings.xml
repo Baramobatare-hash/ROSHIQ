@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ROSHIQ</string>
+    <string name="tab_mine">Мои матчи</string>
+    <string name="tab_pro">Турниры</string>
+</resources>

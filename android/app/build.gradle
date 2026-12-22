@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+def key = System.getenv('ANDROID_KEYSTORE')
+android {
+    namespace 'ru.roshiq.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ru.roshiq.app'   // менять нельзя: по нему RuStore узнаёт приложение
+        minSdk 26
+        targetSdk 35
+        versionCode 1                   // каждая новая версия: +1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (key) {
+                storeFile file(key)
+                storeType 'pkcs12'
+                storePassword System.getenv('ANDROID_KEY_PASSWORD')
+                keyAlias 'roshiq'
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig key ? signingConfigs.release : null
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; disable 'HardcodedText', 'SetTextI18n', 'OldTargetApi' }
+}

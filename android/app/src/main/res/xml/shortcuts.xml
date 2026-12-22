@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="pro" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/tab_pro">
+        <intent android:action="ru.roshiq.app.PRO" android:targetPackage="ru.roshiq.app" android:targetClass="ru.roshiq.app.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="mine" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/tab_mine">
+        <intent android:action="ru.roshiq.app.MINE" android:targetPackage="ru.roshiq.app" android:targetClass="ru.roshiq.app.MainActivity" />
+    </shortcut>
+</shortcuts>

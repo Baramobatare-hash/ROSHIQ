@@ -1,0 +1,65 @@
+"""Проверка на виртуальном телефоне: проходит по экранам, нажимает кнопки по тексту и снимает скриншоты для магазина."""
+import os, re, subprocess, sys, time
+OUT = sys.argv[1]; PKG = 'ru.roshiq.app'; bad = []
+def adb(*a, raw=False):
+    r = subprocess.run(['adb', *a], capture_output=True, timeout=90)
+    return r.stdout if raw else r.stdout.decode('utf-8', 'replace')
+def shot(n):
+    open(f'{OUT}/{n}.png', 'wb').write(adb('exec-out', 'screencap', '-p', raw=True)); print('shot', n)
+def tree():
+    for _ in range(4):
+        adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); x = adb('shell', 'cat', '/sdcard/u.xml')
+        if '<node' in x: return x
+        time.sleep(1.5)
+    return ''
+def find(t, exact=True):
+    for m in re.finditer(r'<node[^>]*>', tree()):
+        n = m[0]; s = re.findall(r'(?:text|content-desc)="([^"]*)"', n)
+        if any(v == t if exact else t in v for v in s):
+            x0, y0, x1, y1 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()); return (x0 + x1) // 2, (y0 + y1) // 2
+def need(t, wait=20, exact=True):
+    end = time.time() + wait
+    while time.time() < end:
+        p = find(t, exact)
+        if p: return p
+        time.sleep(1)
+    print('НЕТ НА ЭКРАНЕ:', t); bad.append(t); shot('fail-' + str(len(bad)))
+def tap(t, pause=1.5, exact=True, wait=20):
+    p = need(t, wait, exact)
+    if p: adb('shell', 'input', 'tap', *map(str, p)); time.sleep(pause)
+    return p
+adb('shell', 'wm', 'size', '1080x1920'); adb('shell', 'wm', 'density', '420')
+adb('shell', 'settings', 'put', 'global', 'sysui_demo_allowed', '1')
+for a in (['enter'], ['clock', '-e', 'hhmm', '1200'], ['battery', '-e', 'level', '100', '-e', 'plugged', 'false'], ['network', '-e', 'wifi', 'show', '-e', 'level', '4', '-e', 'mobile', 'hide'], ['notifications', '-e', 'visible', 'false']):
+    adb('shell', 'am', 'broadcast', '-a', 'com.android.systemui.demo', '-e', 'command', *a)
+adb('logcat', '-c')
+adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'); time.sleep(4)
+shot('0-start'); tap('Показать на примере', 2)
+need('винрейт', 40); time.sleep(6); shot('1-mine')
+p = need('Победа', 5) or need('Поражение', 5)
+if p: adb('shell', 'input', 'tap', *map(str, p)); time.sleep(25); shot('2-review'); adb('shell', 'input', 'swipe', '540', '1500', '540', '500', '400'); time.sleep(2); shot('2-review-b'); tap('Назад')
+tap('Турниры', 6); shot('3-pro')
+p = need(':00', 6, False) or need(':30', 6, False)
+if p:
+    adb('shell', 'input', 'tap', str(p[0] - 500), str(p[1])); time.sleep(2); shot('4-menu')
+    if tap('Следить: ', 3, False):
+        shot('5-permission')
+        for b in ('Allow', 'Разрешить'):
+            if find(b): tap(b)
+        time.sleep(1); shot('6-follow')
+tap('Справочник', 2); shot('7-guide')
+for n, t in (('8-meta', 'Мета'), ('9-heroes', 'Герои'), ('10-patches', 'Патчи')):
+    if tap(t, 14): shot(n); tap('Назад')
+tap('Ещё', 2); shot('11-more')
+if tap('Политика конфиденциальности', 10): shot('12-privacy'); tap('Назад')
+# без сети: сохранённые матчи открываются, страницы показывают заглушку
+adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable'); time.sleep(4)
+tap('Мои матчи', 4); need('Нет связи. Показано', 45, False); shot('13-offline')
+tap('Справочник', 2)
+if tap('Мета', 6): need('Повторить', 30); shot('14-offline-page'); tap('Назад')
+adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); time.sleep(3)
+tap('Ещё', 2)
+if tap('Удалить мои данные', 2): tap('Удалить', 3) or tap('УДАЛИТЬ', 3); need('Чьи матчи показать?', 10); shot('15-clean')
+log = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); open(f'{OUT}/crash.txt', 'w').write(log)
+if 'FATAL' in log: bad.append('падение'); print(log[-3000:])
+open(f'{OUT}/result.txt', 'w').write('OK' if not bad else 'НЕ НАЙДЕНО: ' + '; '.join(bad)); print('итог', bad or 'OK'); sys.exit(0)
