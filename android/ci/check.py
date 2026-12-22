@@ -92,7 +92,7 @@ for n, t in (('8-meta', 'Мета'), ('9-heroes', 'Герои'), ('10-patches', 
     mem('до ' + t)
     if tap(t, 3):
         mem(t + ' 3 с'); time.sleep(11); mem(t + ' 14 с'); shot(n)
-        if n == '9-heroes' and click(any_of('Axe', '~Axe'), 12): shot('9-hero'); tap('Назад', 4)
+        if n == '9-heroes' and click(any_of('Axe', '~Axe'), 12): need('Позиции', 8, False); shot('9-hero'); tap('Назад', 4)
         tap('Назад')
 tap('Ещё', 2); shot('11-more')
 if tap('Политика конфиденциальности', 10): shot('12-privacy'); tap('Назад')
@@ -106,5 +106,6 @@ tap('Ещё', 2)
 if tap('Удалить мои данные', 2): click(any_of('Удалить', 'УДАЛИТЬ'), 3); need('Чьи матчи показать?', 10); shot('15-clean')
 open(f'{OUT}/app-log.txt', 'w').write(adb('logcat', '-d', '-s', 'ROSHIQ:W', 'chromium:E')[-6000:])
 log = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); open(f'{OUT}/crash.txt', 'w').write(log)
-if 'FATAL' in log: bad.append('падение'); print(log[-3000:])
+if PKG in log:   # падения самого инструмента проверки не считаем
+    bad.append('падение'); print(log[-3000:])
 open(f'{OUT}/result.txt', 'w').write('OK' if not bad else 'НЕ НАЙДЕНО: ' + '; '.join(bad)); print('итог', bad or 'OK'); sys.exit(0)

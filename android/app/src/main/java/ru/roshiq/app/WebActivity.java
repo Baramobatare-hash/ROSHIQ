@@ -117,7 +117,9 @@ public class WebActivity extends Activity {
 
     /** Приложение на русском, а сайт выбирает язык по телефону: просим русский явно. */
     private static String russian(String path) {
-        Uri u = Uri.parse(Net.SITE + path);
+        return russian(Uri.parse(Net.SITE + path));
+    }
+    private static String russian(Uri u) {
         return u.getQueryParameter("lang") != null ? u.toString() : u.buildUpon().appendQueryParameter("lang", "ru").build().toString();
     }
 
@@ -133,7 +135,12 @@ public class WebActivity extends Activity {
             String path = u.getPath() == null ? "/" : u.getPath();
             if (HOST.equals(u.getHost()) && "https".equals(u.getScheme())) {
                 // вход, пати и конкурс есть только на сайте
-                return path.startsWith("/event-api") || path.startsWith("/account") || path.startsWith("/party") || path.startsWith("/contest");
+                if (path.startsWith("/event-api") || path.startsWith("/account") || path.startsWith("/party") || path.startsWith("/contest")) return true;
+                // ссылки внутри страниц тоже открываем на русском; переход по якорю той же страницы не трогаем
+                String now = v.getUrl() == null ? "" : v.getUrl();
+                if (!r.isForMainFrame() || u.getQueryParameter("lang") != null || path.equals(Uri.parse(now).getPath())) return false;
+                v.loadUrl(russian(u));
+                return true;
             }
             if ("https".equals(u.getScheme()) || "http".equals(u.getScheme()) || "mailto".equals(u.getScheme()))
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { /* нечем открыть */ }
