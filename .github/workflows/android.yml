@@ -68,7 +68,8 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
-          script: adb install android/app/build/outputs/apk/debug/app-debug.apk && python3 android/ci/check.py out/screens
+          # подписанную сборку проверяем ровно ту, что уйдёт в магазин
+          script: if [ -n "$ANDROID_KEYSTORE" ]; then adb install out/roshiq-android.apk; else adb install android/app/build/outputs/apk/debug/app-debug.apk; fi; python3 android/ci/check.py out/screens
       - name: Сохранить в ветку android-build
         run: |
           rm -f "$RUNNER_TEMP/roshiq.p12"

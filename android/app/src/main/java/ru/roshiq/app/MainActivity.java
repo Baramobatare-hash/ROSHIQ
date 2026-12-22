@@ -434,7 +434,7 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
         Map<String, String> t = Store.teams(this);
         if (!t.isEmpty()) row(l, "Мои команды: " + t.size(), String.join(", ", t.values()), v -> dropTeam());
-        row(l, "Политика конфиденциальности", "Какие данные нужны приложению", "/privacy.html");
+        row(l, "Политика конфиденциальности", "Какие данные нужны приложению", v -> WebActivity.open(this, "Конфиденциальность", "/privacy.html"));
         row(l, "Написать автору", "baramobatare@icloud.com", v -> {
             try { startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:baramobatare@icloud.com?subject=" + Uri.encode("ROSHIQ для Android " + BuildInfo.VERSION)))); }
             catch (android.content.ActivityNotFoundException e) { Toast.makeText(this, "На телефоне нет почтового приложения", Toast.LENGTH_LONG).show(); }

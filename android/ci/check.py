@@ -1,10 +1,15 @@
 """Проверка на виртуальном телефоне: проходит по экранам, нажимает кнопки по тексту и снимает скриншоты для магазина."""
 import os, re, subprocess, sys, time
 OUT = sys.argv[1]; PKG = 'ru.roshiq.app'; bad = []
+STORE = ('1-mine', '2-review', '3-pro', '6-follow', '8-meta', '9-heroes', '9-hero', '10-patches')
 def adb(*a, raw=False):
     r = subprocess.run(['adb', *a], capture_output=True, timeout=90)
     return r.stdout if raw else r.stdout.decode('utf-8', 'replace')
+def clean_bar():   # ровная строка состояния на снимках: 12:00, полный заряд, без значков
+    for a in (['enter'], ['clock', '-e', 'hhmm', '1200'], ['battery', '-e', 'level', '100', '-e', 'plugged', 'false'], ['notifications', '-e', 'visible', 'false']):
+        adb('shell', 'am', 'broadcast', '-a', 'com.android.systemui.demo', '-e', 'command', *a)
 def shot(n):
+    if n in STORE: clean_bar(); time.sleep(.7)
     open(f'{OUT}/{n}.png', 'wb').write(adb('exec-out', 'screencap', '-p', raw=True)); print('shot', n)
 def tree():
     for _ in range(4):
@@ -29,9 +34,8 @@ def tap(t, pause=1.5, exact=True, wait=20):
     if p: adb('shell', 'input', 'tap', *map(str, p)); time.sleep(pause)
     return p
 adb('shell', 'wm', 'size', '1080x1920'); adb('shell', 'wm', 'density', '420')
+adb('root'); time.sleep(3); adb('wait-for-device'); adb('shell', 'cmd', 'alarm', 'set-timezone', 'Europe/Moscow')
 adb('shell', 'settings', 'put', 'global', 'sysui_demo_allowed', '1')
-for a in (['enter'], ['clock', '-e', 'hhmm', '1200'], ['battery', '-e', 'level', '100', '-e', 'plugged', 'false'], ['network', '-e', 'wifi', 'show', '-e', 'level', '4', '-e', 'mobile', 'hide'], ['notifications', '-e', 'visible', 'false']):
-    adb('shell', 'am', 'broadcast', '-a', 'com.android.systemui.demo', '-e', 'command', *a)
 def any_of(*t, wait=6):
     end = time.time() + wait
     while time.time() < end:
@@ -74,7 +78,10 @@ if team:
 else: bad.append('команда не сохранилась')
 tap('Справочник', 2); shot('7-guide')
 for n, t in (('8-meta', 'Мета'), ('9-heroes', 'Герои'), ('10-patches', 'Патчи')):
-    if tap(t, 14): shot(n); tap('Назад')
+    if tap(t, 14):
+        shot(n)
+        if n == '9-heroes' and click(any_of('Axe', '~Axe'), 12): shot('9-hero'); tap('Назад', 4)
+        tap('Назад')
 tap('Ещё', 2); shot('11-more')
 if tap('Политика конфиденциальности', 10): shot('12-privacy'); tap('Назад')
 # без сети: сохранённые матчи открываются, страницы показывают заглушку

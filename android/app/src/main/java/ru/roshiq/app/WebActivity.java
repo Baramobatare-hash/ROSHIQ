@@ -98,7 +98,7 @@ public class WebActivity extends Activity {
         root.addView(body, Ui.lp(Ui.FILL, 0, 1));
         setContentView(root);
         web.setVisibility(View.INVISIBLE);
-        if (state != null) web.restoreState(state); else web.loadUrl(Net.SITE + path);
+        if (state != null) web.restoreState(state); else web.loadUrl(russian(path));
     }
 
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); if (web != null) web.saveState(b); }
@@ -113,6 +113,12 @@ public class WebActivity extends Activity {
     private void share() {
         String u = web.getUrl() == null ? Net.SITE : web.getUrl();
         startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u), "Поделиться"));
+    }
+
+    /** Приложение на русском, а сайт выбирает язык по телефону: просим русский явно. */
+    private static String russian(String path) {
+        Uri u = Uri.parse(Net.SITE + path);
+        return u.getQueryParameter("lang") != null ? u.toString() : u.buildUpon().appendQueryParameter("lang", "ru").build().toString();
     }
 
     /** Удаляет то, что страницы сохранили на телефоне. */
