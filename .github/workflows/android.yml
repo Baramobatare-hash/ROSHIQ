@@ -71,7 +71,7 @@ jobs:
           script: adb install "$RUNNER_TEMP/test.apk" && python3 android/ci/check.py out/screens
       - name: Дошла ли проверка до конца
         id: first
-        run: if grep -q ЭМУЛЯТОР out/screens/result.txt || [ ! -f out/screens/result.txt ]; then echo "again=yes" >> "$GITHUB_OUTPUT"; rm -rf out/first; mv out/screens out/first; mkdir -p out/screens; fi; sudo dmesg | grep -i "oom\|killed\|segfault\|qemu" | tail -20 > out/host.txt; true
+        run: if ! grep -qx OK out/screens/result.txt; then echo "again=yes" >> "$GITHUB_OUTPUT"; rm -rf out/first; mv out/screens out/first; mkdir -p out/screens; fi; sudo dmesg | grep -i "oom\|killed\|segfault\|qemu" | tail -20 > out/host.txt; true
       - name: Проверка на виртуальном телефоне, второй раз
         if: steps.first.outputs.again == 'yes'
         continue-on-error: true

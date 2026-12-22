@@ -20,6 +20,9 @@ def shot(n):
 def tree():
     for _ in range(4):
         adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml'); x = adb('shell', 'cat', '/sdcard/u.xml')
+        w = re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+        if w and "isn't responding" in x.replace('&apos;', "'").replace('&#39;', "'"):   # зависла система виртуального телефона, например рабочий стол
+            a, b, c, d = map(int, w.groups()); adb('shell', 'input', 'tap', str((a + c) // 2), str((b + d) // 2)); time.sleep(3); continue
         if '<node' in x: return x
         time.sleep(1.5)
     return ''
@@ -42,7 +45,7 @@ def tap(t, pause=1.5, exact=True, wait=20):
     return p
 adb('shell', 'wm', 'size', '1080x1920'); adb('shell', 'wm', 'density', '420')
 subprocess.run(['adb', 'root'], timeout=60); time.sleep(4); subprocess.run(['adb', 'wait-for-device'], timeout=60); adb('shell', 'cmd', 'alarm', 'set-timezone', 'Europe/Moscow')
-adb('shell', 'settings', 'put', 'global', 'sysui_demo_allowed', '1')
+adb('shell', 'settings', 'put', 'global', 'sysui_demo_allowed', '1'); adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); time.sleep(20)   # окна о зависании системы не нужны, наше приложение проверяем по журналу
 def any_of(*t, wait=6):
     end = time.time() + wait
     while time.time() < end:
@@ -108,4 +111,5 @@ open(f'{OUT}/app-log.txt', 'w').write(adb('logcat', '-d', '-s', 'ROSHIQ:W', 'chr
 log = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); open(f'{OUT}/crash.txt', 'w').write(log)
 if PKG in log:   # падения самого инструмента проверки не считаем
     bad.append('падение'); print(log[-3000:])
+if 'ANR in ' + PKG in adb('logcat', '-d', '-s', 'ActivityManager:E'): bad.append('приложение зависло')
 open(f'{OUT}/result.txt', 'w').write('OK' if not bad else 'НЕ НАЙДЕНО: ' + '; '.join(bad)); print('итог', bad or 'OK'); sys.exit(0)
