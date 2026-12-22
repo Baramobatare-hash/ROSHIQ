@@ -59,6 +59,19 @@ if p:
         for b in ('Allow', 'Разрешить'):
             if find(b): tap(b)
         time.sleep(1); shot('6-follow')
+# напоминание о матче: отправляем приложению тот же сигнал, что и будильник
+adb('root'); time.sleep(3); adb('wait-for-device')
+prefs = adb('shell', 'cat', f'/data/data/{PKG}/shared_prefs/roshiq.xml'); team = re.search(r'&quot;(\d+)&quot;:', prefs)
+if team:
+    at = str(int(time.time() + 900) * 1000)
+    adb('shell', f"am broadcast -n {PKG}/.MatchAlarm --el id 77 --es title 'Команда А — Команда Б' --es event 'Проверка' --el at {at} --esa teams {team[1]}"); time.sleep(3)
+    n = adb('shell', 'dumpsys', 'notification', '--noredact'); print('уведомление', 'Команда А' in n)
+    if 'Команда А' not in n: bad.append('уведомление')
+    adb('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(2); shot('6-notification'); adb('shell', 'cmd', 'statusbar', 'collapse'); time.sleep(1)
+    j = adb('shell', 'dumpsys', 'jobscheduler'); a = adb('shell', 'dumpsys', 'alarm')
+    print('фоновая сверка', PKG in j, 'будильник', PKG + '/.MatchAlarm' in a)
+    if PKG not in j: bad.append('фоновая сверка')
+else: bad.append('команда не сохранилась')
 tap('Справочник', 2); shot('7-guide')
 for n, t in (('8-meta', 'Мета'), ('9-heroes', 'Герои'), ('10-patches', 'Патчи')):
     if tap(t, 14): shot(n); tap('Назад')

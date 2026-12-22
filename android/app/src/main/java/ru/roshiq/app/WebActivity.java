@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.webkit.CookieManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -150,6 +151,12 @@ public class WebActivity extends Activity {
         private void dress(WebView v) {
             v.evaluateJavascript("(function(){if(!document.getElementById('rqApp')){var s=document.createElement('style');s.id='rqApp';s.textContent=\"" + CSS + "\";document.head.appendChild(s)}})()",
                 x -> { bar.setVisibility(View.GONE); if (!failed) v.setVisibility(View.VISIBLE); });
+        }
+        /** Если системе не хватило памяти на страницу, закрываем только её, а не всё приложение. */
+        @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            if (web != null) { ((FrameLayout) web.getParent()).removeView(web); web.destroy(); web = null; }
+            if (!isFinishing()) finish();
+            return true;
         }
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
             if (!r.isForMainFrame()) return;

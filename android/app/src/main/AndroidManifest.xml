@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- интернет: статистика и расписание с roshiq.ru -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- сверять расписание в фоне, только когда есть сеть (Android 14+ требует для фоновых задач) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- уведомления о матчах команд, за которыми следит пользователь -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- вернуть напоминания после перезагрузки телефона -->
