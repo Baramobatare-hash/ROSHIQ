@@ -2,8 +2,12 @@
 import os, re, subprocess, sys, time
 OUT = sys.argv[1]; PKG = 'ru.roshiq.app'; bad = []
 STORE = ('1-mine', '2-review', '3-pro', '6-follow', '8-meta', '9-heroes', '9-hero', '10-patches')
+def gone(why):   # сломался сам эмулятор, а не приложение: проверку повторит следующий шаг
+    open(f'{OUT}/result.txt', 'w').write('ЭМУЛЯТОР ОТКЛЮЧИЛСЯ: ' + why); print('эмулятор отключился', why); os._exit(0)
 def adb(*a, raw=False):
-    r = subprocess.run(['adb', *a], capture_output=True, timeout=90)
+    try: r = subprocess.run(['adb', *a], capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired: gone('adb молчит: ' + ' '.join(a)[:80])
+    if b'not found' in r.stderr and b'device' in r.stderr or b'device offline' in r.stderr or b'no devices' in r.stderr: gone(r.stderr.decode('utf-8', 'replace')[:120])
     return r.stdout if raw else r.stdout.decode('utf-8', 'replace')
 def clean_bar():   # ровная строка состояния на снимках: 12:00, полный заряд, без значков
     for a in (['enter'], ['clock', '-e', 'hhmm', '1200'], ['battery', '-e', 'level', '100', '-e', 'plugged', 'false'], ['notifications', '-e', 'visible', 'false']):
@@ -34,7 +38,7 @@ def tap(t, pause=1.5, exact=True, wait=20):
     if p: adb('shell', 'input', 'tap', *map(str, p)); time.sleep(pause)
     return p
 adb('shell', 'wm', 'size', '1080x1920'); adb('shell', 'wm', 'density', '420')
-adb('root'); time.sleep(3); adb('wait-for-device'); adb('shell', 'cmd', 'alarm', 'set-timezone', 'Europe/Moscow')
+subprocess.run(['adb', 'root'], timeout=60); time.sleep(4); subprocess.run(['adb', 'wait-for-device'], timeout=60); adb('shell', 'cmd', 'alarm', 'set-timezone', 'Europe/Moscow')
 adb('shell', 'settings', 'put', 'global', 'sysui_demo_allowed', '1')
 def any_of(*t, wait=6):
     end = time.time() + wait
@@ -64,7 +68,7 @@ if p:
             if find(b): tap(b)
         time.sleep(1); shot('6-follow')
 # напоминание о матче: отправляем приложению тот же сигнал, что и будильник
-adb('root'); time.sleep(3); adb('wait-for-device')
+subprocess.run(['adb', 'root'], timeout=60); time.sleep(4); subprocess.run(['adb', 'wait-for-device'], timeout=60)
 prefs = adb('shell', 'cat', f'/data/data/{PKG}/shared_prefs/roshiq.xml'); team = re.search(r'&quot;(\d+)&quot;:', prefs)
 if team:
     at = str(int(time.time() + 900) * 1000)

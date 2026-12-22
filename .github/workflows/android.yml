@@ -32,7 +32,9 @@ jobs:
           grep -q "\"$V\"" android/app/src/main/java/ru/roshiq/app/BuildInfo.java
       - name: Сборка
         working-directory: android
-        run: gradle --no-daemon assembleDebug assembleRelease lintRelease
+        run: |
+          set -o pipefail; mkdir -p ../out
+          gradle --no-daemon assembleRelease lintRelease 2>&1 | tee ../out/build.txt
       - name: Собрать результат
         run: |
           mkdir -p out/screens
@@ -42,7 +44,9 @@ jobs:
             sha256sum out/roshiq-android.apk; } > out/report.txt 2>&1
           cat out/report.txt
           # для проверки на эмуляторе тот же релизный файл подписываем одноразовым ключом
-          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --out "$RUNNER_TEMP/test.apk" out/roshiq-android.apk
+          keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -storepass testtest -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
+          $BT/apksigner sign --ks "$RUNNER_TEMP/test.jks" --ks-pass pass:testtest --out "$RUNNER_TEMP/test.apk" out/roshiq-android.apk
+          $BT/apksigner verify "$RUNNER_TEMP/test.apk"
       - name: Виден ли roshiq.ru отсюда
         run: |
           { getent hosts roshiq.ru; for u in / /matches/agenda.json /od/api/players/1831570413; do curl -sS -o /dev/null -m 25 -w "%{http_code} %{time_total}s $u\n" "https://roshiq.ru$u"; done; } 2>&1 | tee out/net.txt
@@ -52,6 +56,26 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Проверка на виртуальном телефоне
         continue-on-error: true
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
+          script: adb install "$RUNNER_TEMP/test.apk" && python3 android/ci/check.py out/screens
+      - name: Дошла ли проверка до конца
+        id: first
+        run: if grep -q ЭМУЛЯТОР out/screens/result.txt || [ ! -f out/screens/result.txt ]; then echo "again=yes" >> "$GITHUB_OUTPUT"; rm -rf out/screens; mkdir -p out/screens; fi
+      - name: Проверка на виртуальном телефоне, второй раз
+        if: steps.first.outputs.again == 'yes'
+        continue-on-error: true
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -65,8 +89,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
           script: adb install "$RUNNER_TEMP/test.apk" && python3 android/ci/check.py out/screens
       - name: Сохранить в ветку android-build
+        if: always()
         run: |
-          cp android/app/build/reports/lint-results-release.txt out/lint.txt 2>/dev/null || true
+          mkdir -p out; cp android/app/build/reports/lint-results-release.txt out/lint.txt 2>/dev/null || true
           cd out && git init -q -b android-build && git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Android build ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-build
