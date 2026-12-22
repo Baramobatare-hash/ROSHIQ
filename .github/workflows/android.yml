@@ -51,6 +51,9 @@ jobs:
           { $BT/aapt2 dump badging out/roshiq-android.apk | grep -E "^package|sdkVersion|targetSdk|uses-permission|debuggable"
             $BT/apksigner verify --print-certs out/roshiq-android.apk || echo "ПОДПИСИ НЕТ"; sha256sum out/roshiq-android.apk; } > out/report.txt 2>&1
           cat out/report.txt
+      - name: Виден ли roshiq.ru отсюда
+        run: |
+          { getent hosts roshiq.ru; for u in / /matches/agenda.json /od/api/players/1831570413; do curl -sS -o /dev/null -m 25 -w "%{http_code} %{time_total}s $u\n" "https://roshiq.ru$u"; done; } 2>&1 | tee out/net.txt
       - name: Включить KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -64,6 +67,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
           script: adb install android/app/build/outputs/apk/debug/app-debug.apk && python3 android/ci/check.py out/screens
       - name: Сохранить в ветку android-build
         run: |

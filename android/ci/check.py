@@ -32,14 +32,26 @@ adb('shell', 'wm', 'size', '1080x1920'); adb('shell', 'wm', 'density', '420')
 adb('shell', 'settings', 'put', 'global', 'sysui_demo_allowed', '1')
 for a in (['enter'], ['clock', '-e', 'hhmm', '1200'], ['battery', '-e', 'level', '100', '-e', 'plugged', 'false'], ['network', '-e', 'wifi', 'show', '-e', 'level', '4', '-e', 'mobile', 'hide'], ['notifications', '-e', 'visible', 'false']):
     adb('shell', 'am', 'broadcast', '-a', 'com.android.systemui.demo', '-e', 'command', *a)
+def any_of(*t, wait=6):
+    end = time.time() + wait
+    while time.time() < end:
+        for x in t:
+            p = find(x, not x.startswith('~')) if not x.startswith('~') else find(x[1:], False)
+            if p: return p
+        time.sleep(1)
+    print('НЕТ НА ЭКРАНЕ:', t); bad.append('/'.join(t)); shot('fail-' + str(len(bad)))
+def click(p, pause=1.5):
+    if p: adb('shell', 'input', 'tap', *map(str, p)); time.sleep(pause)
+    return p
+adb('shell', 'svc', 'wifi', 'enable'); time.sleep(5)
+open(f'{OUT}/net.txt', 'w').write(adb('shell', 'ping', '-c', '2', '-W', '4', '8.8.8.8') + adb('shell', 'ping', '-c', '2', '-W', '4', 'roshiq.ru') + adb('shell', 'dumpsys connectivity | grep -m3 -i validated'))
 adb('logcat', '-c')
 adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'); time.sleep(4)
 shot('0-start'); tap('Показать на примере', 2)
 need('винрейт', 40); time.sleep(6); shot('1-mine')
-p = need('Победа', 5) or need('Поражение', 5)
-if p: adb('shell', 'input', 'tap', *map(str, p)); time.sleep(25); shot('2-review'); adb('shell', 'input', 'swipe', '540', '1500', '540', '500', '400'); time.sleep(2); shot('2-review-b'); tap('Назад')
+if click(any_of("Победа", "Поражение"), 25): shot('2-review'); adb('shell', 'input', 'swipe', '540', '1500', '540', '500', '400'); time.sleep(2); shot('2-review-b'); tap('Назад')
 tap('Турниры', 6); shot('3-pro')
-p = need(':00', 6, False) or need(':30', 6, False)
+p = any_of('~:00', '~:30', '~:15', 'LIVE')
 if p:
     adb('shell', 'input', 'tap', str(p[0] - 500), str(p[1])); time.sleep(2); shot('4-menu')
     if tap('Следить: ', 3, False):
@@ -59,7 +71,8 @@ tap('Справочник', 2)
 if tap('Мета', 6): need('Повторить', 30); shot('14-offline-page'); tap('Назад')
 adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable'); time.sleep(3)
 tap('Ещё', 2)
-if tap('Удалить мои данные', 2): tap('Удалить', 3) or tap('УДАЛИТЬ', 3); need('Чьи матчи показать?', 10); shot('15-clean')
+if tap('Удалить мои данные', 2): click(any_of('Удалить', 'УДАЛИТЬ'), 3); need('Чьи матчи показать?', 10); shot('15-clean')
+open(f'{OUT}/app-log.txt', 'w').write(adb('logcat', '-d', '-s', 'ROSHIQ:W', 'chromium:E')[-6000:])
 log = adb('logcat', '-d', '-s', 'AndroidRuntime:E'); open(f'{OUT}/crash.txt', 'w').write(log)
 if 'FATAL' in log: bad.append('падение'); print(log[-3000:])
 open(f'{OUT}/result.txt', 'w').write('OK' if not bad else 'НЕ НАЙДЕНО: ' + '; '.join(bad)); print('итог', bad or 'OK'); sys.exit(0)

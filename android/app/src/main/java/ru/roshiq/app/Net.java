@@ -3,6 +3,7 @@ package ru.roshiq.app;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -40,7 +41,7 @@ final class Net {
                 try (OutputStream o = new FileOutputStream(t)) { o.write(b); }
                 if (!t.renameTo(f)) t.delete();
                 return new Reply(s, false, System.currentTimeMillis());
-            } catch (IOException e) { /* ещё одна попытка, потом сохранённая копия */ }
+            } catch (IOException e) { Log.w("ROSHIQ", "net: " + e.getClass().getSimpleName()); /* ещё одна попытка, потом сохранённая копия */ }
         }
         if (!f.exists()) return new Reply(null, true, 0);
         try (InputStream in = new FileInputStream(f)) {
