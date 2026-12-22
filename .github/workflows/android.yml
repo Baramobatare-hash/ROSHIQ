@@ -1,6 +1,6 @@
 # Android-приложение: сборка, проверка на виртуальном телефоне и скриншоты.
 # Результат кладётся в ветку android-build (APK, скриншоты, отчёт), чтобы не мешать релизам программы для Windows.
-# Подпись: секреты репозитория ANDROID_KEYSTORE_BASE64 и ANDROID_KEY_PASSWORD. Без них APK выходит неподписанным.
+# APK здесь не подписан: ключ есть только на компьютере автора, подписывает android/sign/android-sign.mjs.
 name: Android
 
 on:
@@ -30,18 +30,8 @@ jobs:
         run: |
           V=$(grep -oP "versionName '\K[^']+" android/app/build.gradle)
           grep -q "\"$V\"" android/app/src/main/java/ru/roshiq/app/BuildInfo.java
-      - name: Ключ подписи
-        env:
-          KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEY" ]; then
-            printf '%s' "$KEY" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/roshiq.p12"
-            echo "ANDROID_KEYSTORE=$RUNNER_TEMP/roshiq.p12" >> "$GITHUB_ENV"
-          fi
       - name: Сборка
         working-directory: android
-        env:
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle --no-daemon assembleDebug assembleRelease lintRelease
       - name: Собрать результат
         run: |
@@ -49,8 +39,10 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           for f in android/app/build/outputs/apk/release/*.apk; do cp "$f" out/roshiq-android.apk; done
           { $BT/aapt2 dump badging out/roshiq-android.apk | grep -E "^package|sdkVersion|targetSdk|uses-permission|debuggable"
-            $BT/apksigner verify --print-certs out/roshiq-android.apk || echo "ПОДПИСИ НЕТ"; sha256sum out/roshiq-android.apk; } > out/report.txt 2>&1
+            sha256sum out/roshiq-android.apk; } > out/report.txt 2>&1
           cat out/report.txt
+          # для проверки на эмуляторе тот же релизный файл подписываем одноразовым ключом
+          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --out "$RUNNER_TEMP/test.apk" out/roshiq-android.apk
       - name: Виден ли roshiq.ru отсюда
         run: |
           { getent hosts roshiq.ru; for u in / /matches/agenda.json /od/api/players/1831570413; do curl -sS -o /dev/null -m 25 -w "%{http_code} %{time_total}s $u\n" "https://roshiq.ru$u"; done; } 2>&1 | tee out/net.txt
@@ -66,13 +58,14 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          heap-size: 512M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
-          # подписанную сборку проверяем ровно ту, что уйдёт в магазин
-          script: if [ -n "$ANDROID_KEYSTORE" ]; then adb install out/roshiq-android.apk; else adb install android/app/build/outputs/apk/debug/app-debug.apk; fi; python3 android/ci/check.py out/screens
+          script: adb install "$RUNNER_TEMP/test.apk" && python3 android/ci/check.py out/screens
       - name: Сохранить в ветку android-build
         run: |
-          rm -f "$RUNNER_TEMP/roshiq.p12"
           cp android/app/build/reports/lint-results-release.txt out/lint.txt 2>/dev/null || true
           cd out && git init -q -b android-build && git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Android build ${GITHUB_SHA::7}"
