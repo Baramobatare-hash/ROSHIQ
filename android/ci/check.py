@@ -1,8 +1,10 @@
 """Проверка на виртуальном телефоне: проходит по экранам, нажимает кнопки по тексту и снимает скриншоты для магазина."""
 import os, re, subprocess, sys, time
-OUT = sys.argv[1]; PKG = 'ru.roshiq.app'; bad = []
+OUT = sys.argv[1]; PKG = 'ru.roshiq.app'; bad = []; step = ''
 STORE = ('1-mine', '2-review', '3-pro', '6-follow', '8-meta', '9-heroes', '9-hero', '10-patches')
 def gone(why):   # сломался сам эмулятор, а не приложение: проверку повторит следующий шаг
+    q = subprocess.run('pgrep -a qemu | cut -c1-80; free -m', shell=True, capture_output=True, text=True).stdout
+    open(f'{OUT}/host.txt', 'w').write('шаг: ' + step + '\n' + q)
     open(f'{OUT}/result.txt', 'w').write('ЭМУЛЯТОР ОТКЛЮЧИЛСЯ: ' + why); print('эмулятор отключился', why); os._exit(0)
 def adb(*a, raw=False):
     try: r = subprocess.run(['adb', *a], capture_output=True, timeout=60)
@@ -34,6 +36,7 @@ def need(t, wait=20, exact=True):
         time.sleep(1)
     print('НЕТ НА ЭКРАНЕ:', t); bad.append(t); shot('fail-' + str(len(bad)))
 def tap(t, pause=1.5, exact=True, wait=20):
+    global step; step = t
     p = need(t, wait, exact)
     if p: adb('shell', 'input', 'tap', *map(str, p)); time.sleep(pause)
     return p
@@ -54,6 +57,10 @@ def click(p, pause=1.5):
 adb('shell', 'svc', 'wifi', 'enable'); time.sleep(5)
 open(f'{OUT}/net.txt', 'w').write(adb('shell', 'ping', '-c', '2', '-W', '4', '8.8.8.8') + adb('shell', 'ping', '-c', '2', '-W', '4', 'roshiq.ru') + adb('shell', 'dumpsys connectivity | grep -m3 -i validated'))
 adb('logcat', '-c')
+live = subprocess.Popen(['adb', 'logcat', '-v', 'time', '*:W'], stdout=open(f'{OUT}/live.txt', 'wb'), stderr=subprocess.DEVNULL)   # журнал пишется сразу: останется, даже если телефон пропадёт
+def mem(n):   # сколько памяти занимает приложение вместе со страницей
+    x = adb('shell', f'dumpsys meminfo {PKG}'); t = re.search(r'TOTAL PSS:\s+(\d+)', x); g = re.search(r'Graphics:\s+(\d+)', x)
+    open(f'{OUT}/mem.txt', 'a').write(f"{n}: всего {int(t[1])//1024 if t else '?'} МБ, графика {int(g[1])//1024 if g else '?'} МБ\n")
 adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'); time.sleep(4)
 shot('0-start'); tap('Показать на примере', 2)
 need('винрейт', 40); time.sleep(6); shot('1-mine')
@@ -82,8 +89,9 @@ if team:
 else: bad.append('команда не сохранилась')
 tap('Справочник', 2); shot('7-guide')
 for n, t in (('8-meta', 'Мета'), ('9-heroes', 'Герои'), ('10-patches', 'Патчи')):
-    if tap(t, 14):
-        shot(n)
+    mem('до ' + t)
+    if tap(t, 3):
+        mem(t + ' 3 с'); time.sleep(11); mem(t + ' 14 с'); shot(n)
         if n == '9-heroes' and click(any_of('Axe', '~Axe'), 12): shot('9-hero'); tap('Назад', 4)
         tap('Назад')
 tap('Ещё', 2); shot('11-more')

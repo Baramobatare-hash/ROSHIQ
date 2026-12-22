@@ -59,7 +59,7 @@ jobs:
         timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -71,7 +71,7 @@ jobs:
           script: adb install "$RUNNER_TEMP/test.apk" && python3 android/ci/check.py out/screens
       - name: Дошла ли проверка до конца
         id: first
-        run: if grep -q ЭМУЛЯТОР out/screens/result.txt || [ ! -f out/screens/result.txt ]; then echo "again=yes" >> "$GITHUB_OUTPUT"; rm -rf out/screens; mkdir -p out/screens; fi
+        run: if grep -q ЭМУЛЯТОР out/screens/result.txt || [ ! -f out/screens/result.txt ]; then echo "again=yes" >> "$GITHUB_OUTPUT"; rm -rf out/first; mv out/screens out/first; mkdir -p out/screens; fi; sudo dmesg | grep -i "oom\|killed\|segfault\|qemu" | tail -20 > out/host.txt; true
       - name: Проверка на виртуальном телефоне, второй раз
         if: steps.first.outputs.again == 'yes'
         continue-on-error: true
@@ -86,7 +86,7 @@ jobs:
           ram-size: 4096M
           heap-size: 512M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
           script: adb install "$RUNNER_TEMP/test.apk" && python3 android/ci/check.py out/screens
       - name: Сохранить в ветку android-build
         if: always()
