@@ -29,6 +29,7 @@ public sealed record AchievementSummary(IReadOnlyList<AchievementState> All, int
 /// <summary>
 /// 0.38: ачивки. Считаются только по матчам, записанным ROSHIQ (GSI), у себя на компьютере — без сервера.
 /// 0.38.1: и только с момента, когда у игрока появились ачивки (<see cref="AchievementStore.Since"/>) — старые матчи не в счёт.
+/// 0.47: условия пересчитаны на сотнях реальных матчей: без длинных серий подряд и для любой роли.
 /// Ачивки про рост и навыки, а не про количество часов; секретные — шуточные. Ничего, что высмеивало бы игрока.
 /// Ачивка, раз полученная, не пропадает, даже если матч потом удалён (это помнит <see cref="AchievementStore"/>).
 /// </summary>
@@ -40,23 +41,44 @@ public static class Achievements
 
     public static readonly IReadOnlyList<AchievementDef> Defs = new AchievementDef[]
     {
+        // бронза: получится за первые несколько игр на любой роли
         new("first_win", AchievementTier.Bronze, false, 1),
+        new("role_3", AchievementTier.Bronze, false, 3),
+        new("assists_100", AchievementTier.Bronze, false, 100),
         new("wins_10", AchievementTier.Bronze, false, 10),
-        new("wins_50", AchievementTier.Silver, false, 50),
-        new("wins_100", AchievementTier.Gold, false, 100),
-        new("goal_3", AchievementTier.Silver, false, 3),
-        new("goal_streak_3", AchievementTier.Gold, false, 3),
-        new("safe_lane_5", AchievementTier.Silver, false, 5),
-        new("careful_5", AchievementTier.Silver, false, 5),
-        new("deathless", AchievementTier.Gold, false, 1),
-        new("farmer", AchievementTier.Silver, false, 1),
-        new("bkb_5", AchievementTier.Silver, false, 5),
+        // серебро: примерно 5–50 игр
         new("butcher", AchievementTier.Silver, false, 1),
         new("break_win", AchievementTier.Silver, false, 1),
+        new("survivor", AchievementTier.Silver, false, 1),
+        new("pool_5", AchievementTier.Silver, false, 5),
+        new("careful_5", AchievementTier.Silver, false, 5),
+        new("goal_3", AchievementTier.Silver, false, 3),
+        new("goal_5", AchievementTier.Silver, false, 5),
+        new("safe_lane_5", AchievementTier.Silver, false, 3),
+        new("bkb_5", AchievementTier.Silver, false, 3),
+        new("wins_25", AchievementTier.Silver, false, 25),
+        // золото: сложные
+        new("win_streak_3", AchievementTier.Gold, false, 3),
+        new("kda_10", AchievementTier.Gold, false, 1),
+        new("pool_10", AchievementTier.Gold, false, 10),
+        new("wins_50", AchievementTier.Gold, false, 50),
+        new("deathless", AchievementTier.Gold, false, 1),
+        // секретные
+        new("long_50", AchievementTier.Bronze, true, 1),
         new("night_owl", AchievementTier.Bronze, true, 1),
-        new("rapier_loss", AchievementTier.Bronze, true, 1),
         new("bad_minute", AchievementTier.Bronze, true, 1),
         new("marathon", AchievementTier.Silver, true, 1),
+    };
+
+    /// <summary>
+    /// Ачивки до 0.47, которых больше нет: получить их нельзя, но у тех, кто успел, они остаются вместе с очками.
+    /// </summary>
+    public static readonly IReadOnlyList<AchievementDef> Retired = new AchievementDef[]
+    {
+        new("wins_100", AchievementTier.Gold, false, 100),
+        new("goal_streak_3", AchievementTier.Gold, false, 3),
+        new("farmer", AchievementTier.Silver, false, 1),
+        new("rapier_loss", AchievementTier.Bronze, true, 1),
     };
 
     /// <summary>Матч засчитывается: записан ROSHIQ, известен результат, не ремейк.</summary>
@@ -80,26 +102,33 @@ public static class Achievements
         {
             var (progress, unlockedAt) = def.Id switch
             {
-                "first_win" or "wins_10" or "wins_50" or "wins_100" => Count(games, def.Target, m => m.Result == MatchResult.Win),
-                "goal_3" => CountGoals(goals, def.Target),
-                "goal_streak_3" => StreakGoals(goals, def.Target),
-                "safe_lane_5" => Streak(games, def.Target, m => m.DeathsBefore10 == 0, m => m.DeathsBefore10 != null),
-                "careful_5" => Streak(games, def.Target, m => m.Deaths <= 3, m => m.DurationSec >= 20 * 60),
+                "first_win" or "wins_10" or "wins_25" or "wins_50" => Count(games, def.Target, m => m.Result == MatchResult.Win),
+                "win_streak_3" => Streak(games, def.Target, m => m.Result == MatchResult.Win, _ => true),
+                "pool_5" or "pool_10" => WonHeroes(games, def.Target),
+                "role_3" => Count(games, def.Target, DidTheJob),
+                "assists_100" => Sum(games, def.Target, m => m.Assists),
+                "butcher" => Count(games, 1, m => Kda(m) >= 5 && m.Kills + m.Assists >= 15),
+                "kda_10" => Count(games, 1, m => Kda(m) >= 10 && m.Kills + m.Assists >= 15),
+                "survivor" => Count(games, 1, m => m.Deaths <= 3 && m.DurationSec >= 20 * 60),
+                "careful_5" => Count(games, def.Target, m => m.Deaths <= 5 && m.DurationSec >= 20 * 60),
                 "deathless" => Count(games, 1, m => m.Deaths == 0 && m.DurationSec >= 20 * 60),
-                "farmer" => Count(games, 1, m => m.DurationSec >= 25 * 60 && m.LastHits / (m.DurationSec / 60.0) >= 8),
-                "bkb_5" => Count(games, def.Target, m => Timing(m, "black_king_bar") is int t && t <= 20 * 60),
-                "butcher" => Count(games, 1, m => m.Kills + m.Assists >= 15 && (m.Kills + m.Assists) / (double)Math.Max(1, m.Deaths) >= 10),
-                "break_win" => BreakWin(games),
+                "break_win" => Comeback(games),
+                "safe_lane_5" => Count(games, def.Target, m => m.DeathsBefore10 == 0),
+                "bkb_5" => Count(games, def.Target, m => Timing(m, "black_king_bar") is int t && t <= 25 * 60),
+                "goal_3" or "goal_5" => CountGoals(goals, def.Target),
+                "long_50" => Count(games, 1, m => m.DurationSec >= 50 * 60),
+                "marathon" => Count(games, 1, m => m.DurationSec >= 60 * 60),
                 "night_owl" => Count(games, 1, m => toLocal(m.StartedUtc).Hour is >= 3 and < 5),
-                "rapier_loss" => Count(games, 1, m => m.Result == MatchResult.Loss && Timing(m, "rapier") != null),
                 "bad_minute" => Count(games, 1, ThreeDeathsInAMinute),
-                "marathon" => Count(games, 1, m => m.DurationSec >= 70 * 60),
                 _ => (0, (DateTime?)null),
             };
             DateTime? rememberedAt = remembered != null && remembered.TryGetValue(def.Id, out var r) ? r : null;
             var when = unlockedAt ?? rememberedAt;
             states.Add(new AchievementState(def, when != null, when, Math.Min(def.Target, when != null ? def.Target : progress)));
         }
+        foreach (var def in Retired)
+            if (remembered != null && remembered.TryGetValue(def.Id, out var got))
+                states.Add(new AchievementState(def, true, got, def.Target));
         int points = states.Where(s => s.Unlocked).Sum(s => s.Def.Points);
         int level = 1 + points / PointsPerLevel;
         return new AchievementSummary(states, points, level, points % PointsPerLevel, FrameFor(level));
@@ -165,27 +194,36 @@ public static class Achievements
         return (n, null);
     }
 
-    private static (int, DateTime?) StreakGoals(List<(bool Achieved, DateTime Utc)> goals, int target)
+    /// <summary>Набрать сумму за все матчи (например, 100 помощи).</summary>
+    private static (int, DateTime?) Sum(List<MatchRecord> games, int target, Func<MatchRecord, int> value)
     {
-        int run = 0;
-        foreach (var g in goals)
-        {
-            run = g.Achieved ? run + 1 : 0;
-            if (run >= target) return (target, g.Utc);
-        }
-        return (run, null);
+        int n = 0;
+        foreach (var m in games)
+            if ((n += Math.Max(0, value(m))) >= target) return (target, m.StartedUtc);
+        return (n, null);
     }
 
-    /// <summary>«Знает, когда остановиться»: после трёх поражений подряд — перерыв от двух часов, и следующий матч выигран.</summary>
-    private static (int, DateTime?) BreakWin(List<MatchRecord> games)
+    /// <summary>Победы на разных героях.</summary>
+    private static (int, DateTime?) WonHeroes(List<MatchRecord> games, int target)
     {
-        for (int i = 3; i < games.Count; i++)
-        {
-            var last = games[i - 1];
-            bool threeLosses = games.Skip(i - 3).Take(3).All(m => m.Result == MatchResult.Loss);
-            bool rested = games[i].StartedUtc - last.StartedUtc.AddSeconds(last.DurationSec) >= TimeSpan.FromHours(2);
-            if (threeLosses && rested && games[i].Result == MatchResult.Win) return (1, games[i].StartedUtc);
-        }
+        var heroes = new HashSet<int>();
+        foreach (var m in games)
+            if (m.Result == MatchResult.Win && m.HeroId > 0 && heroes.Add(m.HeroId) && heroes.Count >= target) return (target, m.StartedUtc);
+        return (heroes.Count, null);
+    }
+
+    private static double Kda(MatchRecord m) => (m.Kills + m.Assists) / (double)Math.Max(1, m.Deaths);
+
+    /// <summary>«Своё дело»: кор — 5 добиваний в минуту в матче от 25 минут, саппорт — 20 помощи.</summary>
+    private static bool DidTheJob(MatchRecord m) =>
+        m.Assists >= 20 || m.DurationSec >= 25 * 60 && m.LastHits / (m.DurationSec / 60.0) >= 5;
+
+    /// <summary>«Камбэк»: победа сразу после двух поражений подряд.</summary>
+    private static (int, DateTime?) Comeback(List<MatchRecord> games)
+    {
+        for (int i = 2; i < games.Count; i++)
+            if (games[i].Result == MatchResult.Win && games[i - 1].Result == MatchResult.Loss && games[i - 2].Result == MatchResult.Loss)
+                return (1, games[i].StartedUtc);
         return (0, null);
     }
 }

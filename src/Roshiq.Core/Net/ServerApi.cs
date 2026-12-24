@@ -4,7 +4,7 @@ namespace Roshiq.Core.Net;
 
 /// <summary>
 /// 0.45: свой сервер ROSHIQ (api.roshiq.ru, Selectel). Если он не отвечает — запасной адрес на Cloudflare,
-/// после сбоя 10 минут сразу идём на запасной. Пути (/explain, /ping, /contest…) у обоих адресов одинаковые.
+/// после сбоя 10 минут сразу идём на запасной. Пути (/explain, /ping…) у обоих адресов одинаковые.
 /// </summary>
 public static class ServerApi
 {
@@ -20,7 +20,7 @@ public static class ServerApi
     /// <paramref name="make"/> создаёт новый запрос для полного адреса (запрос нельзя отправить дважды).
     /// </summary>
     public static async Task<(HttpResponseMessage Response, string Url)> SendAsync(HttpClient http, Func<string, HttpRequestMessage> make,
-        string path, CancellationToken ct = default, Func<HttpClient, Task<bool>>? acceptFallback = null)
+        string path, CancellationToken ct = default)
     {
         var order = Order;
         for (int i = 0; ; i++)
@@ -29,8 +29,6 @@ public static class ServerApi
             bool last = i == order.Length - 1;
             try
             {
-                if (order[i] == Fallback && acceptFallback != null && !await acceptFallback(http).ConfigureAwait(false))
-                    throw new HttpRequestException("Contest dates differ on the fallback server.");
                 using var req = make(url);
                 var res = await http.SendAsync(req, ct).ConfigureAwait(false);
                 if (!last && IsDown(res)) { MarkDown(order[i]); res.Dispose(); continue; }

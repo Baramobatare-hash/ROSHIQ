@@ -24,7 +24,7 @@ public class ServerApiTests
             ? throw new HttpRequestException("no route")
             : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"ok\":true}") });
         using var http = new HttpClient(h);
-        var (res, url) = await ServerApi.SendAsync(http, u => new HttpRequestMessage(HttpMethod.Get, u), "/contest");
+        var (res, url) = await ServerApi.SendAsync(http, u => new HttpRequestMessage(HttpMethod.Get, u), "/stats");
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.StartsWith(ServerApi.Fallback, url);
 

@@ -13,7 +13,7 @@ namespace Roshiq.App.Views;
 
 /// <summary>
 /// 0.44: новогодняя карточка «Итоги года» (1080×1350, рисуется в двойном разрешении): две гирлянды, снег и огоньки,
-/// матчи / часы / победы, любимый герой, рекорды, рампаги из разобранных матчей, звание года, конкурс ачивок и QR на Telegram.
+/// матчи / часы / победы, любимый герой, рекорды, рампаги из разобранных матчей, звание года и QR на Telegram.
 /// Своего ника и Steam ID на карточке нет — как и на карточке матча.
 /// </summary>
 public static class YearCard
@@ -22,8 +22,6 @@ public static class YearCard
     public const int Height = 1350;
     private const double Scale = 2.0;
     public const string ChannelLink = "https://t.me/ROSHIQHELP";
-    /// <summary>Конец конкурса по московскому времени.</summary>
-    private static readonly DateTimeOffset ContestEnd = DateTimeOffset.FromUnixTimeSeconds(Services.ContestClient.EndUnix);
 
     private static readonly Color Orange = Color.FromRgb(0xFF, 0x8A, 0x3D);
     private static readonly Color Gold = Color.FromRgb(0xFF, 0xCD, 0x60);
@@ -143,7 +141,7 @@ public static class YearCard
         mid.Children.Add(facts);
         Place(layout, mid, 3);
 
-        // ---- подвал: конкурс и QR на Telegram
+        // ---- подвал: QR на Telegram
         var foot = new DockPanel { VerticalAlignment = VerticalAlignment.Bottom };
         if (ShareCard.QrCode(ChannelLink, 120) is FrameworkElement qr)
         {
@@ -154,28 +152,6 @@ public static class YearCard
             foot.Children.Add(qr);
         }
         var left = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
-        if (DateTimeOffset.UtcNow < ContestEnd)
-        {
-            var c = Services.ContestClient.Last;
-            left.Children.Add(new TextBlock
-            {
-                Text = c != null ? L.Format("yr_card_contest", c.Done, c.Total) : L.Get("yr_card_contest_open"),
-                FontFamily = headline, FontSize = 34, FontWeight = FontWeights.Black, Foreground = new SolidColorBrush(Text)
-            });
-            if (c != null && c.Total > 0)
-            {
-                var bar = new Grid { Width = 560, Height = 18, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0) };
-                bar.Children.Add(new Border { CornerRadius = new CornerRadius(9), Background = new SolidColorBrush(Color.FromRgb(0x3A, 0x2E, 0x28)) });
-                bar.Children.Add(new Border
-                {
-                    CornerRadius = new CornerRadius(9), HorizontalAlignment = HorizontalAlignment.Left, Width = Math.Max(18, 560.0 * Math.Min(c.Done, c.Total) / c.Total),
-                    Background = new LinearGradientBrush(Gold, Orange, 0)
-                });
-                left.Children.Add(bar);
-            }
-            else
-                left.Children.Add(new TextBlock { Text = L.Get("yr_card_contest_sub"), FontFamily = body, FontSize = 24, Foreground = new SolidColorBrush(Gold), Margin = new Thickness(0, 6, 0, 0) });
-        }
         left.Children.Add(new TextBlock { Text = L.Get("yr_card_foot"), FontFamily = body, FontSize = 24, Foreground = new SolidColorBrush(Muted), Margin = new Thickness(0, 14, 0, 0) });
         foot.Children.Add(left);
         Place(layout, foot, 5);
